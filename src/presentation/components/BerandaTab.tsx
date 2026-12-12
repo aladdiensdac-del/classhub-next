@@ -2,13 +2,22 @@
 
 import { FormEvent, useState } from 'react';
 import {
+  BookOpen,
+  BrushCleaning,
+  Calendar,
   Check,
   ChevronLeft,
   ChevronRight,
+  CircleCheck,
+  Clock,
   Lock,
+  NotebookPen,
   Pencil,
+  PencilLine,
+  Pin,
   Plus,
   Shirt,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import {
@@ -19,6 +28,7 @@ import {
   WeeklySchedule,
 } from '@/domain/entities/classHub';
 import { getDateLabelForDay, getNextDay, getPrevDay } from '@/domain/services/formatters';
+import { SubjectTagIcon, stripLeadingEmoji } from '@/presentation/components/ClassHubIcons';
 
 interface BerandaTabProps {
   currentDay: DayName;
@@ -76,7 +86,7 @@ export function BerandaTab({
   const [schedTime, setSchedTime] = useState('');
   const [schedSubject, setSchedSubject] = useState('');
   const [schedTeacher, setSchedTeacher] = useState('');
-  const [schedTag, setSchedTag] = useState('📚 Kelas');
+  const [schedTag, setSchedTag] = useState('Kelas');
   const [schedColor, setSchedColor] = useState<StickyColorVariant>('yellow');
 
   const secondDay = getNextDay(currentDay);
@@ -110,7 +120,7 @@ export function BerandaTab({
     setSchedTime('');
     setSchedSubject('');
     setSchedTeacher('');
-    setSchedTag('📚 Kelas');
+    setSchedTag('Kelas');
     setSchedColor('yellow');
     setShowScheduleForm((prev) => !prev);
     setShowTaskForm(false);
@@ -155,15 +165,17 @@ export function BerandaTab({
         <div className="md:col-span-8 scrap-card rounded-2xl p-5 sm:p-6">
           <div className="washi-tape" />
           <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#bbf7d0] dark:bg-emerald-950 text-emerald-950 dark:text-emerald-200 border border-[#2d2a26] dark:border-emerald-400">
-              🟢 Mading Kelas Aktif
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#bbf7d0] dark:bg-emerald-950 text-emerald-950 dark:text-emerald-200 border border-[#2d2a26] dark:border-emerald-400">
+              <CircleCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300 shrink-0" />
+              <span>Mading Kelas Aktif</span>
             </span>
             <span className="text-xs font-note text-stone-700 dark:text-stone-300">
               SMA Muh 1 Sleman • Tahun Ajaran 2026/2027
             </span>
           </div>
           <h2 className="font-handwriting text-3xl sm:text-4xl font-bold text-[#2d2a26] dark:text-[#f5f0e6]">
-            Halo! Selamat Datang di Kelas XI IPA ✏️
+            Halo! Selamat Datang di Kelas XI IPA
+            <PencilLine className="inline-block w-6 h-6 sm:w-7 sm:h-7 ml-2 align-text-bottom text-amber-600 dark:text-amber-400" />
           </h2>
           <p className="font-note text-base sm:text-lg text-[#2d2a26] dark:text-stone-200 mt-1">
             Jangan lupa cek jadwal pelajaran, tugas mapel, seragam, dan piket hari ini!
@@ -174,9 +186,9 @@ export function BerandaTab({
           <div className="washi-tape washi-tape-pink" />
           <div className="flex items-center justify-between mb-1">
             <span className="text-xs font-extrabold uppercase tracking-wider">
-              👕 Seragam ({currentDay})
+              Seragam ({currentDay})
             </span>
-            <Shirt className="w-4 h-4" />
+            <Shirt className="w-4 h-4 shrink-0" />
           </div>
           <p className="font-handwriting text-2xl font-bold leading-snug mt-1">
             {daySchedule.uniform}
@@ -190,7 +202,10 @@ export function BerandaTab({
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b-2 border-dashed border-stone-300 dark:border-stone-700">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-handwriting text-2xl sm:text-3xl font-bold text-[#2d2a26] dark:text-[#f5f0e6] flex items-center gap-2">
-              <span>📚</span> Jadwal Pelajaran ({currentDay} &amp; {secondDay})
+              <BookOpen className="w-6 h-6 shrink-0" />
+              <span>
+                Jadwal Pelajaran ({currentDay} &amp; {secondDay})
+              </span>
             </h3>
             {!canEdit && (
               <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 dark:bg-[#2a2723] text-stone-600 dark:text-stone-300 border border-stone-400">
@@ -365,8 +380,9 @@ export function BerandaTab({
                   <h4 className="font-handwriting text-2xl font-bold text-[#2d2a26] dark:text-[#f5f0e6] underline decoration-wavy decoration-amber-600 dark:decoration-amber-400">
                     {day}
                   </h4>
-                  <span className="font-note text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-lg bg-white dark:bg-[#24211d] border border-[#2d2a26] dark:border-[#e7decb] text-[#2d2a26] dark:text-[#f5f0e6]">
-                    📅 {dateLabel}
+                  <span className="inline-flex items-center gap-1.5 font-note text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-lg bg-white dark:bg-[#24211d] border border-[#2d2a26] dark:border-[#e7decb] text-[#2d2a26] dark:text-[#f5f0e6]">
+                    <Calendar className="w-3.5 h-3.5 shrink-0" />
+                    <span>{dateLabel}</span>
                   </span>
                 </div>
 
@@ -382,12 +398,18 @@ export function BerandaTab({
                         className={`p-3 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] ${CARD_BG_MAP[item.colorVariant]} shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] flex flex-col gap-2`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="px-2 py-0.5 rounded-md bg-white dark:bg-[#1e1c19] border border-[#2d2a26] dark:border-[#e7decb] text-[#2d2a26] dark:text-[#f5f0e6] font-bold text-[11px]">
-                            ⏰ {item.time}
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white dark:bg-[#1e1c19] border border-[#2d2a26] dark:border-[#e7decb] text-[#2d2a26] dark:text-[#f5f0e6] font-bold text-[11px]">
+                            <Clock className="w-3 h-3 shrink-0" />
+                            <span>{item.time}</span>
                           </span>
                           <div className="flex items-center gap-1.5">
-                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white dark:bg-[#1e1c19] text-[#2d2a26] dark:text-[#f5f0e6] border border-[#2d2a26] dark:border-[#e7decb]">
-                              {item.tag}
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-white dark:bg-[#1e1c19] text-[#2d2a26] dark:text-[#f5f0e6] border border-[#2d2a26] dark:border-[#e7decb]">
+                              <SubjectTagIcon
+                                subject={item.subject}
+                                tag={item.tag}
+                                className="w-3 h-3 shrink-0"
+                              />
+                              <span>{stripLeadingEmoji(item.tag) || 'Kelas'}</span>
                             </span>
                             {canEdit && (
                               <>
@@ -440,12 +462,13 @@ export function BerandaTab({
                                   >
                                     {task.completed && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                                   </button>
+                                  <NotebookPen className="w-3 h-3 shrink-0 opacity-80" />
                                   <span
                                     className={`font-medium ${
                                       task.completed ? 'line-through opacity-60' : ''
                                     }`}
                                   >
-                                    📝 {task.desc}{' '}
+                                    {task.desc}{' '}
                                     <span className="opacity-75">({task.deadline})</span>
                                   </span>
                                   {canEdit && (
@@ -475,8 +498,9 @@ export function BerandaTab({
         {/* Tugas untuk mapel di hari lain */}
         {otherDayTasks.length > 0 && (
           <div className="mt-4 pt-3 border-t-2 border-dashed border-stone-300 dark:border-stone-700">
-            <p className="text-xs font-bold text-stone-600 dark:text-stone-400 mb-1.5">
-              📌 Tugas mapel hari lain:
+            <p className="text-xs font-bold text-stone-600 dark:text-stone-400 mb-1.5 flex items-center gap-1.5">
+              <Pin className="w-3.5 h-3.5 shrink-0" />
+              <span>Tugas mapel hari lain:</span>
             </p>
             <div className="space-y-1">
               {otherDayTasks.map((task) => (
@@ -527,7 +551,8 @@ export function BerandaTab({
         <div className="washi-tape" />
         <div className="flex items-center justify-between mb-3 pb-2 border-b-2 border-dashed border-[#2d2a26]/30 dark:border-pink-300/30">
           <h3 className="font-handwriting text-2xl sm:text-3xl font-bold flex items-center gap-2">
-            <span>🧹</span> Piket ({currentDay})
+            <BrushCleaning className="w-6 h-6 shrink-0" />
+            <span>Piket ({currentDay})</span>
           </h3>
           <span className="font-note text-xs font-bold px-2.5 py-1 rounded-full bg-white dark:bg-[#1e1c19] border-2 border-[#2d2a26] dark:border-[#e7decb] text-[#2d2a26] dark:text-[#f5f0e6]">
             {doneCount}/{daySchedule.piket.length} Beres
@@ -572,13 +597,20 @@ export function BerandaTab({
                 </span>
               </div>
               <span
-                className={`text-xs font-bold px-2 py-0.5 rounded-md border border-[#2d2a26] dark:border-[#e7decb] ${
+                className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md border border-[#2d2a26] dark:border-[#e7decb] ${
                   member.done
                     ? 'bg-white dark:bg-emerald-900 text-emerald-800 dark:text-emerald-100'
                     : 'bg-amber-100 dark:bg-amber-950 text-[#2d2a26] dark:text-amber-100'
                 }`}
               >
-                {member.done ? 'Selesai ✨' : 'Belum'}
+                {member.done ? (
+                  <>
+                    <span>Selesai</span>
+                    <Sparkles className="w-3 h-3 shrink-0" />
+                  </>
+                ) : (
+                  'Belum'
+                )}
               </span>
             </button>
           ))}

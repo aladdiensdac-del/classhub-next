@@ -105,7 +105,7 @@ export function addScheduleItemUseCase(
             time: cleanTime,
             subject: cleanSubject,
             teacher: cleanTeacher,
-            tag: item.tag.trim() || '📚 Kelas',
+            tag: item.tag.trim() || 'Kelas',
           },
         ],
       },
@@ -147,7 +147,7 @@ export function updateScheduleItemUseCase(
           time: cleanTime,
           subject: cleanSubject,
           teacher: cleanTeacher,
-          tag: item.tag.trim() || '📚 Kelas',
+          tag: item.tag.trim() || 'Kelas',
         }
       : m
   );

@@ -1,7 +1,8 @@
 'use client';
 
-import { Atom, ChevronDown, LogOut, Moon, Sun } from 'lucide-react';
+import { Atom, CalendarDays, ChevronDown, LogOut, Moon, Sparkles, Sun } from 'lucide-react';
 import { AuthUser, DayName, RolePermissions, ThemeMode } from '@/domain/entities/classHub';
+import { RoleIcon } from '@/presentation/components/ClassHubIcons';
 
 interface HeaderProps {
   user: AuthUser | null;
@@ -50,8 +51,9 @@ export function Header({
                   My Class
                 </span>
               </h1>
-              <span className="hidden md:inline-block text-xs font-note bg-[#fbcfe8] dark:bg-pink-950 border border-[#2d2a26] dark:border-pink-400 px-2 py-0.5 rounded-full rotate-2 text-[#2d2a26] dark:text-pink-100">
-                ✨ Est. 2026
+              <span className="hidden md:inline-flex items-center gap-1 text-xs font-note bg-[#fbcfe8] dark:bg-pink-950 border border-[#2d2a26] dark:border-pink-400 px-2 py-0.5 rounded-full rotate-2 text-[#2d2a26] dark:text-pink-100">
+                <Sparkles className="w-3 h-3 shrink-0" />
+                <span>Est. 2026</span>
               </span>
             </div>
             <p className="text-[11px] sm:text-xs font-semibold text-stone-700 dark:text-stone-300 mt-0.5 truncate">
@@ -62,21 +64,23 @@ export function Header({
 
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <span
-            className={`hidden sm:inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-bold border-2 border-[#2d2a26] dark:border-[#e7decb] ${ROLE_BADGE_STYLE[role]}`}
+            className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold border-2 border-[#2d2a26] dark:border-[#e7decb] ${ROLE_BADGE_STYLE[role]}`}
           >
-            {permissions.roleLabel}
+            <RoleIcon role={role} className="w-3.5 h-3.5 shrink-0" />
+            <span>{permissions.roleLabel}</span>
           </span>
 
           <div className="relative">
+            <CalendarDays className="w-3.5 h-3.5 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#2d2a26] dark:text-sky-100" />
             <select
               aria-label="Pilih hari"
               value={currentDay}
               onChange={(e) => onChangeDay(e.target.value as DayName)}
-              className="appearance-none bg-[#bae6fd] hover:bg-[#7dd3fc] dark:bg-sky-900 dark:hover:bg-sky-800 text-[#2d2a26] dark:text-sky-100 font-note text-sm sm:text-base font-bold pl-2.5 sm:pl-3.5 pr-7 sm:pr-8 py-1.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] sm:shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] focus:outline-none cursor-pointer"
+              className="appearance-none bg-[#bae6fd] hover:bg-[#7dd3fc] dark:bg-sky-900 dark:hover:bg-sky-800 text-[#2d2a26] dark:text-sky-100 font-note text-sm sm:text-base font-bold pl-7 sm:pl-8 pr-7 sm:pr-8 py-1.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] sm:shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] focus:outline-none cursor-pointer"
             >
               {DAYS.map((day) => (
                 <option key={day} value={day}>
-                  📌 {day}
+                  {day}
                 </option>
               ))}
             </select>

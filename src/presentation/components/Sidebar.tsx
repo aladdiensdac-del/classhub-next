@@ -1,7 +1,8 @@
 'use client';
 
-import { Dices, Home, PiggyBank } from 'lucide-react';
+import { Dices, Home, IdCard, PiggyBank, Pin } from 'lucide-react';
 import { AuthUser, RolePermissions, TabId } from '@/domain/entities/classHub';
+import { RoleIcon } from '@/presentation/components/ClassHubIcons';
 
 interface SidebarProps {
   user: AuthUser | null;
@@ -45,8 +46,9 @@ export function Sidebar({ user, permissions, activeTab, onSelectTab }: SidebarPr
     <aside className="hidden md:flex md:flex-col w-64 shrink-0 gap-4 sticky top-24 self-start">
       <div className="scrap-card rounded-2xl p-4">
         <div className="washi-tape" />
-        <p className="text-xs font-extrabold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-3 px-1">
-          📌 Menu Fitur Kelas
+        <p className="text-xs font-extrabold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-3 px-1 flex items-center gap-1.5">
+          <Pin className="w-3.5 h-3.5 shrink-0" />
+          <span>Menu Fitur Kelas</span>
         </p>
 
         <nav className="space-y-2" aria-label="Navigasi Fitur">
@@ -91,11 +93,13 @@ export function Sidebar({ user, permissions, activeTab, onSelectTab }: SidebarPr
       </div>
 
       <div className="sticky-blue rounded-2xl p-4 rotate-1 relative space-y-1.5">
-        <p className="text-xs font-extrabold uppercase tracking-wider">
-          🪪 Hak Akses Akun
+        <p className="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+          <IdCard className="w-3.5 h-3.5 shrink-0" />
+          <span>Hak Akses Akun</span>
         </p>
-        <p className="font-handwriting text-2xl font-bold leading-tight">
-          {permissions.roleLabel}
+        <p className="font-handwriting text-2xl font-bold leading-tight flex items-center gap-2">
+          <RoleIcon role={user?.role ?? 'siswa'} className="w-5 h-5 shrink-0" />
+          <span>{permissions.roleLabel}</span>
         </p>
         <p className="font-note text-xs opacity-85 truncate">
           {user?.email ?? 'Belum masuk'}

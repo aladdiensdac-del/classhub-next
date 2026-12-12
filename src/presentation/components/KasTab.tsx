@@ -1,7 +1,18 @@
 'use client';
 
 import { FormEvent, useMemo, useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, Lock, Trash2 } from 'lucide-react';
+import {
+  ArrowDownLeft,
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  ArrowUpRight,
+  ChevronDown,
+  Lock,
+  PenLine,
+  ReceiptText,
+  Trash2,
+  Wallet,
+} from 'lucide-react';
 import { TransactionItem, TransactionType } from '@/domain/entities/classHub';
 import { calculateKasSummary, formatRupiah } from '@/domain/services/formatters';
 
@@ -38,19 +49,28 @@ export function KasTab({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
         <div className="sticky-green rounded-2xl p-5 relative sm:-rotate-1">
           <div className="washi-tape" />
-          <p className="text-xs font-extrabold uppercase">💰 Total Saldo Kas</p>
+          <p className="text-xs font-extrabold uppercase flex items-center gap-1.5">
+            <Wallet className="w-4 h-4 shrink-0" />
+            <span>Total Saldo Kas</span>
+          </p>
           <h3 className="font-handwriting text-3xl font-bold mt-1">
             {formatRupiah(summary.saldo)}
           </h3>
         </div>
         <div className="sticky-blue rounded-2xl p-5 relative sm:rotate-1">
-          <p className="text-xs font-extrabold uppercase">📥 Total Pemasukan</p>
+          <p className="text-xs font-extrabold uppercase flex items-center gap-1.5">
+            <ArrowDownToLine className="w-4 h-4 shrink-0" />
+            <span>Total Pemasukan</span>
+          </p>
           <h3 className="font-handwriting text-3xl font-bold mt-1">
             {formatRupiah(summary.masuk)}
           </h3>
         </div>
         <div className="sticky-pink rounded-2xl p-5 relative sm:-rotate-1">
-          <p className="text-xs font-extrabold uppercase">📤 Total Pengeluaran</p>
+          <p className="text-xs font-extrabold uppercase flex items-center gap-1.5">
+            <ArrowUpFromLine className="w-4 h-4 shrink-0" />
+            <span>Total Pengeluaran</span>
+          </p>
           <h3 className="font-handwriting text-3xl font-bold mt-1">
             {formatRupiah(summary.keluar)}
           </h3>
@@ -60,21 +80,30 @@ export function KasTab({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="scrap-card rounded-2xl p-5 h-fit">
           <div className="washi-tape washi-tape-teal" />
-          <h3 className="font-handwriting text-2xl font-bold text-[#2d2a26] dark:text-[#f5f0e6]">
-            ✍️ Catat Nota Kas
+          <h3 className="font-handwriting text-2xl font-bold text-[#2d2a26] dark:text-[#f5f0e6] flex items-center gap-2">
+            <PenLine className="w-5 h-5 shrink-0" />
+            <span>Catat Nota Kas</span>
           </h3>
 
           {canEditKas ? (
             <form onSubmit={handleSubmit} className="space-y-3 mt-3">
-              <select
-                aria-label="Tipe transaksi"
-                value={type}
-                onChange={(e) => setType(e.target.value as TransactionType)}
-                className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-sm font-semibold text-[#2d2a26] dark:text-[#f5f0e6]"
-              >
-                <option value="masuk">🟢 Pemasukan (+)</option>
-                <option value="keluar">🔴 Pengeluaran (-)</option>
-              </select>
+              <div className="relative">
+                {type === 'masuk' ? (
+                  <ArrowDownLeft className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-emerald-700 dark:text-emerald-400" />
+                ) : (
+                  <ArrowUpRight className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-rose-700 dark:text-rose-400" />
+                )}
+                <select
+                  aria-label="Tipe transaksi"
+                  value={type}
+                  onChange={(e) => setType(e.target.value as TransactionType)}
+                  className="appearance-none w-full pl-9 pr-9 py-2.5 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-sm font-semibold text-[#2d2a26] dark:text-[#f5f0e6] cursor-pointer"
+                >
+                  <option value="masuk">Pemasukan (+)</option>
+                  <option value="keluar">Pengeluaran (-)</option>
+                </select>
+                <ChevronDown className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#2d2a26] dark:text-[#f5f0e6]" />
+              </div>
               <input
                 type="text"
                 value={title}
@@ -111,8 +140,9 @@ export function KasTab({
 
         <div className="lg:col-span-2 scrap-card rounded-2xl p-5">
           <div className="washi-tape" />
-          <h3 className="font-handwriting text-2xl font-bold text-[#2d2a26] dark:text-[#f5f0e6] mb-4 pb-2 border-b-2 border-dashed border-stone-300 dark:border-stone-700">
-            🧾 Riwayat Buku Kas
+          <h3 className="font-handwriting text-2xl font-bold text-[#2d2a26] dark:text-[#f5f0e6] mb-4 pb-2 border-b-2 border-dashed border-stone-300 dark:border-stone-700 flex items-center gap-2">
+            <ReceiptText className="w-5 h-5 shrink-0" />
+            <span>Riwayat Buku Kas</span>
           </h3>
           <div className="space-y-3">
             {transactions.map((tx) => {

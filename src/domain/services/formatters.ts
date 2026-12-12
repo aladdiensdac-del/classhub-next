@@ -76,7 +76,7 @@ export function getRolePermissions(role: UserRole): RolePermissions {
         canEditScheduleAndTasks: true,
         canEditAll: true,
         isReadOnly: false,
-        roleLabel: '👑 Ketua Kelas',
+        roleLabel: 'Ketua Kelas',
       };
     case 'bendahara':
       return {
@@ -84,7 +84,7 @@ export function getRolePermissions(role: UserRole): RolePermissions {
         canEditScheduleAndTasks: false,
         canEditAll: false,
         isReadOnly: false,
-        roleLabel: '💰 Bendahara',
+        roleLabel: 'Bendahara',
       };
     case 'sekretaris':
       return {
@@ -92,7 +92,7 @@ export function getRolePermissions(role: UserRole): RolePermissions {
         canEditScheduleAndTasks: true,
         canEditAll: false,
         isReadOnly: false,
-        roleLabel: '📝 Sekretaris',
+        roleLabel: 'Sekretaris',
       };
     case 'siswa':
     default:
@@ -101,7 +101,7 @@ export function getRolePermissions(role: UserRole): RolePermissions {
         canEditScheduleAndTasks: false,
         canEditAll: false,
         isReadOnly: true,
-        roleLabel: '👤 Siswa (Lihat)',
+        roleLabel: 'Siswa (Lihat)',
       };
   }
 }
