@@ -1,0 +1,589 @@
+'use client';
+
+import { FormEvent, useState } from 'react';
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Lock,
+  Pencil,
+  Plus,
+  Shirt,
+  Trash2,
+} from 'lucide-react';
+import {
+  DayName,
+  ScheduleItem,
+  StickyColorVariant,
+  TaskItem,
+  WeeklySchedule,
+} from '@/domain/entities/classHub';
+import { getDateLabelForDay, getNextDay, getPrevDay } from '@/domain/services/formatters';
+
+interface BerandaTabProps {
+  currentDay: DayName;
+  schedule: WeeklySchedule;
+  tasks: TaskItem[];
+  canEdit: boolean;
+  onChangeDay: (day: DayName) => void;
+  onTogglePiket: (index: number) => void;
+  onAddScheduleItem: (day: DayName, item: ScheduleItem) => boolean;
+  onUpdateScheduleItem: (day: DayName, index: number, item: ScheduleItem) => boolean;
+  onDeleteScheduleItem: (day: DayName, index: number) => void;
+  onAddTask: (subject: string, desc: string, deadline: string) => boolean;
+  onToggleTask: (id: number) => void;
+  onDeleteTask: (id: number) => void;
+}
+
+const CARD_BG_MAP: Record<ScheduleItem['colorVariant'], string> = {
+  yellow: 'bg-[#fef08a] dark:bg-[#3f3312] text-[#2d2a26] dark:text-[#fef08a]',
+  blue: 'bg-[#bae6fd] dark:bg-[#163244] text-[#2d2a26] dark:text-[#bae6fd]',
+  pink: 'bg-[#fbcfe8] dark:bg-[#421c30] text-[#2d2a26] dark:text-[#fbcfe8]',
+  green: 'bg-[#bbf7d0] dark:bg-[#153624] text-[#2d2a26] dark:text-[#bbf7d0]',
+};
+
+function isTaskForSubject(taskSubject: string, scheduleSubject: string): boolean {
+  const a = taskSubject.trim().toLowerCase();
+  const b = scheduleSubject.trim().toLowerCase();
+  if (!a || !b) return false;
+  return b.includes(a) || a.includes(b);
+}
+
+export function BerandaTab({
+  currentDay,
+  schedule,
+  tasks,
+  canEdit,
+  onChangeDay,
+  onTogglePiket,
+  onAddScheduleItem,
+  onUpdateScheduleItem,
+  onDeleteScheduleItem,
+  onAddTask,
+  onToggleTask,
+  onDeleteTask,
+}: BerandaTabProps) {
+  // Task form state
+  const [subject, setSubject] = useState('');
+  const [desc, setDesc] = useState('');
+  const [deadline, setDeadline] = useState('');
+  const [showTaskForm, setShowTaskForm] = useState(false);
+
+  // Schedule form state (for Sekretaris / Ketua)
+  const [showScheduleForm, setShowScheduleForm] = useState(false);
+  const [editingTarget, setEditingTarget] = useState<{ day: DayName; index: number } | null>(null);
+  const [schedDay, setSchedDay] = useState<DayName>(currentDay);
+  const [schedTime, setSchedTime] = useState('');
+  const [schedSubject, setSchedSubject] = useState('');
+  const [schedTeacher, setSchedTeacher] = useState('');
+  const [schedTag, setSchedTag] = useState('📚 Kelas');
+  const [schedColor, setSchedColor] = useState<StickyColorVariant>('yellow');
+
+  const secondDay = getNextDay(currentDay);
+  const displayedDays: DayName[] = [currentDay, secondDay];
+
+  const daySchedule = schedule[currentDay];
+  const doneCount = daySchedule.piket.filter((p) => p.done).length;
+
+  const allDisplayedSubjects = displayedDays.flatMap((d) =>
+    schedule[d].mapel.map((m) => m.subject)
+  );
+  const uniqueSubjects = Array.from(new Set(allDisplayedSubjects));
+
+  const otherDayTasks = tasks.filter(
+    (task) => !allDisplayedSubjects.some((subj) => isTaskForSubject(task.subject, subj))
+  );
+
+  const handleAddTaskSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (onAddTask(subject, desc, deadline)) {
+      setSubject('');
+      setDesc('');
+      setDeadline('');
+      setShowTaskForm(false);
+    }
+  };
+
+  const openAddSchedule = () => {
+    setEditingTarget(null);
+    setSchedDay(currentDay);
+    setSchedTime('');
+    setSchedSubject('');
+    setSchedTeacher('');
+    setSchedTag('📚 Kelas');
+    setSchedColor('yellow');
+    setShowScheduleForm((prev) => !prev);
+    setShowTaskForm(false);
+  };
+
+  const openEditSchedule = (day: DayName, index: number, item: ScheduleItem) => {
+    setEditingTarget({ day, index });
+    setSchedDay(day);
+    setSchedTime(item.time);
+    setSchedSubject(item.subject);
+    setSchedTeacher(item.teacher);
+    setSchedTag(item.tag);
+    setSchedColor(item.colorVariant);
+    setShowScheduleForm(true);
+    setShowTaskForm(false);
+  };
+
+  const handleScheduleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const payload: ScheduleItem = {
+      time: schedTime,
+      subject: schedSubject,
+      teacher: schedTeacher,
+      tag: schedTag,
+      colorVariant: schedColor,
+    };
+
+    const ok = editingTarget
+      ? onUpdateScheduleItem(editingTarget.day, editingTarget.index, payload)
+      : onAddScheduleItem(schedDay, payload);
+
+    if (ok) {
+      setShowScheduleForm(false);
+      setEditingTarget(null);
+    }
+  };
+
+  return (
+    <section className="tab-content space-y-7">
+      {/* Welcome & Seragam */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+        <div className="md:col-span-8 scrap-card rounded-2xl p-5 sm:p-6">
+          <div className="washi-tape" />
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#bbf7d0] dark:bg-emerald-950 text-emerald-950 dark:text-emerald-200 border border-[#2d2a26] dark:border-emerald-400">
+              🟢 Mading Kelas Aktif
+            </span>
+            <span className="text-xs font-note text-stone-700 dark:text-stone-300">
+              SMA Muh 1 Sleman • Tahun Ajaran 2026/2027
+            </span>
+          </div>
+          <h2 className="font-handwriting text-3xl sm:text-4xl font-bold text-[#2d2a26] dark:text-[#f5f0e6]">
+            Halo! Selamat Datang di Kelas XI IPA ✏️
+          </h2>
+          <p className="font-note text-base sm:text-lg text-[#2d2a26] dark:text-stone-200 mt-1">
+            Jangan lupa cek jadwal pelajaran, tugas mapel, seragam, dan piket hari ini!
+          </p>
+        </div>
+
+        <div className="md:col-span-4 sticky-yellow rounded-2xl p-5 md:rotate-1 relative">
+          <div className="washi-tape washi-tape-pink" />
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs font-extrabold uppercase tracking-wider">
+              👕 Seragam ({currentDay})
+            </span>
+            <Shirt className="w-4 h-4" />
+          </div>
+          <p className="font-handwriting text-2xl font-bold leading-snug mt-1">
+            {daySchedule.uniform}
+          </p>
+        </div>
+      </div>
+
+      {/* Jadwal Pelajaran: 2 Hari Sekaligus + Tanggal + Back/Next */}
+      <div className="scrap-card rounded-2xl p-5 sm:p-6">
+        <div className="washi-tape washi-tape-teal" />
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b-2 border-dashed border-stone-300 dark:border-stone-700">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="font-handwriting text-2xl sm:text-3xl font-bold text-[#2d2a26] dark:text-[#f5f0e6] flex items-center gap-2">
+              <span>📚</span> Jadwal Pelajaran ({currentDay} &amp; {secondDay})
+            </h3>
+            {!canEdit && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 dark:bg-[#2a2723] text-stone-600 dark:text-stone-300 border border-stone-400">
+                <Lock className="w-3 h-3" />
+                Hanya Lihat
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {canEdit && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowTaskForm((prev) => !prev);
+                    setShowScheduleForm(false);
+                  }}
+                  className="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-[#fde047] hover:bg-[#facc15] text-[#2d2a26] border border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Tugas
+                </button>
+                <button
+                  type="button"
+                  onClick={openAddSchedule}
+                  className="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-[#fbcfe8] hover:bg-[#f9a8d4] text-[#2d2a26] border border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Mapel
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => onChangeDay(getPrevDay(currentDay))}
+              aria-label="Hari sebelumnya"
+              className="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-[#fffdf9] dark:bg-[#2a2723] hover:bg-stone-100 dark:hover:bg-[#38332c] text-[#2d2a26] dark:text-[#f5f0e6] border border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] flex items-center gap-1 cursor-pointer"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+              <span>Back</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeDay(getNextDay(currentDay))}
+              aria-label="Hari berikutnya"
+              className="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-[#bae6fd] dark:bg-sky-900 hover:bg-[#7dd3fc] dark:hover:bg-sky-800 text-[#2d2a26] dark:text-sky-100 border border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] flex items-center gap-1 cursor-pointer"
+            >
+              <span>Next</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Form Tambah Tugas */}
+        {canEdit && showTaskForm && (
+          <form
+            onSubmit={handleAddTaskSubmit}
+            className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-5 bg-[#f4efe6] dark:bg-[#171512] p-3.5 rounded-xl border-2 border-dashed border-[#2d2a26] dark:border-[#e7decb]"
+          >
+            <input
+              type="text"
+              list="day-mapel-options"
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              placeholder="Mapel (misal: Fisika)"
+              required
+              className="sm:col-span-3 px-2.5 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm text-[#2d2a26] dark:text-[#f5f0e6] placeholder:text-stone-400"
+            />
+            <datalist id="day-mapel-options">
+              {uniqueSubjects.map((subj) => (
+                <option key={subj} value={subj} />
+              ))}
+            </datalist>
+            <input
+              type="text"
+              value={desc}
+              onChange={(e) => setDesc(e.target.value)}
+              placeholder="Catatan tugas"
+              required
+              className="sm:col-span-4 px-2.5 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm text-[#2d2a26] dark:text-[#f5f0e6] placeholder:text-stone-400"
+            />
+            <input
+              type="date"
+              value={deadline}
+              onChange={(e) => setDeadline(e.target.value)}
+              required
+              className="sm:col-span-3 px-2.5 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm text-[#2d2a26] dark:text-[#f5f0e6]"
+            />
+            <button
+              type="submit"
+              className="sm:col-span-2 bg-[#bbf7d0] hover:bg-[#86efac] font-bold py-2 px-3 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm text-[#2d2a26] cursor-pointer"
+            >
+              Simpan
+            </button>
+          </form>
+        )}
+
+        {/* Form Atur Jadwal Pelajaran */}
+        {canEdit && showScheduleForm && (
+          <form
+            onSubmit={handleScheduleSubmit}
+            className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-5 bg-[#f4efe6] dark:bg-[#171512] p-3.5 rounded-xl border-2 border-dashed border-[#2d2a26] dark:border-[#e7decb]"
+          >
+            <select
+              value={editingTarget ? editingTarget.day : schedDay}
+              disabled={Boolean(editingTarget)}
+              onChange={(e) => setSchedDay(e.target.value as DayName)}
+              className="sm:col-span-2 px-2.5 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm text-[#2d2a26] dark:text-[#f5f0e6]"
+            >
+              {displayedDays.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+            <input
+              type="text"
+              value={schedTime}
+              onChange={(e) => setSchedTime(e.target.value)}
+              placeholder="Jam (07:00 - 08:30)"
+              required
+              className="sm:col-span-2 px-2.5 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm text-[#2d2a26] dark:text-[#f5f0e6] placeholder:text-stone-400"
+            />
+            <input
+              type="text"
+              value={schedSubject}
+              onChange={(e) => setSchedSubject(e.target.value)}
+              placeholder="Nama Mapel"
+              required
+              className="sm:col-span-3 px-2.5 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm text-[#2d2a26] dark:text-[#f5f0e6] placeholder:text-stone-400"
+            />
+            <input
+              type="text"
+              value={schedTeacher}
+              onChange={(e) => setSchedTeacher(e.target.value)}
+              placeholder="Nama Guru"
+              required
+              className="sm:col-span-2 px-2.5 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm text-[#2d2a26] dark:text-[#f5f0e6] placeholder:text-stone-400"
+            />
+            <select
+              value={schedColor}
+              onChange={(e) => setSchedColor(e.target.value as StickyColorVariant)}
+              className="sm:col-span-1 px-2 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs text-[#2d2a26] dark:text-[#f5f0e6]"
+            >
+              <option value="yellow">Kuning</option>
+              <option value="blue">Biru</option>
+              <option value="pink">Pink</option>
+              <option value="green">Hijau</option>
+            </select>
+            <button
+              type="submit"
+              className="sm:col-span-2 bg-[#bbf7d0] hover:bg-[#86efac] font-bold py-2 px-3 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm text-[#2d2a26] cursor-pointer"
+            >
+              {editingTarget ? 'Update' : 'Tambah'}
+            </button>
+          </form>
+        )}
+
+        {/* Two-column schedule grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {displayedDays.map((day) => {
+            const info = schedule[day];
+            const dateLabel = getDateLabelForDay(day);
+
+            return (
+              <div
+                key={day}
+                className="bg-[#f4efe6]/70 dark:bg-[#171512] rounded-2xl p-4 border-2 border-[#2d2a26] dark:border-[#e7decb] space-y-3"
+              >
+                <div className="flex items-center justify-between gap-2 pb-2 border-b-2 border-dashed border-stone-300 dark:border-stone-700">
+                  <h4 className="font-handwriting text-2xl font-bold text-[#2d2a26] dark:text-[#f5f0e6] underline decoration-wavy decoration-amber-600 dark:decoration-amber-400">
+                    {day}
+                  </h4>
+                  <span className="font-note text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-lg bg-white dark:bg-[#24211d] border border-[#2d2a26] dark:border-[#e7decb] text-[#2d2a26] dark:text-[#f5f0e6]">
+                    📅 {dateLabel}
+                  </span>
+                </div>
+
+                <div className="space-y-2.5">
+                  {info.mapel.map((item, idx) => {
+                    const subjectTasks = tasks.filter((t) =>
+                      isTaskForSubject(t.subject, item.subject)
+                    );
+
+                    return (
+                      <div
+                        key={`${day}-${item.time}-${idx}`}
+                        className={`p-3 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] ${CARD_BG_MAP[item.colorVariant]} shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] flex flex-col gap-2`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="px-2 py-0.5 rounded-md bg-white dark:bg-[#1e1c19] border border-[#2d2a26] dark:border-[#e7decb] text-[#2d2a26] dark:text-[#f5f0e6] font-bold text-[11px]">
+                            ⏰ {item.time}
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white dark:bg-[#1e1c19] text-[#2d2a26] dark:text-[#f5f0e6] border border-[#2d2a26] dark:border-[#e7decb]">
+                              {item.tag}
+                            </span>
+                            {canEdit && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => openEditSchedule(day, idx, item)}
+                                  aria-label={`Edit ${item.subject}`}
+                                  className="p-1 rounded-md bg-white dark:bg-[#1e1c19] border border-[#2d2a26] dark:border-[#e7decb] text-[#2d2a26] dark:text-[#f5f0e6] hover:opacity-80 cursor-pointer"
+                                >
+                                  <Pencil className="w-3 h-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => onDeleteScheduleItem(day, idx)}
+                                  aria-label={`Hapus ${item.subject}`}
+                                  className="p-1 rounded-md bg-white dark:bg-[#1e1c19] border border-[#2d2a26] dark:border-[#e7decb] text-rose-700 dark:text-rose-300 hover:opacity-80 cursor-pointer"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        <div>
+                          <h5 className="font-bold text-sm">{item.subject}</h5>
+                          <p className="font-note text-xs sm:text-sm font-semibold opacity-90">
+                            {item.teacher}
+                          </p>
+
+                          {subjectTasks.length > 0 && (
+                            <div className="mt-1.5 space-y-1">
+                              {subjectTasks.map((task) => (
+                                <div
+                                  key={task.id}
+                                  className="flex items-center gap-1.5 text-xs leading-snug"
+                                >
+                                  <button
+                                    type="button"
+                                    disabled={!canEdit}
+                                    onClick={() => onToggleTask(task.id)}
+                                    aria-label="Tandai tugas selesai"
+                                    className={`w-3.5 h-3.5 rounded border border-[#2d2a26] dark:border-current flex items-center justify-center shrink-0 ${
+                                      canEdit ? 'cursor-pointer' : 'cursor-default opacity-75'
+                                    } ${
+                                      task.completed
+                                        ? 'bg-[#2d2a26] text-white dark:bg-white dark:text-[#2d2a26]'
+                                        : 'bg-white/80 dark:bg-black/20'
+                                    }`}
+                                  >
+                                    {task.completed && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                                  </button>
+                                  <span
+                                    className={`font-medium ${
+                                      task.completed ? 'line-through opacity-60' : ''
+                                    }`}
+                                  >
+                                    📝 {task.desc}{' '}
+                                    <span className="opacity-75">({task.deadline})</span>
+                                  </span>
+                                  {canEdit && (
+                                    <button
+                                      type="button"
+                                      onClick={() => onDeleteTask(task.id)}
+                                      aria-label="Hapus tugas"
+                                      className="opacity-65 hover:opacity-100 text-rose-700 dark:text-rose-300 cursor-pointer shrink-0 ml-0.5"
+                                    >
+                                      <Trash2 className="w-3 h-3" />
+                                    </button>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Tugas untuk mapel di hari lain */}
+        {otherDayTasks.length > 0 && (
+          <div className="mt-4 pt-3 border-t-2 border-dashed border-stone-300 dark:border-stone-700">
+            <p className="text-xs font-bold text-stone-600 dark:text-stone-400 mb-1.5">
+              📌 Tugas mapel hari lain:
+            </p>
+            <div className="space-y-1">
+              {otherDayTasks.map((task) => (
+                <div
+                  key={task.id}
+                  className="flex items-center justify-between gap-2 text-xs text-stone-700 dark:text-stone-300"
+                >
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <button
+                      type="button"
+                      disabled={!canEdit}
+                      onClick={() => onToggleTask(task.id)}
+                      aria-label="Tandai tugas selesai"
+                      className={`w-3.5 h-3.5 rounded border border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-center shrink-0 ${
+                        canEdit ? 'cursor-pointer' : 'cursor-default opacity-75'
+                      } ${
+                        task.completed
+                          ? 'bg-[#2d2a26] text-white dark:bg-[#fde047] dark:text-[#2d2a26]'
+                          : 'bg-white dark:bg-[#24211d]'
+                      }`}
+                    >
+                      {task.completed && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                    </button>
+                    <span className={task.completed ? 'line-through opacity-60' : ''}>
+                      <strong>{task.subject}:</strong> {task.desc}{' '}
+                      <span className="opacity-75">({task.deadline})</span>
+                    </span>
+                  </div>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      onClick={() => onDeleteTask(task.id)}
+                      aria-label="Hapus tugas"
+                      className="text-rose-600 dark:text-rose-400 hover:opacity-80 cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Piket Hari Ini */}
+      <div className="sticky-pink rounded-2xl p-5 relative">
+        <div className="washi-tape" />
+        <div className="flex items-center justify-between mb-3 pb-2 border-b-2 border-dashed border-[#2d2a26]/30 dark:border-pink-300/30">
+          <h3 className="font-handwriting text-2xl sm:text-3xl font-bold flex items-center gap-2">
+            <span>🧹</span> Piket ({currentDay})
+          </h3>
+          <span className="font-note text-xs font-bold px-2.5 py-1 rounded-full bg-white dark:bg-[#1e1c19] border-2 border-[#2d2a26] dark:border-[#e7decb] text-[#2d2a26] dark:text-[#f5f0e6]">
+            {doneCount}/{daySchedule.piket.length} Beres
+          </span>
+        </div>
+        <p className="font-note text-sm mb-3 opacity-90">
+          {canEdit
+            ? 'Centang stiker nama petugas piket hari ini:'
+            : 'Daftar petugas piket hari ini (hanya Sekretaris/Ketua yang bisa mencentang):'}
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          {daySchedule.piket.map((member, idx) => (
+            <button
+              key={`${member.name}-${idx}`}
+              type="button"
+              disabled={!canEdit}
+              onClick={() => onTogglePiket(idx)}
+              className={`w-full text-left p-2.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] ${
+                canEdit ? 'cursor-pointer' : 'cursor-default opacity-90'
+              } ${
+                member.done
+                  ? 'bg-[#bbf7d0] dark:bg-emerald-950 text-[#2d2a26] dark:text-emerald-100'
+                  : 'bg-white dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6]'
+              } shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] flex items-center justify-between transition`}
+            >
+              <div className="flex items-center gap-2.5">
+                <div
+                  className={`w-5 h-5 rounded-md border-2 border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-center ${
+                    member.done
+                      ? 'bg-[#2d2a26] dark:bg-emerald-400 text-white dark:text-[#141311]'
+                      : 'bg-white dark:bg-[#1e1c19]'
+                  }`}
+                >
+                  {member.done && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                </div>
+                <span
+                  className={`font-note text-base font-bold ${
+                    member.done ? 'line-through opacity-70' : ''
+                  }`}
+                >
+                  {member.name}
+                </span>
+              </div>
+              <span
+                className={`text-xs font-bold px-2 py-0.5 rounded-md border border-[#2d2a26] dark:border-[#e7decb] ${
+                  member.done
+                    ? 'bg-white dark:bg-emerald-900 text-emerald-800 dark:text-emerald-100'
+                    : 'bg-amber-100 dark:bg-amber-950 text-[#2d2a26] dark:text-amber-100'
+                }`}
+              >
+                {member.done ? 'Selesai ✨' : 'Belum'}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
