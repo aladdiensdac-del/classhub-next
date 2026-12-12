@@ -1,8 +1,13 @@
-import { ClassHubState, ThemeMode } from '@/domain/entities/classHub';
-import { IClassHubRepository, IThemeRepository } from '@/domain/repositories/ClassHubRepository';
+import { ClassHubState, Locale, ThemeMode } from '@/domain/entities/classHub';
+import {
+  IClassHubRepository,
+  ILanguageRepository,
+  IThemeRepository,
+} from '@/domain/repositories/ClassHubRepository';
 
 const STATE_KEY = 'classhub_xi_ipa_state_v2';
 const THEME_KEY = 'classhub_xi_ipa_theme_v1';
+const LANG_KEY = 'classhub_xi_ipa_lang_v1';
 
 export class LocalStorageClassHubRepository implements IClassHubRepository {
   loadState(): ClassHubState | null {
@@ -42,5 +47,19 @@ export class LocalStorageThemeRepository implements IThemeRepository {
   setTheme(mode: ThemeMode): void {
     if (typeof window === 'undefined') return;
     window.localStorage.setItem(THEME_KEY, mode);
+  }
+}
+
+export class LocalStorageLanguageRepository implements ILanguageRepository {
+  getLocale(): Locale | null {
+    if (typeof window === 'undefined') return null;
+    const saved = window.localStorage.getItem(LANG_KEY);
+    if (saved === 'id' || saved === 'en') return saved;
+    return null;
+  }
+
+  setLocale(locale: Locale): void {
+    if (typeof window === 'undefined') return;
+    window.localStorage.setItem(LANG_KEY, locale);
   }
 }

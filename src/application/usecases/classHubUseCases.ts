@@ -2,6 +2,7 @@ import {
   AuthUser,
   DayName,
   GroupAssignment,
+  Locale,
   ScheduleItem,
   StickyColorVariant,
   TaskItem,
@@ -11,6 +12,7 @@ import {
   WeeklySchedule,
 } from '@/domain/entities/classHub';
 import { getRolePermissions, resolveUserRole } from '@/domain/services/formatters';
+import { getDayLabel, getRoleLabel, TRANSLATIONS } from '@/domain/services/i18n';
 
 export interface UseCaseResult<T> {
   ok: boolean;
@@ -20,17 +22,18 @@ export interface UseCaseResult<T> {
 
 const GROUP_COLORS: StickyColorVariant[] = ['yellow', 'blue', 'pink', 'green'];
 
-export function loginUseCase(email: string): UseCaseResult<AuthUser> {
+export function loginUseCase(email: string, locale: Locale = 'id'): UseCaseResult<AuthUser> {
+  const t = TRANSLATIONS[locale].toast;
   const trimmed = email.trim();
   if (!trimmed) {
-    return { ok: false, message: 'Email tidak boleh kosong' };
+    return { ok: false, message: t.emptyEmail };
   }
   const role = resolveUserRole(trimmed);
-  const perms = getRolePermissions(role);
+  const roleLabel = getRoleLabel(role, locale);
   return {
     ok: true,
     data: { email: trimmed, role },
-    message: `Berhasil masuk sebagai ${perms.roleLabel}!`,
+    message: t.loginSuccess(roleLabel),
   };
 }
 
@@ -38,19 +41,18 @@ export function togglePiketUseCase(
   schedule: WeeklySchedule,
   day: DayName,
   index: number,
-  role: UserRole
+  role: UserRole,
+  locale: Locale = 'id'
 ): UseCaseResult<WeeklySchedule> {
+  const t = TRANSLATIONS[locale].toast;
   if (!getRolePermissions(role).canEditScheduleAndTasks) {
-    return {
-      ok: false,
-      message: 'Akses ditolak: Hanya Sekretaris atau Ketua Kelas yang dapat mengubah piket',
-    };
+    return { ok: false, message: t.denyPiket };
   }
 
   const dayData = schedule[day];
   const target = dayData.piket[index];
   if (!target) {
-    return { ok: false, message: 'Petugas piket tidak ditemukan' };
+    return { ok: false, message: t.piketNotFound };
   }
 
   const nextDone = !target.done;
@@ -67,7 +69,7 @@ export function togglePiketUseCase(
         piket: updatedPiket,
       },
     },
-    message: nextDone ? `${target.name} sudah piket!` : `Status ${target.name} diubah`,
+    message: nextDone ? t.piketDone(target.name) : t.piketUpdated(target.name),
   };
 }
 
@@ -75,20 +77,19 @@ export function addScheduleItemUseCase(
   schedule: WeeklySchedule,
   day: DayName,
   item: ScheduleItem,
-  role: UserRole
+  role: UserRole,
+  locale: Locale = 'id'
 ): UseCaseResult<WeeklySchedule> {
+  const t = TRANSLATIONS[locale].toast;
   if (!getRolePermissions(role).canEditScheduleAndTasks) {
-    return {
-      ok: false,
-      message: 'Akses ditolak: Hanya Sekretaris atau Ketua Kelas yang dapat mengatur jadwal',
-    };
+    return { ok: false, message: t.denyScheduleAdd };
   }
 
   const cleanSubject = item.subject.trim();
   const cleanTeacher = item.teacher.trim();
   const cleanTime = item.time.trim();
   if (!cleanSubject || !cleanTeacher || !cleanTime) {
-    return { ok: false, message: 'Jam, nama mapel, dan guru wajib diisi' };
+    return { ok: false, message: t.scheduleRequired };
   }
 
   const dayData = schedule[day];
@@ -110,7 +111,7 @@ export function addScheduleItemUseCase(
         ],
       },
     },
-    message: `Jadwal ${cleanSubject} ditambahkan ke hari ${day}!`,
+    message: t.scheduleAdded(cleanSubject, getDayLabel(day, locale)),
   };
 }
 
@@ -119,25 +120,24 @@ export function updateScheduleItemUseCase(
   day: DayName,
   index: number,
   item: ScheduleItem,
-  role: UserRole
+  role: UserRole,
+  locale: Locale = 'id'
 ): UseCaseResult<WeeklySchedule> {
+  const t = TRANSLATIONS[locale].toast;
   if (!getRolePermissions(role).canEditScheduleAndTasks) {
-    return {
-      ok: false,
-      message: 'Akses ditolak: Hanya Sekretaris atau Ketua Kelas yang dapat mengubah jadwal',
-    };
+    return { ok: false, message: t.denyScheduleEdit };
   }
 
   const dayData = schedule[day];
   if (!dayData.mapel[index]) {
-    return { ok: false, message: 'Jadwal tidak ditemukan' };
+    return { ok: false, message: t.scheduleNotFound };
   }
 
   const cleanSubject = item.subject.trim();
   const cleanTeacher = item.teacher.trim();
   const cleanTime = item.time.trim();
   if (!cleanSubject || !cleanTeacher || !cleanTime) {
-    return { ok: false, message: 'Jam, nama mapel, dan guru wajib diisi' };
+    return { ok: false, message: t.scheduleRequired };
   }
 
   const updatedMapel = dayData.mapel.map((m, idx) =>
@@ -161,7 +161,7 @@ export function updateScheduleItemUseCase(
         mapel: updatedMapel,
       },
     },
-    message: `Jadwal ${cleanSubject} diperbarui!`,
+    message: t.scheduleUpdated(cleanSubject),
   };
 }
 
@@ -169,13 +169,12 @@ export function deleteScheduleItemUseCase(
   schedule: WeeklySchedule,
   day: DayName,
   index: number,
-  role: UserRole
+  role: UserRole,
+  locale: Locale = 'id'
 ): UseCaseResult<WeeklySchedule> {
+  const t = TRANSLATIONS[locale].toast;
   if (!getRolePermissions(role).canEditScheduleAndTasks) {
-    return {
-      ok: false,
-      message: 'Akses ditolak: Hanya Sekretaris atau Ketua Kelas yang dapat menghapus jadwal',
-    };
+    return { ok: false, message: t.denyScheduleDelete };
   }
 
   const dayData = schedule[day];
@@ -188,7 +187,7 @@ export function deleteScheduleItemUseCase(
         mapel: dayData.mapel.filter((_, idx) => idx !== index),
       },
     },
-    message: `Jadwal hari ${day} dihapus`,
+    message: t.scheduleDeleted(getDayLabel(day, locale)),
   };
 }
 
@@ -197,19 +196,18 @@ export function addTaskUseCase(
   subject: string,
   desc: string,
   deadline: string,
-  role: UserRole
+  role: UserRole,
+  locale: Locale = 'id'
 ): UseCaseResult<TaskItem[]> {
+  const t = TRANSLATIONS[locale].toast;
   if (!getRolePermissions(role).canEditScheduleAndTasks) {
-    return {
-      ok: false,
-      message: 'Akses ditolak: Hanya Sekretaris atau Ketua Kelas yang dapat menambah tugas',
-    };
+    return { ok: false, message: t.denyTaskAdd };
   }
 
   const cleanSubject = subject.trim();
   const cleanDesc = desc.trim();
   if (!cleanSubject || !cleanDesc || !deadline) {
-    return { ok: false, message: 'Lengkapi semua data tugas' };
+    return { ok: false, message: t.taskRequired };
   }
 
   const newTask: TaskItem = {
@@ -223,20 +221,19 @@ export function addTaskUseCase(
   return {
     ok: true,
     data: [newTask, ...tasks],
-    message: 'Catatan tugas ditambahkan!',
+    message: t.taskAdded,
   };
 }
 
 export function toggleTaskUseCase(
   tasks: TaskItem[],
   id: number,
-  role: UserRole
+  role: UserRole,
+  locale: Locale = 'id'
 ): UseCaseResult<TaskItem[]> {
+  const t = TRANSLATIONS[locale].toast;
   if (!getRolePermissions(role).canEditScheduleAndTasks) {
-    return {
-      ok: false,
-      message: 'Akses ditolak: Hanya Sekretaris atau Ketua Kelas yang dapat mengubah status tugas',
-    };
+    return { ok: false, message: t.denyTaskToggle };
   }
 
   return {
@@ -244,26 +241,25 @@ export function toggleTaskUseCase(
     data: tasks.map((task) =>
       task.id === id ? { ...task, completed: !task.completed } : task
     ),
-    message: 'Status tugas diperbarui',
+    message: t.taskUpdated,
   };
 }
 
 export function deleteTaskUseCase(
   tasks: TaskItem[],
   id: number,
-  role: UserRole
+  role: UserRole,
+  locale: Locale = 'id'
 ): UseCaseResult<TaskItem[]> {
+  const t = TRANSLATIONS[locale].toast;
   if (!getRolePermissions(role).canEditScheduleAndTasks) {
-    return {
-      ok: false,
-      message: 'Akses ditolak: Hanya Sekretaris atau Ketua Kelas yang dapat menghapus tugas',
-    };
+    return { ok: false, message: t.denyTaskDelete };
   }
 
   return {
     ok: true,
     data: tasks.filter((task) => task.id !== id),
-    message: 'Tugas dihapus',
+    message: t.taskDeleted,
   };
 }
 
@@ -272,21 +268,17 @@ export function addTransactionUseCase(
   type: TransactionType,
   title: string,
   amount: number,
-  role: UserRole
+  role: UserRole,
+  locale: Locale = 'id'
 ): UseCaseResult<TransactionItem[]> {
+  const t = TRANSLATIONS[locale].toast;
   if (!getRolePermissions(role).canEditKas) {
-    return {
-      ok: false,
-      message: 'Akses ditolak: Hanya Bendahara atau Ketua Kelas yang dapat mencatat kas',
-    };
+    return { ok: false, message: t.denyKasAdd };
   }
 
   const cleanTitle = title.trim();
   if (!cleanTitle || Number.isNaN(amount) || amount < 500) {
-    return {
-      ok: false,
-      message: 'Keterangan wajib diisi dan nominal minimal Rp 500',
-    };
+    return { ok: false, message: t.kasInvalid };
   }
 
   const newTx: TransactionItem = {
@@ -294,7 +286,7 @@ export function addTransactionUseCase(
     type,
     title: cleanTitle,
     amount,
-    date: new Date().toLocaleDateString('id-ID', {
+    date: new Date().toLocaleDateString(locale === 'en' ? 'en-US' : 'id-ID', {
       day: '2-digit',
       month: 'short',
       year: 'numeric',
@@ -304,39 +296,37 @@ export function addTransactionUseCase(
   return {
     ok: true,
     data: [newTx, ...transactions],
-    message: 'Nota kas dicatat!',
+    message: t.kasAdded,
   };
 }
 
 export function deleteTransactionUseCase(
   transactions: TransactionItem[],
   id: number,
-  role: UserRole
+  role: UserRole,
+  locale: Locale = 'id'
 ): UseCaseResult<TransactionItem[]> {
+  const t = TRANSLATIONS[locale].toast;
   if (!getRolePermissions(role).canEditKas) {
-    return {
-      ok: false,
-      message: 'Akses ditolak: Hanya Bendahara atau Ketua Kelas yang dapat menghapus nota kas',
-    };
+    return { ok: false, message: t.denyKasDelete };
   }
 
   return {
     ok: true,
     data: transactions.filter((tx) => tx.id !== id),
-    message: 'Nota kas dihapus',
+    message: t.kasDeleted,
   };
 }
 
 export function addParticipantsUseCase(
   current: string[],
   rawInput: string,
-  role: UserRole
+  role: UserRole,
+  locale: Locale = 'id'
 ): UseCaseResult<string[]> {
+  const t = TRANSLATIONS[locale].toast;
   if (!getRolePermissions(role).canEditAll) {
-    return {
-      ok: false,
-      message: 'Akses ditolak: Hanya Ketua Kelas yang dapat mengubah peserta spin',
-    };
+    return { ok: false, message: t.denyParticipantsEdit };
   }
 
   const parsed = rawInput
@@ -345,7 +335,7 @@ export function addParticipantsUseCase(
     .filter((name) => name.length > 0);
 
   if (parsed.length === 0) {
-    return { ok: false, message: 'Masukkan minimal satu nama peserta' };
+    return { ok: false, message: t.participantsEmpty };
   }
 
   const existingSet = new Set(current.map((n) => n.toLowerCase()));
@@ -360,59 +350,57 @@ export function addParticipantsUseCase(
   }
 
   if (uniqueAdditions.length === 0) {
-    return { ok: false, message: 'Semua nama tersebut sudah ada di daftar peserta' };
+    return { ok: false, message: t.participantsDuplicate };
   }
 
   return {
     ok: true,
     data: [...current, ...uniqueAdditions],
-    message: `${uniqueAdditions.length} peserta ditambahkan!`,
+    message: t.participantsAdded(uniqueAdditions.length),
   };
 }
 
 export function removeParticipantUseCase(
   current: string[],
   index: number,
-  role: UserRole
+  role: UserRole,
+  locale: Locale = 'id'
 ): UseCaseResult<string[]> {
+  const t = TRANSLATIONS[locale].toast;
   if (!getRolePermissions(role).canEditAll) {
-    return {
-      ok: false,
-      message: 'Akses ditolak: Hanya Ketua Kelas yang dapat menghapus peserta',
-    };
+    return { ok: false, message: t.denyParticipantRemove };
   }
 
   return {
     ok: true,
     data: current.filter((_, idx) => idx !== index),
-    message: 'Peserta dihapus',
+    message: t.participantRemoved,
   };
 }
 
 export function spinGroupsUseCase(
   participants: string[],
   groupCount: number,
-  role: UserRole
+  role: UserRole,
+  locale: Locale = 'id'
 ): UseCaseResult<GroupAssignment[]> {
+  const t = TRANSLATIONS[locale].toast;
   if (!getRolePermissions(role).canEditAll) {
-    return {
-      ok: false,
-      message: 'Akses ditolak: Hanya Ketua Kelas yang dapat memutar spin kelompok',
-    };
+    return { ok: false, message: t.denySpinGroup };
   }
 
   if (participants.length < 2) {
-    return { ok: false, message: 'Minimal harus ada 2 peserta untuk dibagi kelompok' };
+    return { ok: false, message: t.minParticipantsGroup };
   }
 
   if (groupCount < 2) {
-    return { ok: false, message: 'Jumlah kelompok minimal 2' };
+    return { ok: false, message: t.minGroupCount };
   }
 
   if (groupCount > participants.length) {
     return {
       ok: false,
-      message: `Jumlah kelompok (${groupCount}) melebihi jumlah peserta (${participants.length})`,
+      message: t.groupCountExceeds(groupCount, participants.length),
     };
   }
 
@@ -436,23 +424,22 @@ export function spinGroupsUseCase(
   return {
     ok: true,
     data: groups,
-    message: `Berhasil membagi ${participants.length} peserta ke dalam ${groupCount} kelompok!`,
+    message: t.groupsGenerated(participants.length, groupCount),
   };
 }
 
 export function spinIndividualUseCase(
   participants: string[],
-  role: UserRole
+  role: UserRole,
+  locale: Locale = 'id'
 ): UseCaseResult<{ winner: string; winnerIndex: number }> {
+  const t = TRANSLATIONS[locale].toast;
   if (!getRolePermissions(role).canEditAll) {
-    return {
-      ok: false,
-      message: 'Akses ditolak: Hanya Ketua Kelas yang dapat memutar spin',
-    };
+    return { ok: false, message: t.denySpinIndividual };
   }
 
   if (participants.length < 2) {
-    return { ok: false, message: 'Minimal harus ada 2 peserta untuk memutar spin' };
+    return { ok: false, message: t.minParticipantsSpin };
   }
 
   const winnerIndex = Math.floor(Math.random() * participants.length);
@@ -461,6 +448,6 @@ export function spinIndividualUseCase(
   return {
     ok: true,
     data: { winner, winnerIndex },
-    message: `Terpilih: ${winner}!`,
+    message: t.selectedWinner(winner),
   };
 }

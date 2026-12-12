@@ -5,12 +5,14 @@ import {
   AuthUser,
   ClassHubState,
   DayName,
+  Locale,
   RolePermissions,
   ScheduleItem,
   TabId,
   TransactionType,
 } from '@/domain/entities/classHub';
 import { getRolePermissions } from '@/domain/services/formatters';
+import { getDayLabel, getRoleLabel, TRANSLATIONS } from '@/domain/services/i18n';
 import {
   addParticipantsUseCase,
   addScheduleItemUseCase,
@@ -37,7 +39,7 @@ export interface ToastState {
   variant: 'success' | 'error';
 }
 
-export function useClassHub() {
+export function useClassHub(locale: Locale) {
   const [state, setState] = useState<ClassHubState>(
     () => repository.loadState() ?? INITIAL_CLASSHUB_STATE
   );
@@ -48,7 +50,13 @@ export function useClassHub() {
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const role = user?.role ?? 'siswa';
-  const permissions: RolePermissions = useMemo(() => getRolePermissions(role), [role]);
+  const permissions: RolePermissions = useMemo(
+    () => ({
+      ...getRolePermissions(role),
+      roleLabel: getRoleLabel(role, locale),
+    }),
+    [role, locale]
+  );
 
   const showToast = useCallback((message: string, variant: 'success' | 'error' = 'success') => {
     if (toastTimerRef.current) {
@@ -66,7 +74,7 @@ export function useClassHub() {
 
   const login = useCallback(
     (email: string): boolean => {
-      const result = loginUseCase(email);
+      const result = loginUseCase(email, locale);
       if (!result.ok || !result.data) {
         showToast(result.message, 'error');
         return false;
@@ -75,24 +83,26 @@ export function useClassHub() {
       showToast(result.message, 'success');
       return true;
     },
-    [showToast]
+    [locale, showToast]
   );
 
   const logout = useCallback(() => {
     setUser(null);
-  }, []);
+    setActiveTab('beranda');
+    showToast(TRANSLATIONS[locale].toast.loggedOut, 'success');
+  }, [locale, showToast]);
 
   const changeDay = useCallback(
     (day: DayName) => {
       setCurrentDay(day);
-      showToast(`Membuka jadwal hari ${day}`);
+      showToast(TRANSLATIONS[locale].toast.openingDay(getDayLabel(day, locale)));
     },
-    [showToast]
+    [locale, showToast]
   );
 
   const togglePiket = useCallback(
     (index: number) => {
-      const result = togglePiketUseCase(state.schedule, currentDay, index, role);
+      const result = togglePiketUseCase(state.schedule, currentDay, index, role, locale);
       if (!result.ok || !result.data) {
         showToast(result.message, 'error');
         return;
@@ -101,12 +111,12 @@ export function useClassHub() {
       setState((prev) => ({ ...prev, schedule: nextSchedule }));
       showToast(result.message);
     },
-    [state.schedule, currentDay, role, showToast]
+    [state.schedule, currentDay, role, locale, showToast]
   );
 
   const addScheduleItem = useCallback(
     (day: DayName, item: ScheduleItem): boolean => {
-      const result = addScheduleItemUseCase(state.schedule, day, item, role);
+      const result = addScheduleItemUseCase(state.schedule, day, item, role, locale);
       if (!result.ok || !result.data) {
         showToast(result.message, 'error');
         return false;
@@ -116,12 +126,12 @@ export function useClassHub() {
       showToast(result.message);
       return true;
     },
-    [state.schedule, role, showToast]
+    [state.schedule, role, locale, showToast]
   );
 
   const updateScheduleItem = useCallback(
     (day: DayName, index: number, item: ScheduleItem): boolean => {
-      const result = updateScheduleItemUseCase(state.schedule, day, index, item, role);
+      const result = updateScheduleItemUseCase(state.schedule, day, index, item, role, locale);
       if (!result.ok || !result.data) {
         showToast(result.message, 'error');
         return false;
@@ -131,12 +141,12 @@ export function useClassHub() {
       showToast(result.message);
       return true;
     },
-    [state.schedule, role, showToast]
+    [state.schedule, role, locale, showToast]
   );
 
   const deleteScheduleItem = useCallback(
     (day: DayName, index: number) => {
-      const result = deleteScheduleItemUseCase(state.schedule, day, index, role);
+      const result = deleteScheduleItemUseCase(state.schedule, day, index, role, locale);
       if (!result.ok || !result.data) {
         showToast(result.message, 'error');
         return;
@@ -145,12 +155,12 @@ export function useClassHub() {
       setState((prev) => ({ ...prev, schedule: nextSchedule }));
       showToast(result.message);
     },
-    [state.schedule, role, showToast]
+    [state.schedule, role, locale, showToast]
   );
 
   const addTask = useCallback(
     (subject: string, desc: string, deadline: string): boolean => {
-      const result = addTaskUseCase(state.tasks, subject, desc, deadline, role);
+      const result = addTaskUseCase(state.tasks, subject, desc, deadline, role, locale);
       if (!result.ok || !result.data) {
         showToast(result.message, 'error');
         return false;
@@ -160,12 +170,12 @@ export function useClassHub() {
       showToast(result.message);
       return true;
     },
-    [state.tasks, role, showToast]
+    [state.tasks, role, locale, showToast]
   );
 
   const toggleTask = useCallback(
     (id: number) => {
-      const result = toggleTaskUseCase(state.tasks, id, role);
+      const result = toggleTaskUseCase(state.tasks, id, role, locale);
       if (!result.ok || !result.data) {
         showToast(result.message, 'error');
         return;
@@ -173,12 +183,12 @@ export function useClassHub() {
       const nextTasks = result.data;
       setState((prev) => ({ ...prev, tasks: nextTasks }));
     },
-    [state.tasks, role, showToast]
+    [state.tasks, role, locale, showToast]
   );
 
   const deleteTask = useCallback(
     (id: number) => {
-      const result = deleteTaskUseCase(state.tasks, id, role);
+      const result = deleteTaskUseCase(state.tasks, id, role, locale);
       if (!result.ok || !result.data) {
         showToast(result.message, 'error');
         return;
@@ -187,12 +197,12 @@ export function useClassHub() {
       setState((prev) => ({ ...prev, tasks: nextTasks }));
       showToast(result.message);
     },
-    [state.tasks, role, showToast]
+    [state.tasks, role, locale, showToast]
   );
 
   const addTransaction = useCallback(
     (type: TransactionType, title: string, amount: number): boolean => {
-      const result = addTransactionUseCase(state.transactions, type, title, amount, role);
+      const result = addTransactionUseCase(state.transactions, type, title, amount, role, locale);
       if (!result.ok || !result.data) {
         showToast(result.message, 'error');
         return false;
@@ -202,12 +212,12 @@ export function useClassHub() {
       showToast(result.message);
       return true;
     },
-    [state.transactions, role, showToast]
+    [state.transactions, role, locale, showToast]
   );
 
   const deleteTransaction = useCallback(
     (id: number) => {
-      const result = deleteTransactionUseCase(state.transactions, id, role);
+      const result = deleteTransactionUseCase(state.transactions, id, role, locale);
       if (!result.ok || !result.data) {
         showToast(result.message, 'error');
         return;
@@ -216,12 +226,12 @@ export function useClassHub() {
       setState((prev) => ({ ...prev, transactions: nextTransactions }));
       showToast(result.message);
     },
-    [state.transactions, role, showToast]
+    [state.transactions, role, locale, showToast]
   );
 
   const addParticipants = useCallback(
     (rawInput: string): boolean => {
-      const result = addParticipantsUseCase(state.participants, rawInput, role);
+      const result = addParticipantsUseCase(state.participants, rawInput, role, locale);
       if (!result.ok || !result.data) {
         showToast(result.message, 'error');
         return false;
@@ -235,12 +245,12 @@ export function useClassHub() {
       showToast(result.message);
       return true;
     },
-    [state.participants, role, showToast]
+    [state.participants, role, locale, showToast]
   );
 
   const removeParticipant = useCallback(
     (index: number) => {
-      const result = removeParticipantUseCase(state.participants, index, role);
+      const result = removeParticipantUseCase(state.participants, index, role, locale);
       if (!result.ok || !result.data) {
         showToast(result.message, 'error');
         return;
@@ -259,12 +269,13 @@ export function useClassHub() {
         };
       });
     },
-    [state.participants, role, showToast]
+    [state.participants, role, locale, showToast]
   );
 
   const clearParticipants = useCallback(() => {
+    const t = TRANSLATIONS[locale].toast;
     if (!permissions.canEditAll) {
-      showToast('Akses ditolak: Hanya Ketua Kelas yang dapat mengosongkan peserta', 'error');
+      showToast(t.denyParticipantsClear, 'error');
       return;
     }
     setState((prev) => ({
@@ -272,13 +283,13 @@ export function useClassHub() {
       participants: [],
       generatedGroups: [],
     }));
-    showToast('Daftar peserta dikosongkan');
-  }, [permissions.canEditAll, showToast]);
+    showToast(t.participantsCleared);
+  }, [permissions.canEditAll, locale, showToast]);
 
   const setGroupCount = useCallback(
     (count: number) => {
       if (!permissions.canEditAll) {
-        showToast('Akses ditolak: Hanya Ketua Kelas yang dapat mengubah jumlah kelompok', 'error');
+        showToast(TRANSLATIONS[locale].toast.denyGroupCount, 'error');
         return;
       }
       setState((prev) => ({
@@ -286,11 +297,11 @@ export function useClassHub() {
         groupCount: Math.max(2, count),
       }));
     },
-    [permissions.canEditAll, showToast]
+    [permissions.canEditAll, locale, showToast]
   );
 
   const spinGroups = useCallback((): boolean => {
-    const result = spinGroupsUseCase(state.participants, state.groupCount, role);
+    const result = spinGroupsUseCase(state.participants, state.groupCount, role, locale);
     if (!result.ok || !result.data) {
       showToast(result.message, 'error');
       return false;
@@ -302,11 +313,12 @@ export function useClassHub() {
     }));
     showToast(result.message);
     return true;
-  }, [state.participants, state.groupCount, role, showToast]);
+  }, [state.participants, state.groupCount, role, locale, showToast]);
 
   const resetGroups = useCallback(() => {
+    const t = TRANSLATIONS[locale].toast;
     if (!permissions.canEditAll) {
-      showToast('Akses ditolak: Hanya Ketua Kelas yang dapat mereset hasil spin', 'error');
+      showToast(t.denySpinReset, 'error');
       return;
     }
     setState((prev) => ({
@@ -314,17 +326,17 @@ export function useClassHub() {
       generatedGroups: [],
       selectedIndividual: null,
     }));
-    showToast('Hasil spin di-reset');
-  }, [permissions.canEditAll, showToast]);
+    showToast(t.spinReset);
+  }, [permissions.canEditAll, locale, showToast]);
 
   const prepareIndividualSpin = useCallback(() => {
-    const result = spinIndividualUseCase(state.participants, role);
+    const result = spinIndividualUseCase(state.participants, role, locale);
     if (!result.ok || !result.data) {
       showToast(result.message, 'error');
       return null;
     }
     return result.data;
-  }, [state.participants, role, showToast]);
+  }, [state.participants, role, locale, showToast]);
 
   const completeIndividualSpin = useCallback(
     (winner: string, removeWinner: boolean) => {
@@ -335,9 +347,9 @@ export function useClassHub() {
           ? prev.participants.filter((name) => name !== winner)
           : prev.participants,
       }));
-      showToast(`Terpilih: ${winner}!`);
+      showToast(TRANSLATIONS[locale].toast.selectedWinner(winner));
     },
-    [showToast]
+    [locale, showToast]
   );
 
   return {
@@ -349,6 +361,7 @@ export function useClassHub() {
     currentDay,
     changeDay,
     toast,
+    showToast,
     login,
     logout,
     togglePiket,

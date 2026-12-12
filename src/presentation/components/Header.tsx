@@ -1,18 +1,25 @@
 'use client';
 
-import { Atom, CalendarDays, ChevronDown, LogOut, Moon, Sparkles, Sun } from 'lucide-react';
-import { AuthUser, DayName, RolePermissions, ThemeMode } from '@/domain/entities/classHub';
+import { Atom, CalendarDays, ChevronDown, Moon, Sparkles, Sun } from 'lucide-react';
+import {
+  AuthUser,
+  DayName,
+  Locale,
+  RolePermissions,
+  ThemeMode,
+} from '@/domain/entities/classHub';
+import { getDayLabel, TRANSLATIONS } from '@/domain/services/i18n';
 import { RoleIcon } from '@/presentation/components/ClassHubIcons';
 
 interface HeaderProps {
   user: AuthUser | null;
   permissions: RolePermissions;
   currentDay: DayName;
+  locale: Locale;
   theme: ThemeMode;
   mounted: boolean;
   onChangeDay: (day: DayName) => void;
   onToggleTheme: () => void;
-  onLogout: () => void;
 }
 
 const DAYS: DayName[] = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -28,13 +35,14 @@ export function Header({
   user,
   permissions,
   currentDay,
+  locale,
   theme,
   mounted,
   onChangeDay,
   onToggleTheme,
-  onLogout,
 }: HeaderProps) {
   const role = user?.role ?? 'siswa';
+  const t = TRANSLATIONS[locale].header;
 
   return (
     <header className="bg-[#fffdf9] dark:bg-[#1e1c19] border-b-2 border-[#2d2a26] dark:border-[#e7decb] sticky top-0 z-40 shadow-sm transition-colors">
@@ -46,18 +54,18 @@ export function Header({
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h1 className="font-handwriting font-bold text-xl sm:text-3xl leading-none text-[#2d2a26] dark:text-[#f5f0e6] truncate">
-                Mading{' '}
+                {t.boardPrefix}{' '}
                 <span className="bg-[#bbf7d0] dark:bg-emerald-900 px-1.5 rounded border border-[#2d2a26] dark:border-emerald-400 text-[#2d2a26] dark:text-emerald-100">
                   My Class
                 </span>
               </h1>
               <span className="hidden md:inline-flex items-center gap-1 text-xs font-note bg-[#fbcfe8] dark:bg-pink-950 border border-[#2d2a26] dark:border-pink-400 px-2 py-0.5 rounded-full rotate-2 text-[#2d2a26] dark:text-pink-100">
                 <Sparkles className="w-3 h-3 shrink-0" />
-                <span>Est. 2026</span>
+                <span>{t.estBadge}</span>
               </span>
             </div>
             <p className="text-[11px] sm:text-xs font-semibold text-stone-700 dark:text-stone-300 mt-0.5 truncate">
-              SMA Muhammadiyah 1 Sleman
+              {t.schoolName}
             </p>
           </div>
         </div>
@@ -73,14 +81,14 @@ export function Header({
           <div className="relative">
             <CalendarDays className="w-3.5 h-3.5 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#2d2a26] dark:text-sky-100" />
             <select
-              aria-label="Pilih hari"
+              aria-label={t.selectDayAria}
               value={currentDay}
               onChange={(e) => onChangeDay(e.target.value as DayName)}
               className="appearance-none bg-[#bae6fd] hover:bg-[#7dd3fc] dark:bg-sky-900 dark:hover:bg-sky-800 text-[#2d2a26] dark:text-sky-100 font-note text-sm sm:text-base font-bold pl-7 sm:pl-8 pr-7 sm:pr-8 py-1.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] sm:shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] focus:outline-none cursor-pointer"
             >
               {DAYS.map((day) => (
                 <option key={day} value={day}>
-                  {day}
+                  {getDayLabel(day, locale)}
                 </option>
               ))}
             </select>
@@ -90,8 +98,8 @@ export function Header({
           <button
             type="button"
             onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
-            title={theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
+            aria-label={theme === 'dark' ? t.lightModeAria : t.darkModeAria}
+            title={theme === 'dark' ? t.lightModeTitle : t.darkModeTitle}
             className="p-2 rounded-xl bg-[#fffdf9] dark:bg-[#2a2723] text-[#2d2a26] dark:text-[#fde047] border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] hover:bg-stone-100 dark:hover:bg-[#38332c] transition cursor-pointer"
           >
             {mounted && theme === 'dark' ? (
@@ -100,18 +108,6 @@ export function Header({
               <Moon className="w-4 h-4" />
             )}
           </button>
-
-          {user && (
-            <button
-              type="button"
-              onClick={onLogout}
-              aria-label="Ganti akun"
-              title="Ganti Akun / Keluar"
-              className="p-2 rounded-xl bg-[#fbcfe8] dark:bg-pink-950 text-[#2d2a26] dark:text-pink-100 border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] hover:opacity-90 transition cursor-pointer"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          )}
         </div>
       </div>
     </header>

@@ -19,7 +19,13 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { GroupAssignment, SpinMode, StickyColorVariant } from '@/domain/entities/classHub';
+import {
+  GroupAssignment,
+  Locale,
+  SpinMode,
+  StickyColorVariant,
+} from '@/domain/entities/classHub';
+import { TRANSLATIONS } from '@/domain/services/i18n';
 
 interface KelompokTabProps {
   participants: string[];
@@ -27,6 +33,7 @@ interface KelompokTabProps {
   generatedGroups: GroupAssignment[];
   selectedIndividual: string | null;
   canEditSpin: boolean;
+  locale: Locale;
   onAddParticipants: (rawInput: string) => boolean;
   onRemoveParticipant: (index: number) => void;
   onClearParticipants: () => void;
@@ -76,6 +83,7 @@ export function KelompokTab({
   generatedGroups,
   selectedIndividual,
   canEditSpin,
+  locale,
   onAddParticipants,
   onRemoveParticipant,
   onClearParticipants,
@@ -85,6 +93,7 @@ export function KelompokTab({
   onPrepareIndividualSpin,
   onCompleteIndividualSpin,
 }: KelompokTabProps) {
+  const t = TRANSLATIONS[locale].kelompok;
   const [spinMode, setSpinMode] = useState<SpinMode>('kelompok');
   const [removeAfterPick, setRemoveAfterPick] = useState(false);
   const [rawInput, setRawInput] = useState('');
@@ -102,10 +111,11 @@ export function KelompokTab({
   }, []);
 
   const wheelSlices = useMemo(() => {
+    const prefix = t.defaultParticipantPrefix;
     const items =
       participants.length > 0
         ? participants
-        : ['Peserta 1', 'Peserta 2', 'Peserta 3', 'Peserta 4'];
+        : [`${prefix} 1`, `${prefix} 2`, `${prefix} 3`, `${prefix} 4`];
     const sliceAngle = 360 / items.length;
     return items.map((label, idx) => {
       const startAngle = idx * sliceAngle;
@@ -118,7 +128,7 @@ export function KelompokTab({
         midAngle,
       };
     });
-  }, [participants]);
+  }, [participants, t.defaultParticipantPrefix]);
 
   const handleAddSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -203,24 +213,20 @@ export function KelompokTab({
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#fde047] text-[#2d2a26] border border-[#2d2a26] dark:border-[#e7decb]">
                 <Dices className="w-3.5 h-3.5 shrink-0" />
-                <span>Spin Kelompok &amp; Individu</span>
+                <span>{t.badge}</span>
               </span>
               {!canEditSpin && (
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-[#2a2723] text-stone-600 dark:text-stone-300 border border-stone-400">
                   <Lock className="w-3 h-3" />
-                  Hanya Ketua Kelas yang dapat mengubah &amp; memutar
+                  {t.readOnlyBadge}
                 </span>
               )}
             </div>
             <h3 className="font-handwriting text-3xl font-bold text-[#2d2a26] dark:text-[#f5f0e6] mt-2">
-              {spinMode === 'kelompok'
-                ? 'Spin Pembagian Kelompok XI IPA'
-                : 'Spin Pemilihan 1 Orang (Maju)'}
+              {spinMode === 'kelompok' ? t.groupTitle : t.individualTitle}
             </h3>
             <p className="font-note text-sm sm:text-base text-stone-700 dark:text-stone-300">
-              {spinMode === 'kelompok'
-                ? 'Masukkan nama peserta, pilih jumlah kelompok, lalu putar roda spin!'
-                : 'Masukkan nama peserta, lalu putar roda untuk memilih 1 orang secara acak!'}
+              {spinMode === 'kelompok' ? t.groupSubtitle : t.individualSubtitle}
             </p>
           </div>
           {canEditSpin && hasResults && (
@@ -231,7 +237,7 @@ export function KelompokTab({
               className="font-note text-sm font-bold bg-stone-100 dark:bg-[#2a2723] text-[#2d2a26] dark:text-[#f5f0e6] border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] px-3.5 py-2 rounded-xl hover:opacity-90 cursor-pointer w-fit flex items-center gap-1.5 disabled:opacity-50"
             >
               <RotateCcw className="w-4 h-4" />
-              Reset Hasil
+              {t.resetResultsBtn}
             </button>
           )}
         </div>
@@ -249,7 +255,7 @@ export function KelompokTab({
             }`}
           >
             <Users className="w-4 h-4" />
-            <span>Bagi Kelompok</span>
+            <span>{t.modeGroupBtn}</span>
           </button>
           <button
             type="button"
@@ -262,7 +268,7 @@ export function KelompokTab({
             }`}
           >
             <Target className="w-4 h-4" />
-            <span>Pilih 1 Orang (Individu)</span>
+            <span>{t.modeIndividualBtn}</span>
           </button>
         </div>
 
@@ -274,7 +280,9 @@ export function KelompokTab({
               <div className="flex items-center justify-between">
                 <h4 className="font-handwriting text-2xl font-bold text-[#2d2a26] dark:text-[#f5f0e6] flex items-center gap-2">
                   <Users className="w-5 h-5 shrink-0" />
-                  <span>1. Daftar Peserta ({participants.length})</span>
+                  <span>
+                    {t.step1Title} ({participants.length})
+                  </span>
                 </h4>
                 {canEditSpin && participants.length > 0 && (
                   <button
@@ -284,7 +292,7 @@ export function KelompokTab({
                     className="text-xs font-bold text-rose-700 dark:text-rose-300 hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-50"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
-                    Kosongkan
+                    {t.clearBtn}
                   </button>
                 )}
               </div>
@@ -298,7 +306,7 @@ export function KelompokTab({
                     type="text"
                     value={rawInput}
                     onChange={(e) => setRawInput(e.target.value)}
-                    placeholder="Nama peserta (pisahkan koma untuk banyak nama)"
+                    placeholder={t.addPlaceholder}
                     disabled={isSpinning}
                     className="flex-1 px-3 py-2.5 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-sm text-[#2d2a26] dark:text-[#f5f0e6] placeholder:text-stone-400"
                   />
@@ -308,14 +316,14 @@ export function KelompokTab({
                     className="bg-[#bae6fd] hover:bg-[#7dd3fc] dark:bg-sky-900 dark:hover:bg-sky-800 text-[#2d2a26] dark:text-sky-100 font-bold py-2.5 px-4 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] text-sm flex items-center justify-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-50"
                   >
                     <UserPlus className="w-4 h-4" />
-                    Tambah
+                    {t.addBtn}
                   </button>
                 </form>
               )}
 
               {participants.length === 0 ? (
                 <div className="p-5 rounded-xl border-2 border-dashed border-stone-300 dark:border-stone-700 text-center font-note text-base text-stone-600 dark:text-stone-400">
-                  Belum ada peserta.
+                  {t.emptyParticipants}
                 </div>
               ) : (
                 <div className="flex flex-wrap gap-2 max-h-44 overflow-y-auto p-1">
@@ -330,7 +338,7 @@ export function KelompokTab({
                           type="button"
                           onClick={() => onRemoveParticipant(idx)}
                           disabled={isSpinning}
-                          aria-label={`Hapus ${name}`}
+                          aria-label={`${t.removeParticipantAria} ${name}`}
                           className="text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950 rounded-md p-0.5 cursor-pointer disabled:opacity-40"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -347,7 +355,9 @@ export function KelompokTab({
               <div className="sticky-yellow rounded-2xl p-4 sm:p-5 space-y-3 relative">
                 <h4 className="font-handwriting text-2xl font-bold flex items-center gap-2">
                   <Layers className="w-5 h-5 shrink-0" />
-                  <span>2. Jumlah Kelompok: {groupCount}</span>
+                  <span>
+                    {t.step2GroupTitle} {groupCount}
+                  </span>
                 </h4>
 
                 {canEditSpin && (
@@ -367,7 +377,7 @@ export function KelompokTab({
                                 : 'bg-white dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6] hover:bg-amber-50 dark:hover:bg-[#332c22]'
                             }`}
                           >
-                            {count} Kelompok
+                            {count} {t.groupsUnit}
                           </button>
                         );
                       })}
@@ -375,14 +385,14 @@ export function KelompokTab({
 
                     <div className="flex items-center justify-between bg-white dark:bg-[#24211d] p-2.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb]">
                       <span className="font-note text-base font-bold text-[#2d2a26] dark:text-[#f5f0e6]">
-                        Atur manual:
+                        {t.manualLabel}
                       </span>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           disabled={isSpinning || groupCount <= 2}
                           onClick={() => onChangeGroupCount(groupCount - 1)}
-                          aria-label="Kurangi jumlah kelompok"
+                          aria-label={t.decreaseGroupAria}
                           className="w-8 h-8 rounded-lg bg-[#f4efe6] dark:bg-[#1e1c19] border-2 border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-center text-[#2d2a26] dark:text-[#f5f0e6] cursor-pointer disabled:opacity-40"
                         >
                           <Minus className="w-4 h-4" />
@@ -394,7 +404,7 @@ export function KelompokTab({
                           type="button"
                           disabled={isSpinning || groupCount >= Math.max(2, participants.length)}
                           onClick={() => onChangeGroupCount(groupCount + 1)}
-                          aria-label="Tambah jumlah kelompok"
+                          aria-label={t.increaseGroupAria}
                           className="w-8 h-8 rounded-lg bg-[#f4efe6] dark:bg-[#1e1c19] border-2 border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-center text-[#2d2a26] dark:text-[#f5f0e6] cursor-pointer disabled:opacity-40"
                         >
                           <Plus className="w-4 h-4" />
@@ -408,11 +418,9 @@ export function KelompokTab({
               <div className="sticky-blue rounded-2xl p-4 sm:p-5 space-y-3 relative">
                 <h4 className="font-handwriting text-2xl font-bold flex items-center gap-2">
                   <SlidersHorizontal className="w-5 h-5 shrink-0" />
-                  <span>2. Pengaturan Pilih 1 Orang</span>
+                  <span>{t.step2IndividualTitle}</span>
                 </h4>
-                <p className="font-note text-sm sm:text-base opacity-90">
-                  Cocok untuk menentukan siapa yang maju presentasi, membaca doa, atau menjawab soal!
-                </p>
+                <p className="font-note text-sm sm:text-base opacity-90">{t.individualHint}</p>
                 {canEditSpin && (
                   <label className="flex items-center gap-2.5 bg-white dark:bg-[#24211d] p-3 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] cursor-pointer text-[#2d2a26] dark:text-[#f5f0e6]">
                     <input
@@ -423,7 +431,7 @@ export function KelompokTab({
                       className="w-4 h-4 accent-[#2d2a26]"
                     />
                     <span className="font-note text-sm sm:text-base font-bold">
-                      Keluarkan nama terpilih dari daftar setelah spin
+                      {t.removeAfterPickLabel}
                     </span>
                   </label>
                 )}
@@ -435,7 +443,10 @@ export function KelompokTab({
           <div className="lg:col-span-5 bg-[#f4efe6] dark:bg-[#171512] rounded-2xl p-5 border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[4px_4px_0px_#2d2a26] dark:shadow-[4px_4px_0px_#000000] flex flex-col items-center gap-4">
             <h4 className="font-handwriting text-2xl font-bold text-[#2d2a26] dark:text-[#f5f0e6] self-start flex items-center gap-2">
               <Disc3 className="w-5 h-5 shrink-0" />
-              <span>3. Roda Spin {spinMode === 'kelompok' ? 'Kelompok' : 'Individu'}</span>
+              <span>
+                {t.step3TitlePrefix}{' '}
+                {spinMode === 'kelompok' ? t.wheelGroupLabel : t.wheelIndividualLabel}
+              </span>
             </h4>
 
             <div className="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
@@ -504,7 +515,9 @@ export function KelompokTab({
             {isSpinning && (
               <p className="inline-flex items-center gap-1.5 px-4 py-1 rounded-xl bg-[#bae6fd] dark:bg-sky-900 border-2 border-[#2d2a26] dark:border-[#e7decb] font-note text-lg font-bold text-[#2d2a26] dark:text-sky-100 animate-pulse">
                 <Sparkles className="w-4 h-4 shrink-0" />
-                <span>Mengacak: {previewName}</span>
+                <span>
+                  {t.spinningPrefix} {previewName}
+                </span>
               </p>
             )}
 
@@ -518,16 +531,16 @@ export function KelompokTab({
                 <Dices className={`w-5 h-5 ${isSpinning ? 'animate-spin' : ''}`} />
                 <span>
                   {isSpinning
-                    ? 'Sedang Memutar Roda...'
+                    ? t.spinningBtn
                     : spinMode === 'kelompok'
-                      ? 'Putar & Bagi Kelompok!'
-                      : 'Putar & Pilih 1 Orang!'}
+                      ? t.spinGroupBtn
+                      : t.spinIndividualBtn}
                 </span>
               </button>
             ) : (
               <div className="w-full py-3 px-4 rounded-xl bg-stone-200 dark:bg-[#24211d] text-stone-600 dark:text-stone-300 font-bold text-xs sm:text-sm border-2 border-dashed border-stone-400 text-center flex items-center justify-center gap-2">
                 <Lock className="w-4 h-4 shrink-0" />
-                <span>Hanya Ketua Kelas yang dapat memutar Spin</span>
+                <span>{t.readOnlySpinNotice}</span>
               </div>
             )}
           </div>
@@ -543,14 +556,12 @@ export function KelompokTab({
           </div>
           <p className="text-xs font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-1.5">
             <PartyPopper className="w-4 h-4 shrink-0" />
-            <span>Peserta Terpilih</span>
+            <span>{t.selectedBadge}</span>
           </p>
           <h4 className="font-handwriting text-4xl sm:text-5xl font-bold mt-1">
             {selectedIndividual}
           </h4>
-          <p className="font-note text-base mt-2 opacity-90">
-            Silakan maju ke depan atau jalankan giliranmu!
-          </p>
+          <p className="font-note text-base mt-2 opacity-90">{t.selectedHint}</p>
         </div>
       )}
 
@@ -560,7 +571,7 @@ export function KelompokTab({
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             <h4 className="font-handwriting text-3xl font-bold text-[#2d2a26] dark:text-[#f5f0e6]">
-              Hasil Pembagian Kelompok
+              {t.groupResultsTitle}
             </h4>
           </div>
 
@@ -574,10 +585,10 @@ export function KelompokTab({
                 <div className="flex items-center justify-between mb-3 pb-2 border-b-2 border-dashed border-[#2d2a26]/30 dark:border-white/20">
                   <h5 className="font-handwriting text-2xl font-bold flex items-center gap-2">
                     <Users className="w-5 h-5" />
-                    {group.groupName}
+                    {t.groupCardPrefix} {group.groupNumber}
                   </h5>
                   <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white dark:bg-[#1e1c19] text-[#2d2a26] dark:text-[#f5f0e6] border border-[#2d2a26] dark:border-[#e7decb]">
-                    {group.members.length} Orang
+                    {group.members.length} {t.membersUnit}
                   </span>
                 </div>
                 <ul className="space-y-2">

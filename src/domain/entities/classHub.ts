@@ -2,11 +2,13 @@ export type UserRole = 'ketua' | 'bendahara' | 'sekretaris' | 'siswa';
 
 export type DayName = 'Senin' | 'Selasa' | 'Rabu' | 'Kamis' | 'Jumat' | 'Sabtu';
 
-export type TabId = 'beranda' | 'kas' | 'kelompok';
+export type TabId = 'beranda' | 'kas' | 'kelompok' | 'akun';
 
 export type TransactionType = 'masuk' | 'keluar';
 
 export type ThemeMode = 'light' | 'dark';
+
+export type Locale = 'id' | 'en';
 
 export type SpinMode = 'kelompok' | 'individu';
 

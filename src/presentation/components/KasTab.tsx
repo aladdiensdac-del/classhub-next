@@ -13,12 +13,14 @@ import {
   Trash2,
   Wallet,
 } from 'lucide-react';
-import { TransactionItem, TransactionType } from '@/domain/entities/classHub';
+import { Locale, TransactionItem, TransactionType } from '@/domain/entities/classHub';
 import { calculateKasSummary, formatRupiah } from '@/domain/services/formatters';
+import { TRANSLATIONS } from '@/domain/services/i18n';
 
 interface KasTabProps {
   transactions: TransactionItem[];
   canEditKas: boolean;
+  locale: Locale;
   onAddTransaction: (type: TransactionType, title: string, amount: number) => boolean;
   onDeleteTransaction: (id: number) => void;
 }
@@ -26,9 +28,11 @@ interface KasTabProps {
 export function KasTab({
   transactions,
   canEditKas,
+  locale,
   onAddTransaction,
   onDeleteTransaction,
 }: KasTabProps) {
+  const t = TRANSLATIONS[locale].kas;
   const [type, setType] = useState<TransactionType>('masuk');
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
@@ -51,7 +55,7 @@ export function KasTab({
           <div className="washi-tape" />
           <p className="text-xs font-extrabold uppercase flex items-center gap-1.5">
             <Wallet className="w-4 h-4 shrink-0" />
-            <span>Total Saldo Kas</span>
+            <span>{t.totalBalance}</span>
           </p>
           <h3 className="font-handwriting text-3xl font-bold mt-1">
             {formatRupiah(summary.saldo)}
@@ -60,7 +64,7 @@ export function KasTab({
         <div className="sticky-blue rounded-2xl p-5 relative sm:rotate-1">
           <p className="text-xs font-extrabold uppercase flex items-center gap-1.5">
             <ArrowDownToLine className="w-4 h-4 shrink-0" />
-            <span>Total Pemasukan</span>
+            <span>{t.totalIncome}</span>
           </p>
           <h3 className="font-handwriting text-3xl font-bold mt-1">
             {formatRupiah(summary.masuk)}
@@ -69,7 +73,7 @@ export function KasTab({
         <div className="sticky-pink rounded-2xl p-5 relative sm:-rotate-1">
           <p className="text-xs font-extrabold uppercase flex items-center gap-1.5">
             <ArrowUpFromLine className="w-4 h-4 shrink-0" />
-            <span>Total Pengeluaran</span>
+            <span>{t.totalExpense}</span>
           </p>
           <h3 className="font-handwriting text-3xl font-bold mt-1">
             {formatRupiah(summary.keluar)}
@@ -82,7 +86,7 @@ export function KasTab({
           <div className="washi-tape washi-tape-teal" />
           <h3 className="font-handwriting text-2xl font-bold text-[#2d2a26] dark:text-[#f5f0e6] flex items-center gap-2">
             <PenLine className="w-5 h-5 shrink-0" />
-            <span>Catat Nota Kas</span>
+            <span>{t.recordTitle}</span>
           </h3>
 
           {canEditKas ? (
@@ -94,13 +98,13 @@ export function KasTab({
                   <ArrowUpRight className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-rose-700 dark:text-rose-400" />
                 )}
                 <select
-                  aria-label="Tipe transaksi"
+                  aria-label={t.txTypeAria}
                   value={type}
                   onChange={(e) => setType(e.target.value as TransactionType)}
                   className="appearance-none w-full pl-9 pr-9 py-2.5 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-sm font-semibold text-[#2d2a26] dark:text-[#f5f0e6] cursor-pointer"
                 >
-                  <option value="masuk">Pemasukan (+)</option>
-                  <option value="keluar">Pengeluaran (-)</option>
+                  <option value="masuk">{t.incomeOption}</option>
+                  <option value="keluar">{t.expenseOption}</option>
                 </select>
                 <ChevronDown className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#2d2a26] dark:text-[#f5f0e6]" />
               </div>
@@ -108,7 +112,7 @@ export function KasTab({
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Keterangan"
+                placeholder={t.descPlaceholder}
                 required
                 className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-sm text-[#2d2a26] dark:text-[#f5f0e6] placeholder:text-stone-400"
               />
@@ -116,7 +120,7 @@ export function KasTab({
                 type="number"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                placeholder="Nominal (Rp)"
+                placeholder={t.amountPlaceholder}
                 min={500}
                 required
                 className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-sm text-[#2d2a26] dark:text-[#f5f0e6] placeholder:text-stone-400"
@@ -125,14 +129,15 @@ export function KasTab({
                 type="submit"
                 className="w-full bg-[#bbf7d0] hover:bg-[#86efac] font-bold py-2.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] text-sm text-[#2d2a26] cursor-pointer"
               >
-                Simpan
+                {t.saveBtn}
               </button>
             </form>
           ) : (
             <div className="mt-3 p-4 rounded-xl bg-[#f4efe6] dark:bg-[#171512] border-2 border-dashed border-stone-400 dark:border-stone-600 text-center space-y-2">
               <Lock className="w-6 h-6 mx-auto text-stone-600 dark:text-stone-400" />
               <p className="font-note text-sm font-bold text-stone-700 dark:text-stone-300">
-                Hanya <strong>Bendahara</strong> atau <strong>Ketua Kelas</strong> yang dapat mencatat &amp; mengubah Buku Kas.
+                {t.readOnlyPrefix} <strong>{t.treasurerRole}</strong> {t.orWord}{' '}
+                <strong>{t.presidentRole}</strong> {t.readOnlySuffix}
               </p>
             </div>
           )}
@@ -142,7 +147,7 @@ export function KasTab({
           <div className="washi-tape" />
           <h3 className="font-handwriting text-2xl font-bold text-[#2d2a26] dark:text-[#f5f0e6] mb-4 pb-2 border-b-2 border-dashed border-stone-300 dark:border-stone-700 flex items-center gap-2">
             <ReceiptText className="w-5 h-5 shrink-0" />
-            <span>Riwayat Buku Kas</span>
+            <span>{t.historyTitle}</span>
           </h3>
           <div className="space-y-3">
             {transactions.map((tx) => {
@@ -191,7 +196,7 @@ export function KasTab({
                       <button
                         type="button"
                         onClick={() => onDeleteTransaction(tx.id)}
-                        aria-label={`Hapus transaksi ${tx.title}`}
+                        aria-label={`${t.deleteTxAria} ${tx.title}`}
                         className="p-1.5 rounded-lg bg-white dark:bg-[#1e1c19] border border-[#2d2a26] dark:border-[#e7decb] text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

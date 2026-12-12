@@ -1,6 +1,7 @@
 import {
   DayName,
   KasSummary,
+  Locale,
   RolePermissions,
   TransactionItem,
   UserRole,
@@ -18,13 +19,17 @@ export function getPrevDay(day: DayName): DayName {
   return DAYS_ORDER[(idx - 1 + DAYS_ORDER.length) % DAYS_ORDER.length];
 }
 
-export function getDateLabelForDay(day: DayName, referenceDate: Date = new Date()): string {
+export function getDateLabelForDay(
+  day: DayName,
+  locale: Locale = 'id',
+  referenceDate: Date = new Date()
+): string {
   const targetIdx = DAYS_ORDER.indexOf(day);
   const jsDay = referenceDate.getDay();
   const mondayOffset = jsDay === 0 ? -6 : 1 - jsDay;
   const date = new Date(referenceDate);
   date.setDate(referenceDate.getDate() + mondayOffset + targetIdx);
-  return date.toLocaleDateString('id-ID', {
+  return date.toLocaleDateString(locale === 'en' ? 'en-US' : 'id-ID', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

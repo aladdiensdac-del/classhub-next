@@ -22,12 +22,19 @@ import {
 } from 'lucide-react';
 import {
   DayName,
+  Locale,
   ScheduleItem,
   StickyColorVariant,
   TaskItem,
   WeeklySchedule,
 } from '@/domain/entities/classHub';
 import { getDateLabelForDay, getNextDay, getPrevDay } from '@/domain/services/formatters';
+import {
+  getDayLabel,
+  TRANSLATIONS,
+  translateTag,
+  translateUniform,
+} from '@/domain/services/i18n';
 import { SubjectTagIcon, stripLeadingEmoji } from '@/presentation/components/ClassHubIcons';
 
 interface BerandaTabProps {
@@ -35,6 +42,7 @@ interface BerandaTabProps {
   schedule: WeeklySchedule;
   tasks: TaskItem[];
   canEdit: boolean;
+  locale: Locale;
   onChangeDay: (day: DayName) => void;
   onTogglePiket: (index: number) => void;
   onAddScheduleItem: (day: DayName, item: ScheduleItem) => boolean;
@@ -64,6 +72,7 @@ export function BerandaTab({
   schedule,
   tasks,
   canEdit,
+  locale,
   onChangeDay,
   onTogglePiket,
   onAddScheduleItem,
@@ -73,6 +82,8 @@ export function BerandaTab({
   onToggleTask,
   onDeleteTask,
 }: BerandaTabProps) {
+  const t = TRANSLATIONS[locale].beranda;
+
   // Task form state
   const [subject, setSubject] = useState('');
   const [desc, setDesc] = useState('');
@@ -158,6 +169,9 @@ export function BerandaTab({
     }
   };
 
+  const currentDayLabel = getDayLabel(currentDay, locale);
+  const secondDayLabel = getDayLabel(secondDay, locale);
+
   return (
     <section className="tab-content space-y-7">
       {/* Welcome & Seragam */}
@@ -167,18 +181,18 @@ export function BerandaTab({
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#bbf7d0] dark:bg-emerald-950 text-emerald-950 dark:text-emerald-200 border border-[#2d2a26] dark:border-emerald-400">
               <CircleCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300 shrink-0" />
-              <span>Mading Kelas Aktif</span>
+              <span>{t.activeBadge}</span>
             </span>
             <span className="text-xs font-note text-stone-700 dark:text-stone-300">
-              SMA Muh 1 Sleman • Tahun Ajaran 2026/2027
+              {t.academicYear}
             </span>
           </div>
           <h2 className="font-handwriting text-3xl sm:text-4xl font-bold text-[#2d2a26] dark:text-[#f5f0e6]">
-            Halo! Selamat Datang di Kelas XI IPA
+            {t.welcomeTitle}
             <PencilLine className="inline-block w-6 h-6 sm:w-7 sm:h-7 ml-2 align-text-bottom text-amber-600 dark:text-amber-400" />
           </h2>
           <p className="font-note text-base sm:text-lg text-[#2d2a26] dark:text-stone-200 mt-1">
-            Jangan lupa cek jadwal pelajaran, tugas mapel, seragam, dan piket hari ini!
+            {t.welcomeSubtitle}
           </p>
         </div>
 
@@ -186,12 +200,12 @@ export function BerandaTab({
           <div className="washi-tape washi-tape-pink" />
           <div className="flex items-center justify-between mb-1">
             <span className="text-xs font-extrabold uppercase tracking-wider">
-              Seragam ({currentDay})
+              {t.uniformLabel} ({currentDayLabel})
             </span>
             <Shirt className="w-4 h-4 shrink-0" />
           </div>
           <p className="font-handwriting text-2xl font-bold leading-snug mt-1">
-            {daySchedule.uniform}
+            {translateUniform(daySchedule.uniform, locale)}
           </p>
         </div>
       </div>
@@ -204,13 +218,13 @@ export function BerandaTab({
             <h3 className="font-handwriting text-2xl sm:text-3xl font-bold text-[#2d2a26] dark:text-[#f5f0e6] flex items-center gap-2">
               <BookOpen className="w-6 h-6 shrink-0" />
               <span>
-                Jadwal Pelajaran ({currentDay} &amp; {secondDay})
+                {t.scheduleTitle} ({currentDayLabel} &amp; {secondDayLabel})
               </span>
             </h3>
             {!canEdit && (
               <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 dark:bg-[#2a2723] text-stone-600 dark:text-stone-300 border border-stone-400">
                 <Lock className="w-3 h-3" />
-                Hanya Lihat
+                {t.readOnlyBadge}
               </span>
             )}
           </div>
@@ -227,7 +241,7 @@ export function BerandaTab({
                   className="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-[#fde047] hover:bg-[#facc15] text-[#2d2a26] border border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  Tugas
+                  {t.addTaskBtn}
                 </button>
                 <button
                   type="button"
@@ -235,26 +249,26 @@ export function BerandaTab({
                   className="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-[#fbcfe8] hover:bg-[#f9a8d4] text-[#2d2a26] border border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  Mapel
+                  {t.addSubjectBtn}
                 </button>
               </>
             )}
             <button
               type="button"
               onClick={() => onChangeDay(getPrevDay(currentDay))}
-              aria-label="Hari sebelumnya"
+              aria-label={t.prevDayAria}
               className="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-[#fffdf9] dark:bg-[#2a2723] hover:bg-stone-100 dark:hover:bg-[#38332c] text-[#2d2a26] dark:text-[#f5f0e6] border border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] flex items-center gap-1 cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
-              <span>Back</span>
+              <span>{t.backBtn}</span>
             </button>
             <button
               type="button"
               onClick={() => onChangeDay(getNextDay(currentDay))}
-              aria-label="Hari berikutnya"
+              aria-label={t.nextDayAria}
               className="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-[#bae6fd] dark:bg-sky-900 hover:bg-[#7dd3fc] dark:hover:bg-sky-800 text-[#2d2a26] dark:text-sky-100 border border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] flex items-center gap-1 cursor-pointer"
             >
-              <span>Next</span>
+              <span>{t.nextBtn}</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -271,7 +285,7 @@ export function BerandaTab({
               list="day-mapel-options"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              placeholder="Mapel (misal: Fisika)"
+              placeholder={t.subjectPlaceholder}
               required
               className="sm:col-span-3 px-2.5 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm text-[#2d2a26] dark:text-[#f5f0e6] placeholder:text-stone-400"
             />
@@ -284,7 +298,7 @@ export function BerandaTab({
               type="text"
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
-              placeholder="Catatan tugas"
+              placeholder={t.taskDescPlaceholder}
               required
               className="sm:col-span-4 px-2.5 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm text-[#2d2a26] dark:text-[#f5f0e6] placeholder:text-stone-400"
             />
@@ -299,7 +313,7 @@ export function BerandaTab({
               type="submit"
               className="sm:col-span-2 bg-[#bbf7d0] hover:bg-[#86efac] font-bold py-2 px-3 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm text-[#2d2a26] cursor-pointer"
             >
-              Simpan
+              {t.saveBtn}
             </button>
           </form>
         )}
@@ -318,7 +332,7 @@ export function BerandaTab({
             >
               {displayedDays.map((d) => (
                 <option key={d} value={d}>
-                  {d}
+                  {getDayLabel(d, locale)}
                 </option>
               ))}
             </select>
@@ -326,7 +340,7 @@ export function BerandaTab({
               type="text"
               value={schedTime}
               onChange={(e) => setSchedTime(e.target.value)}
-              placeholder="Jam (07:00 - 08:30)"
+              placeholder={t.timePlaceholder}
               required
               className="sm:col-span-2 px-2.5 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm text-[#2d2a26] dark:text-[#f5f0e6] placeholder:text-stone-400"
             />
@@ -334,7 +348,7 @@ export function BerandaTab({
               type="text"
               value={schedSubject}
               onChange={(e) => setSchedSubject(e.target.value)}
-              placeholder="Nama Mapel"
+              placeholder={t.subjectNamePlaceholder}
               required
               className="sm:col-span-3 px-2.5 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm text-[#2d2a26] dark:text-[#f5f0e6] placeholder:text-stone-400"
             />
@@ -342,7 +356,7 @@ export function BerandaTab({
               type="text"
               value={schedTeacher}
               onChange={(e) => setSchedTeacher(e.target.value)}
-              placeholder="Nama Guru"
+              placeholder={t.teacherPlaceholder}
               required
               className="sm:col-span-2 px-2.5 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm text-[#2d2a26] dark:text-[#f5f0e6] placeholder:text-stone-400"
             />
@@ -351,16 +365,16 @@ export function BerandaTab({
               onChange={(e) => setSchedColor(e.target.value as StickyColorVariant)}
               className="sm:col-span-1 px-2 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs text-[#2d2a26] dark:text-[#f5f0e6]"
             >
-              <option value="yellow">Kuning</option>
-              <option value="blue">Biru</option>
-              <option value="pink">Pink</option>
-              <option value="green">Hijau</option>
+              <option value="yellow">{t.colors.yellow}</option>
+              <option value="blue">{t.colors.blue}</option>
+              <option value="pink">{t.colors.pink}</option>
+              <option value="green">{t.colors.green}</option>
             </select>
             <button
               type="submit"
               className="sm:col-span-2 bg-[#bbf7d0] hover:bg-[#86efac] font-bold py-2 px-3 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm text-[#2d2a26] cursor-pointer"
             >
-              {editingTarget ? 'Update' : 'Tambah'}
+              {editingTarget ? t.updateBtn : t.addBtn}
             </button>
           </form>
         )}
@@ -369,7 +383,7 @@ export function BerandaTab({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {displayedDays.map((day) => {
             const info = schedule[day];
-            const dateLabel = getDateLabelForDay(day);
+            const dateLabel = getDateLabelForDay(day, locale);
 
             return (
               <div
@@ -378,7 +392,7 @@ export function BerandaTab({
               >
                 <div className="flex items-center justify-between gap-2 pb-2 border-b-2 border-dashed border-stone-300 dark:border-stone-700">
                   <h4 className="font-handwriting text-2xl font-bold text-[#2d2a26] dark:text-[#f5f0e6] underline decoration-wavy decoration-amber-600 dark:decoration-amber-400">
-                    {day}
+                    {getDayLabel(day, locale)}
                   </h4>
                   <span className="inline-flex items-center gap-1.5 font-note text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-lg bg-white dark:bg-[#24211d] border border-[#2d2a26] dark:border-[#e7decb] text-[#2d2a26] dark:text-[#f5f0e6]">
                     <Calendar className="w-3.5 h-3.5 shrink-0" />
@@ -388,9 +402,10 @@ export function BerandaTab({
 
                 <div className="space-y-2.5">
                   {info.mapel.map((item, idx) => {
-                    const subjectTasks = tasks.filter((t) =>
-                      isTaskForSubject(t.subject, item.subject)
+                    const subjectTasks = tasks.filter((tItem) =>
+                      isTaskForSubject(tItem.subject, item.subject)
                     );
+                    const cleanTag = stripLeadingEmoji(item.tag) || 'Kelas';
 
                     return (
                       <div
@@ -409,14 +424,14 @@ export function BerandaTab({
                                 tag={item.tag}
                                 className="w-3 h-3 shrink-0"
                               />
-                              <span>{stripLeadingEmoji(item.tag) || 'Kelas'}</span>
+                              <span>{translateTag(cleanTag, locale)}</span>
                             </span>
                             {canEdit && (
                               <>
                                 <button
                                   type="button"
                                   onClick={() => openEditSchedule(day, idx, item)}
-                                  aria-label={`Edit ${item.subject}`}
+                                  aria-label={`${t.editAria} ${item.subject}`}
                                   className="p-1 rounded-md bg-white dark:bg-[#1e1c19] border border-[#2d2a26] dark:border-[#e7decb] text-[#2d2a26] dark:text-[#f5f0e6] hover:opacity-80 cursor-pointer"
                                 >
                                   <Pencil className="w-3 h-3" />
@@ -424,7 +439,7 @@ export function BerandaTab({
                                 <button
                                   type="button"
                                   onClick={() => onDeleteScheduleItem(day, idx)}
-                                  aria-label={`Hapus ${item.subject}`}
+                                  aria-label={`${t.deleteAria} ${item.subject}`}
                                   className="p-1 rounded-md bg-white dark:bg-[#1e1c19] border border-[#2d2a26] dark:border-[#e7decb] text-rose-700 dark:text-rose-300 hover:opacity-80 cursor-pointer"
                                 >
                                   <Trash2 className="w-3 h-3" />
@@ -451,7 +466,7 @@ export function BerandaTab({
                                     type="button"
                                     disabled={!canEdit}
                                     onClick={() => onToggleTask(task.id)}
-                                    aria-label="Tandai tugas selesai"
+                                    aria-label={t.markTaskDoneAria}
                                     className={`w-3.5 h-3.5 rounded border border-[#2d2a26] dark:border-current flex items-center justify-center shrink-0 ${
                                       canEdit ? 'cursor-pointer' : 'cursor-default opacity-75'
                                     } ${
@@ -475,7 +490,7 @@ export function BerandaTab({
                                     <button
                                       type="button"
                                       onClick={() => onDeleteTask(task.id)}
-                                      aria-label="Hapus tugas"
+                                      aria-label={t.deleteTaskAria}
                                       className="opacity-65 hover:opacity-100 text-rose-700 dark:text-rose-300 cursor-pointer shrink-0 ml-0.5"
                                     >
                                       <Trash2 className="w-3 h-3" />
@@ -500,7 +515,7 @@ export function BerandaTab({
           <div className="mt-4 pt-3 border-t-2 border-dashed border-stone-300 dark:border-stone-700">
             <p className="text-xs font-bold text-stone-600 dark:text-stone-400 mb-1.5 flex items-center gap-1.5">
               <Pin className="w-3.5 h-3.5 shrink-0" />
-              <span>Tugas mapel hari lain:</span>
+              <span>{t.otherDayTasksTitle}</span>
             </p>
             <div className="space-y-1">
               {otherDayTasks.map((task) => (
@@ -513,7 +528,7 @@ export function BerandaTab({
                       type="button"
                       disabled={!canEdit}
                       onClick={() => onToggleTask(task.id)}
-                      aria-label="Tandai tugas selesai"
+                      aria-label={t.markTaskDoneAria}
                       className={`w-3.5 h-3.5 rounded border border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-center shrink-0 ${
                         canEdit ? 'cursor-pointer' : 'cursor-default opacity-75'
                       } ${
@@ -533,7 +548,7 @@ export function BerandaTab({
                     <button
                       type="button"
                       onClick={() => onDeleteTask(task.id)}
-                      aria-label="Hapus tugas"
+                      aria-label={t.deleteTaskAria}
                       className="text-rose-600 dark:text-rose-400 hover:opacity-80 cursor-pointer shrink-0"
                     >
                       <Trash2 className="w-3 h-3" />
@@ -552,16 +567,16 @@ export function BerandaTab({
         <div className="flex items-center justify-between mb-3 pb-2 border-b-2 border-dashed border-[#2d2a26]/30 dark:border-pink-300/30">
           <h3 className="font-handwriting text-2xl sm:text-3xl font-bold flex items-center gap-2">
             <BrushCleaning className="w-6 h-6 shrink-0" />
-            <span>Piket ({currentDay})</span>
+            <span>
+              {t.piketTitle} ({currentDayLabel})
+            </span>
           </h3>
           <span className="font-note text-xs font-bold px-2.5 py-1 rounded-full bg-white dark:bg-[#1e1c19] border-2 border-[#2d2a26] dark:border-[#e7decb] text-[#2d2a26] dark:text-[#f5f0e6]">
-            {doneCount}/{daySchedule.piket.length} Beres
+            {doneCount}/{daySchedule.piket.length} {t.piketDoneSuffix}
           </span>
         </div>
         <p className="font-note text-sm mb-3 opacity-90">
-          {canEdit
-            ? 'Centang stiker nama petugas piket hari ini:'
-            : 'Daftar petugas piket hari ini (hanya Sekretaris/Ketua yang bisa mencentang):'}
+          {canEdit ? t.piketHintEdit : t.piketHintReadOnly}
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
           {daySchedule.piket.map((member, idx) => (
@@ -605,11 +620,11 @@ export function BerandaTab({
               >
                 {member.done ? (
                   <>
-                    <span>Selesai</span>
+                    <span>{t.doneLabel}</span>
                     <Sparkles className="w-3 h-3 shrink-0" />
                   </>
                 ) : (
-                  'Belum'
+                  t.notDoneLabel
                 )}
               </span>
             </button>

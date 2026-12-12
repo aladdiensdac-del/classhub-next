@@ -1,58 +1,75 @@
 'use client';
 
-import { Dices, Home, IdCard, PiggyBank, Pin } from 'lucide-react';
-import { AuthUser, RolePermissions, TabId } from '@/domain/entities/classHub';
+import { Dices, Home, IdCard, PiggyBank, Pin, UserRound } from 'lucide-react';
+import { AuthUser, Locale, RolePermissions, TabId } from '@/domain/entities/classHub';
+import { getRoleAccessSummary, TRANSLATIONS } from '@/domain/services/i18n';
 import { RoleIcon } from '@/presentation/components/ClassHubIcons';
 
 interface SidebarProps {
   user: AuthUser | null;
   permissions: RolePermissions;
   activeTab: TabId;
+  locale: Locale;
   onSelectTab: (tab: TabId) => void;
 }
 
-const FEATURE_ITEMS: {
-  id: TabId;
-  label: string;
-  desc: string;
-  icon: typeof Home;
-  iconColor: string;
-}[] = [
-  {
-    id: 'beranda',
-    label: 'Beranda Kelas',
-    desc: 'Jadwal, piket & tugas',
-    icon: Home,
-    iconColor: 'text-amber-700 dark:text-amber-300',
-  },
-  {
-    id: 'kas',
-    label: 'Buku Kas Kelas',
-    desc: 'Saldo, pemasukan & nota',
-    icon: PiggyBank,
-    iconColor: 'text-emerald-700 dark:text-emerald-400',
-  },
-  {
-    id: 'kelompok',
-    label: 'Spin Kelompok',
-    desc: 'Bagi kelompok & pilih 1 orang',
-    icon: Dices,
-    iconColor: 'text-sky-700 dark:text-sky-400',
-  },
-];
+export function Sidebar({
+  user,
+  permissions,
+  activeTab,
+  locale,
+  onSelectTab,
+}: SidebarProps) {
+  const t = TRANSLATIONS[locale].nav;
 
-export function Sidebar({ user, permissions, activeTab, onSelectTab }: SidebarProps) {
+  const featureItems: {
+    id: TabId;
+    label: string;
+    desc: string;
+    icon: typeof Home;
+    iconColor: string;
+  }[] = [
+    {
+      id: 'beranda',
+      label: t.beranda,
+      desc: t.berandaDesc,
+      icon: Home,
+      iconColor: 'text-amber-700 dark:text-amber-300',
+    },
+    {
+      id: 'kas',
+      label: t.kas,
+      desc: t.kasDesc,
+      icon: PiggyBank,
+      iconColor: 'text-emerald-700 dark:text-emerald-400',
+    },
+    {
+      id: 'kelompok',
+      label: t.kelompok,
+      desc: t.kelompokDesc,
+      icon: Dices,
+      iconColor: 'text-sky-700 dark:text-sky-400',
+    },
+    {
+      id: 'akun',
+      label: t.akun,
+      desc: t.akunDesc,
+      icon: UserRound,
+      iconColor: 'text-pink-700 dark:text-pink-400',
+    },
+  ];
+
   return (
     <aside className="hidden md:flex md:flex-col w-64 shrink-0 gap-4 sticky top-24 self-start">
       <div className="scrap-card rounded-2xl p-4">
         <div className="washi-tape" />
         <p className="text-xs font-extrabold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-3 px-1 flex items-center gap-1.5">
           <Pin className="w-3.5 h-3.5 shrink-0" />
-          <span>Menu Fitur Kelas</span>
+          <span>{t.menuTitle}</span>
         </p>
 
-        <nav className="space-y-2" aria-label="Navigasi Fitur">
-          {FEATURE_ITEMS.map(({ id, label, desc, icon: Icon, iconColor }) => {
+        <nav className="space-y-2" aria-label={t.ariaLabel}>
+          {featureItems.map(({ id, label, desc, icon: Icon, iconColor }) => {
             const isActive = activeTab === id;
             return (
               <button
@@ -95,23 +112,17 @@ export function Sidebar({ user, permissions, activeTab, onSelectTab }: SidebarPr
       <div className="sticky-blue rounded-2xl p-4 rotate-1 relative space-y-1.5">
         <p className="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5">
           <IdCard className="w-3.5 h-3.5 shrink-0" />
-          <span>Hak Akses Akun</span>
+          <span>{t.accessTitle}</span>
         </p>
         <p className="font-handwriting text-2xl font-bold leading-tight flex items-center gap-2">
           <RoleIcon role={user?.role ?? 'siswa'} className="w-5 h-5 shrink-0" />
           <span>{permissions.roleLabel}</span>
         </p>
         <p className="font-note text-xs opacity-85 truncate">
-          {user?.email ?? 'Belum masuk'}
+          {user?.email ?? t.notSignedIn}
         </p>
         <p className="text-[11px] font-semibold pt-1 border-t border-[#2d2a26]/20 dark:border-sky-300/20">
-          {permissions.canEditAll
-            ? 'Akses penuh semua fitur'
-            : permissions.canEditKas
-              ? 'Bisa mengedit Buku Kas'
-              : permissions.canEditScheduleAndTasks
-                ? 'Bisa mengatur Jadwal & Tugas'
-                : 'Mode lihat saja (read-only)'}
+          {getRoleAccessSummary(permissions, locale)}
         </p>
       </div>
     </aside>

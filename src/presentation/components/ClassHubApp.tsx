@@ -1,5 +1,9 @@
 'use client';
 
+import { useCallback } from 'react';
+import { Locale } from '@/domain/entities/classHub';
+import { TRANSLATIONS } from '@/domain/services/i18n';
+import { AkunTab } from '@/presentation/components/AkunTab';
 import { AuthModal } from '@/presentation/components/AuthModal';
 import { BerandaTab } from '@/presentation/components/BerandaTab';
 import { Header } from '@/presentation/components/Header';
@@ -9,9 +13,12 @@ import { MobileNav } from '@/presentation/components/MobileNav';
 import { Sidebar } from '@/presentation/components/Sidebar';
 import { Toast } from '@/presentation/components/Toast';
 import { useClassHub } from '@/presentation/hooks/useClassHub';
+import { useLanguage } from '@/presentation/hooks/useLanguage';
 import { useTheme } from '@/presentation/hooks/useTheme';
 
 export function ClassHubApp() {
+  const { locale, setLocale } = useLanguage();
+
   const {
     state,
     user,
@@ -21,6 +28,7 @@ export function ClassHubApp() {
     currentDay,
     changeDay,
     toast,
+    showToast,
     login,
     logout,
     togglePiket,
@@ -40,24 +48,38 @@ export function ClassHubApp() {
     resetGroups,
     prepareIndividualSpin,
     completeIndividualSpin,
-  } = useClassHub();
+  } = useClassHub(locale);
 
   const { theme, toggleTheme, mounted } = useTheme();
+
+  const handleChangeLocale = useCallback(
+    (next: Locale) => {
+      if (next === locale) return;
+      setLocale(next);
+      showToast(TRANSLATIONS[next].toast.languageChanged, 'success');
+    },
+    [locale, setLocale, showToast]
+  );
 
   return (
     <>
       <Toast toast={toast} />
-      <AuthModal isOpen={user === null} onLogin={login} />
+      <AuthModal
+        isOpen={user === null}
+        locale={locale}
+        onChangeLocale={handleChangeLocale}
+        onLogin={login}
+      />
 
       <Header
         user={user}
         permissions={permissions}
         currentDay={currentDay}
+        locale={locale}
         theme={theme}
         mounted={mounted}
         onChangeDay={changeDay}
         onToggleTheme={toggleTheme}
-        onLogout={logout}
       />
 
       <div className="max-w-6xl mx-auto px-4 pt-6 sm:pt-8 pb-12 flex flex-col md:flex-row gap-6 items-start">
@@ -65,6 +87,7 @@ export function ClassHubApp() {
           user={user}
           permissions={permissions}
           activeTab={activeTab}
+          locale={locale}
           onSelectTab={setActiveTab}
         />
 
@@ -75,6 +98,7 @@ export function ClassHubApp() {
               schedule={state.schedule}
               tasks={state.tasks}
               canEdit={permissions.canEditScheduleAndTasks}
+              locale={locale}
               onChangeDay={changeDay}
               onTogglePiket={togglePiket}
               onAddScheduleItem={addScheduleItem}
@@ -90,6 +114,7 @@ export function ClassHubApp() {
             <KasTab
               transactions={state.transactions}
               canEditKas={permissions.canEditKas}
+              locale={locale}
               onAddTransaction={addTransaction}
               onDeleteTransaction={deleteTransaction}
             />
@@ -102,6 +127,7 @@ export function ClassHubApp() {
               generatedGroups={state.generatedGroups}
               selectedIndividual={state.selectedIndividual}
               canEditSpin={permissions.canEditAll}
+              locale={locale}
               onAddParticipants={addParticipants}
               onRemoveParticipant={removeParticipant}
               onClearParticipants={clearParticipants}
@@ -112,10 +138,23 @@ export function ClassHubApp() {
               onCompleteIndividualSpin={completeIndividualSpin}
             />
           )}
+
+          {activeTab === 'akun' && (
+            <AkunTab
+              user={user}
+              permissions={permissions}
+              locale={locale}
+              theme={theme}
+              mounted={mounted}
+              onChangeLocale={handleChangeLocale}
+              onToggleTheme={toggleTheme}
+              onLogout={logout}
+            />
+          )}
         </main>
       </div>
 
-      <MobileNav activeTab={activeTab} onSelectTab={setActiveTab} />
+      <MobileNav activeTab={activeTab} locale={locale} onSelectTab={setActiveTab} />
     </>
   );
 }

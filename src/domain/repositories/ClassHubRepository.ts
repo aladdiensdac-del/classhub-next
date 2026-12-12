@@ -1,4 +1,4 @@
-import { ClassHubState, ThemeMode } from '@/domain/entities/classHub';
+import { ClassHubState, Locale, ThemeMode } from '@/domain/entities/classHub';
 
 export interface IClassHubRepository {
   loadState(): ClassHubState | null;
@@ -9,4 +9,9 @@ export interface IClassHubRepository {
 export interface IThemeRepository {
   getTheme(): ThemeMode | null;
   setTheme(mode: ThemeMode): void;
+}
+
+export interface ILanguageRepository {
+  getLocale(): Locale | null;
+  setLocale(locale: Locale): void;
 }
