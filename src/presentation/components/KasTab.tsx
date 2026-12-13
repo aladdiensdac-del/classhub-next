@@ -50,32 +50,32 @@ export function KasTab({
 
   return (
     <section className="tab-content space-y-7">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div className="sticky-green rounded-2xl p-5 relative sm:-rotate-1">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+        <div className="min-w-0 sticky-green rounded-2xl p-4 sm:p-5 relative sm:-rotate-1">
           <div className="washi-tape" />
           <p className="text-xs font-extrabold uppercase flex items-center gap-1.5">
             <Wallet className="w-4 h-4 shrink-0" />
             <span>{t.totalBalance}</span>
           </p>
-          <h3 className="font-handwriting text-3xl font-bold mt-1">
+          <h3 className="font-handwriting text-2xl sm:text-3xl font-bold mt-1 break-words">
             {formatRupiah(summary.saldo)}
           </h3>
         </div>
-        <div className="sticky-blue rounded-2xl p-5 relative sm:rotate-1">
+        <div className="min-w-0 sticky-blue rounded-2xl p-4 sm:p-5 relative sm:rotate-1">
           <p className="text-xs font-extrabold uppercase flex items-center gap-1.5">
             <ArrowDownToLine className="w-4 h-4 shrink-0" />
             <span>{t.totalIncome}</span>
           </p>
-          <h3 className="font-handwriting text-3xl font-bold mt-1">
+          <h3 className="font-handwriting text-2xl sm:text-3xl font-bold mt-1 break-words">
             {formatRupiah(summary.masuk)}
           </h3>
         </div>
-        <div className="sticky-pink rounded-2xl p-5 relative sm:-rotate-1">
+        <div className="min-w-0 sticky-pink rounded-2xl p-4 sm:p-5 relative sm:-rotate-1">
           <p className="text-xs font-extrabold uppercase flex items-center gap-1.5">
             <ArrowUpFromLine className="w-4 h-4 shrink-0" />
             <span>{t.totalExpense}</span>
           </p>
-          <h3 className="font-handwriting text-3xl font-bold mt-1">
+          <h3 className="font-handwriting text-2xl sm:text-3xl font-bold mt-1 break-words">
             {formatRupiah(summary.keluar)}
           </h3>
         </div>
@@ -155,13 +155,13 @@ export function KasTab({
               return (
                 <div
                   key={tx.id}
-                  className={`p-3.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] ${
+                  className={`p-3 sm:p-3.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] ${
                     isMasuk
                       ? 'bg-[#f0fdf4] dark:bg-emerald-950/60'
                       : 'bg-[#fff1f2] dark:bg-rose-950/60'
-                  } text-[#2d2a26] dark:text-[#f5f0e6] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] flex items-center justify-between gap-3`}
+                  } text-[#2d2a26] dark:text-[#f5f0e6] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div
                       className={`w-9 h-9 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-center shrink-0 ${
                         isMasuk
@@ -176,15 +176,15 @@ export function KasTab({
                       )}
                     </div>
                     <div className="min-w-0">
-                      <h4 className="text-sm font-bold truncate">{tx.title}</h4>
+                      <h4 className="text-sm font-bold break-words sm:truncate">{tx.title}</h4>
                       <p className="font-note text-xs text-stone-700 dark:text-stone-300 font-semibold">
                         {tx.date}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0 ml-auto">
                     <span
-                      className={`font-note text-sm sm:text-base font-bold px-2.5 py-0.5 rounded-lg bg-white dark:bg-[#1e1c19] border border-[#2d2a26] dark:border-[#e7decb] ${
+                      className={`whitespace-nowrap font-note text-sm sm:text-base font-bold px-2.5 py-0.5 rounded-lg bg-white dark:bg-[#1e1c19] border border-[#2d2a26] dark:border-[#e7decb] ${
                         isMasuk
                           ? 'text-emerald-800 dark:text-emerald-300'
                           : 'text-rose-800 dark:text-rose-300'

@@ -120,7 +120,7 @@ export function AkunTab({
               <span>{t.activeAccountTitle}</span>
             </p>
 
-            <div className="flex items-center gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               <div
                 className={`w-20 h-20 rounded-2xl overflow-hidden border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] flex items-center justify-center -rotate-2 shrink-0 ${
                   photoUrl ? 'bg-white dark:bg-[#24211d]' : ROLE_AVATAR_STYLE[role]
@@ -228,9 +228,9 @@ export function AkunTab({
               {permissionRows.map((row) => (
                 <div
                   key={row.label}
-                  className="p-3 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-between gap-3"
+                  className="p-3 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] flex flex-wrap sm:flex-nowrap items-center justify-between gap-2"
                 >
-                  <span className="text-xs sm:text-sm font-bold text-[#2d2a26] dark:text-[#f5f0e6]">
+                  <span className="text-xs sm:text-sm font-bold text-[#2d2a26] dark:text-[#f5f0e6] min-w-0">
                     {row.label}
                   </span>
                   <span

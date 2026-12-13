@@ -449,7 +449,7 @@ export function KelompokTab({
               </span>
             </h4>
 
-            <div className="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
+            <div className="relative w-56 h-56 sm:w-72 sm:h-72 max-w-full flex items-center justify-center">
               <div
                 aria-hidden="true"
                 className="absolute -top-2 left-1/2 -translate-x-1/2 z-20 w-0 h-0 border-l-[12px] border-r-[12px] border-t-[20px] border-l-transparent border-r-transparent border-t-rose-600 drop-shadow-[0_2px_0_#2d2a26]"
@@ -600,7 +600,7 @@ export function KelompokTab({
                       <span className="w-5 h-5 rounded-md bg-[#fde047] text-[#2d2a26] border border-[#2d2a26] text-xs font-extrabold flex items-center justify-center shrink-0">
                         {idx + 1}
                       </span>
-                      <span>{member}</span>
+                      <span className="min-w-0 break-words">{member}</span>
                     </li>
                   ))}
                 </ul>

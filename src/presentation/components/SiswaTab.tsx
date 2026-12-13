@@ -196,14 +196,14 @@ export function SiswaTab({
             <p className="text-xs font-extrabold uppercase tracking-wider text-stone-700 dark:text-stone-300">
               {editingId !== null ? t.formEditTitle : t.formAddTitle}
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t.namePlaceholder}
                 required
-                className="sm:col-span-5 px-3 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-sm text-[#2d2a26] dark:text-[#f5f0e6] placeholder:text-stone-400"
+                className="md:col-span-4 px-3 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-sm text-[#2d2a26] dark:text-[#f5f0e6] placeholder:text-stone-400"
               />
               <input
                 type="text"
@@ -212,18 +212,18 @@ export function SiswaTab({
                 onChange={(e) => setNis(e.target.value)}
                 placeholder={t.nisPlaceholder}
                 required
-                className="sm:col-span-3 px-3 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-sm text-[#2d2a26] dark:text-[#f5f0e6] placeholder:text-stone-400"
+                className="md:col-span-3 px-3 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-sm text-[#2d2a26] dark:text-[#f5f0e6] placeholder:text-stone-400"
               />
               <select
                 aria-label={t.genderAria}
                 value={gender}
                 onChange={(e) => setGender(e.target.value as Gender)}
-                className="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-sm font-semibold text-[#2d2a26] dark:text-[#f5f0e6] cursor-pointer"
+                className="md:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-sm font-semibold text-[#2d2a26] dark:text-[#f5f0e6] cursor-pointer"
               >
                 <option value="L">{t.genderMale}</option>
                 <option value="P">{t.genderFemale}</option>
               </select>
-              <div className="sm:col-span-2 flex gap-2">
+              <div className="md:col-span-3 flex gap-2">
                 <button
                   type="submit"
                   className="flex-1 bg-[#bbf7d0] hover:bg-[#86efac] font-bold py-2 px-3 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm text-[#2d2a26] cursor-pointer"
@@ -311,7 +311,7 @@ export function SiswaTab({
               return (
                 <div
                   key={student.id}
-                  className="p-3.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] bg-[#fffdf9] dark:bg-[#24211d] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] flex flex-col justify-between gap-2.5"
+                  className="min-w-0 overflow-hidden p-3.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] bg-[#fffdf9] dark:bg-[#24211d] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] flex flex-col justify-between gap-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2.5 min-w-0">

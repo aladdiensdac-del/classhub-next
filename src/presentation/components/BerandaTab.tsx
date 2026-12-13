@@ -175,8 +175,8 @@ export function BerandaTab({
   return (
     <section className="tab-content space-y-7">
       {/* Welcome & Seragam */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-        <div className="md:col-span-8 scrap-card rounded-2xl p-5 sm:p-6">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch md:items-center">
+        <div className="md:col-span-8 min-w-0 scrap-card rounded-2xl p-4 sm:p-6">
           <div className="washi-tape" />
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#bbf7d0] dark:bg-emerald-950 text-emerald-950 dark:text-emerald-200 border border-[#2d2a26] dark:border-emerald-400">
@@ -196,7 +196,7 @@ export function BerandaTab({
           </p>
         </div>
 
-        <div className="md:col-span-4 sticky-yellow rounded-2xl p-5 md:rotate-1 relative">
+        <div className="md:col-span-4 min-w-0 sticky-yellow rounded-2xl p-4 sm:p-5 md:rotate-1 relative">
           <div className="washi-tape washi-tape-pink" />
           <div className="flex items-center justify-between mb-1">
             <span className="text-xs font-extrabold uppercase tracking-wider">
@@ -211,7 +211,7 @@ export function BerandaTab({
       </div>
 
       {/* Jadwal Pelajaran: 2 Hari Sekaligus + Tanggal + Back/Next */}
-      <div className="scrap-card rounded-2xl p-5 sm:p-6">
+      <div className="scrap-card rounded-2xl p-4 sm:p-6">
         <div className="washi-tape washi-tape-teal" />
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b-2 border-dashed border-stone-300 dark:border-stone-700">
           <div className="flex flex-wrap items-center gap-2">
@@ -380,7 +380,7 @@ export function BerandaTab({
         )}
 
         {/* Two-column schedule grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
           {displayedDays.map((day) => {
             const info = schedule[day];
             const dateLabel = getDateLabelForDay(day, locale);
@@ -388,13 +388,13 @@ export function BerandaTab({
             return (
               <div
                 key={day}
-                className="bg-[#f4efe6]/70 dark:bg-[#171512] rounded-2xl p-4 border-2 border-[#2d2a26] dark:border-[#e7decb] space-y-3"
+                className="min-w-0 bg-[#f4efe6]/70 dark:bg-[#171512] rounded-2xl p-3.5 sm:p-4 border-2 border-[#2d2a26] dark:border-[#e7decb] space-y-3"
               >
-                <div className="flex items-center justify-between gap-2 pb-2 border-b-2 border-dashed border-stone-300 dark:border-stone-700">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-dashed border-stone-300 dark:border-stone-700">
                   <h4 className="font-handwriting text-2xl font-bold text-[#2d2a26] dark:text-[#f5f0e6] underline decoration-wavy decoration-amber-600 dark:decoration-amber-400">
                     {getDayLabel(day, locale)}
                   </h4>
-                  <span className="inline-flex items-center gap-1.5 font-note text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-lg bg-white dark:bg-[#24211d] border border-[#2d2a26] dark:border-[#e7decb] text-[#2d2a26] dark:text-[#f5f0e6]">
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 font-note text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-lg bg-white dark:bg-[#24211d] border border-[#2d2a26] dark:border-[#e7decb] text-[#2d2a26] dark:text-[#f5f0e6]">
                     <Calendar className="w-3.5 h-3.5 shrink-0" />
                     <span>{dateLabel}</span>
                   </span>
@@ -410,24 +410,24 @@ export function BerandaTab({
                     return (
                       <div
                         key={`${day}-${item.time}-${idx}`}
-                        className={`p-3 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] ${CARD_BG_MAP[item.colorVariant]} shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] flex flex-col gap-2`}
+                        className={`min-w-0 overflow-hidden p-3 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] ${CARD_BG_MAP[item.colorVariant]} shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] flex flex-col gap-2`}
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white dark:bg-[#1e1c19] border border-[#2d2a26] dark:border-[#e7decb] text-[#2d2a26] dark:text-[#f5f0e6] font-bold text-[11px]">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 px-2 py-0.5 rounded-md bg-white dark:bg-[#1e1c19] border border-[#2d2a26] dark:border-[#e7decb] text-[#2d2a26] dark:text-[#f5f0e6] font-bold text-[11px]">
                             <Clock className="w-3 h-3 shrink-0" />
                             <span>{item.time}</span>
                           </span>
-                          <div className="flex items-center gap-1.5">
-                            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-white dark:bg-[#1e1c19] text-[#2d2a26] dark:text-[#f5f0e6] border border-[#2d2a26] dark:border-[#e7decb]">
+                          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                            <span className="inline-flex items-center gap-1 whitespace-nowrap max-w-full text-[11px] font-bold px-2 py-0.5 rounded-full bg-white dark:bg-[#1e1c19] text-[#2d2a26] dark:text-[#f5f0e6] border border-[#2d2a26] dark:border-[#e7decb]">
                               <SubjectTagIcon
                                 subject={item.subject}
                                 tag={item.tag}
                                 className="w-3 h-3 shrink-0"
                               />
-                              <span>{translateTag(cleanTag, locale)}</span>
+                              <span className="truncate">{translateTag(cleanTag, locale)}</span>
                             </span>
                             {canEdit && (
-                              <>
+                              <div className="flex items-center gap-1 shrink-0">
                                 <button
                                   type="button"
                                   onClick={() => openEditSchedule(day, idx, item)}
@@ -444,14 +444,14 @@ export function BerandaTab({
                                 >
                                   <Trash2 className="w-3 h-3" />
                                 </button>
-                              </>
+                              </div>
                             )}
                           </div>
                         </div>
 
-                        <div>
-                          <h5 className="font-bold text-sm">{item.subject}</h5>
-                          <p className="font-note text-xs sm:text-sm font-semibold opacity-90">
+                        <div className="min-w-0">
+                          <h5 className="font-bold text-sm break-words">{item.subject}</h5>
+                          <p className="font-note text-xs sm:text-sm font-semibold opacity-90 break-words">
                             {item.teacher}
                           </p>
 
@@ -460,14 +460,14 @@ export function BerandaTab({
                               {subjectTasks.map((task) => (
                                 <div
                                   key={task.id}
-                                  className="flex items-center gap-1.5 text-xs leading-snug"
+                                  className="flex items-start gap-1.5 text-xs leading-snug min-w-0"
                                 >
                                   <button
                                     type="button"
                                     disabled={!canEdit}
                                     onClick={() => onToggleTask(task.id)}
                                     aria-label={t.markTaskDoneAria}
-                                    className={`w-3.5 h-3.5 rounded border border-[#2d2a26] dark:border-current flex items-center justify-center shrink-0 ${
+                                    className={`mt-0.5 w-3.5 h-3.5 rounded border border-[#2d2a26] dark:border-current flex items-center justify-center shrink-0 ${
                                       canEdit ? 'cursor-pointer' : 'cursor-default opacity-75'
                                     } ${
                                       task.completed
@@ -477,21 +477,23 @@ export function BerandaTab({
                                   >
                                     {task.completed && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                                   </button>
-                                  <NotebookPen className="w-3 h-3 shrink-0 opacity-80" />
+                                  <NotebookPen className="mt-0.5 w-3 h-3 shrink-0 opacity-80" />
                                   <span
-                                    className={`font-medium ${
+                                    className={`font-medium min-w-0 flex-1 break-words ${
                                       task.completed ? 'line-through opacity-60' : ''
                                     }`}
                                   >
                                     {task.desc}{' '}
-                                    <span className="opacity-75">({task.deadline})</span>
+                                    <span className="opacity-75 whitespace-nowrap">
+                                      ({task.deadline})
+                                    </span>
                                   </span>
                                   {canEdit && (
                                     <button
                                       type="button"
                                       onClick={() => onDeleteTask(task.id)}
                                       aria-label={t.deleteTaskAria}
-                                      className="opacity-65 hover:opacity-100 text-rose-700 dark:text-rose-300 cursor-pointer shrink-0 ml-0.5"
+                                      className="mt-0.5 opacity-65 hover:opacity-100 text-rose-700 dark:text-rose-300 cursor-pointer shrink-0"
                                     >
                                       <Trash2 className="w-3 h-3" />
                                     </button>
@@ -585,17 +587,17 @@ export function BerandaTab({
               type="button"
               disabled={!canEdit}
               onClick={() => onTogglePiket(idx)}
-              className={`w-full text-left p-2.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] ${
+              className={`w-full min-w-0 text-left p-2.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] ${
                 canEdit ? 'cursor-pointer' : 'cursor-default opacity-90'
               } ${
                 member.done
                   ? 'bg-[#bbf7d0] dark:bg-emerald-950 text-[#2d2a26] dark:text-emerald-100'
                   : 'bg-white dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6]'
-              } shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] flex items-center justify-between transition`}
+              } shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] flex items-center justify-between gap-2 transition`}
             >
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <div
-                  className={`w-5 h-5 rounded-md border-2 border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-center ${
+                  className={`w-5 h-5 rounded-md border-2 border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-center shrink-0 ${
                     member.done
                       ? 'bg-[#2d2a26] dark:bg-emerald-400 text-white dark:text-[#141311]'
                       : 'bg-white dark:bg-[#1e1c19]'
@@ -604,7 +606,7 @@ export function BerandaTab({
                   {member.done && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                 </div>
                 <span
-                  className={`font-note text-base font-bold ${
+                  className={`font-note text-base font-bold truncate ${
                     member.done ? 'line-through opacity-70' : ''
                   }`}
                 >
@@ -612,7 +614,7 @@ export function BerandaTab({
                 </span>
               </div>
               <span
-                className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md border border-[#2d2a26] dark:border-[#e7decb] ${
+                className={`inline-flex items-center gap-1 shrink-0 whitespace-nowrap text-xs font-bold px-2 py-0.5 rounded-md border border-[#2d2a26] dark:border-[#e7decb] ${
                   member.done
                     ? 'bg-white dark:bg-emerald-900 text-emerald-800 dark:text-emerald-100'
                     : 'bg-amber-100 dark:bg-amber-950 text-[#2d2a26] dark:text-amber-100'

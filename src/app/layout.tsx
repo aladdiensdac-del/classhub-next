@@ -35,7 +35,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${inter.variable} ${caveat.variable} ${patrickHand.variable}`}
     >
-      <body className="antialiased pb-24 md:pb-10 min-h-screen">{children}</body>
+      <body className="antialiased pb-24 md:pb-10 min-h-screen overflow-x-clip">{children}</body>
     </html>
   );
 }

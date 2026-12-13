@@ -179,7 +179,7 @@ export function Sidebar({
       <aside
         onMouseEnter={openDrawer}
         onMouseLeave={scheduleHide}
-        className={`fixed top-20 left-3 bottom-4 w-72 z-50 flex flex-col gap-4 overflow-y-auto pt-3 pr-1 pb-2 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+        className={`fixed top-20 left-3 bottom-4 w-72 max-w-[calc(100vw-24px)] z-50 flex flex-col gap-4 overflow-y-auto overflow-x-hidden pt-3 pr-2 pb-2 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
           visible
             ? 'translate-x-0 opacity-100 pointer-events-auto'
             : '-translate-x-[115%] opacity-0 pointer-events-none'

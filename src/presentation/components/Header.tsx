@@ -56,13 +56,13 @@ export function Header({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="font-handwriting font-bold text-xl sm:text-3xl leading-none text-[#2d2a26] dark:text-[#f5f0e6] truncate">
+              <h1 className="font-handwriting font-bold text-lg sm:text-3xl leading-none text-[#2d2a26] dark:text-[#f5f0e6] truncate">
                 {t.boardPrefix}{' '}
-                <span className="bg-[#bbf7d0] dark:bg-emerald-900 px-1.5 rounded border border-[#2d2a26] dark:border-emerald-400 text-[#2d2a26] dark:text-emerald-100">
+                <span className="bg-[#bbf7d0] dark:bg-emerald-900 px-1 sm:px-1.5 rounded border border-[#2d2a26] dark:border-emerald-400 text-[#2d2a26] dark:text-emerald-100">
                   My Class
                 </span>
               </h1>
-              <span className="hidden md:inline-flex items-center gap-1 text-xs font-note bg-[#fbcfe8] dark:bg-pink-950 border border-[#2d2a26] dark:border-pink-400 px-2 py-0.5 rounded-full rotate-2 text-[#2d2a26] dark:text-pink-100">
+              <span className="hidden lg:inline-flex items-center gap-1 shrink-0 whitespace-nowrap text-xs font-note bg-[#fbcfe8] dark:bg-pink-950 border border-[#2d2a26] dark:border-pink-400 px-2 py-0.5 rounded-full rotate-2 text-[#2d2a26] dark:text-pink-100">
                 <Sparkles className="w-3 h-3 shrink-0" />
                 <span>{t.estBadge}</span>
               </span>
