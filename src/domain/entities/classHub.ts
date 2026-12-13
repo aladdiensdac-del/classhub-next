@@ -16,6 +16,23 @@ export type SpinMode = 'kelompok' | 'individu';
 
 export type StickyColorVariant = 'yellow' | 'blue' | 'pink' | 'green';
 
+export type CountdownCategory = 'ujian' | 'libur' | 'nasional' | 'islami';
+
+export interface CountdownEvent {
+  id: number;
+  title: string;
+  date: string; // YYYY-MM-DD
+  category: CountdownCategory;
+  note?: string;
+}
+
+export interface CountdownInput {
+  title: string;
+  date: string;
+  category: CountdownCategory;
+  note?: string;
+}
+
 export interface AuthUser {
   email: string;
   role: UserRole;
@@ -98,6 +115,7 @@ export interface ClassHubState {
   tasks: TaskItem[];
   transactions: TransactionItem[];
   students: StudentItem[];
+  countdownEvents: CountdownEvent[];
   participants: string[];
   groupCount: number;
   generatedGroups: GroupAssignment[];

@@ -1,11 +1,12 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Locale } from '@/domain/entities/classHub';
 import { TRANSLATIONS } from '@/domain/services/i18n';
 import { AkunTab } from '@/presentation/components/AkunTab';
 import { AuthModal } from '@/presentation/components/AuthModal';
 import { BerandaTab } from '@/presentation/components/BerandaTab';
+import { CountdownModal, getDaysRemaining } from '@/presentation/components/CountdownModal';
 import { Header } from '@/presentation/components/Header';
 import { KasTab } from '@/presentation/components/KasTab';
 import { KelompokTab } from '@/presentation/components/KelompokTab';
@@ -54,10 +55,32 @@ export function ClassHubApp() {
     addStudent,
     updateStudent,
     deleteStudent,
+    addCountdownEvent,
+    deleteCountdownEvent,
   } = useClassHub(locale);
 
   const { theme, toggleTheme, mounted } = useTheme();
   const { photoUrl, uploadPhoto, removePhoto } = useProfilePhoto(user?.email ?? null);
+  const [isCountdownOpen, setIsCountdownOpen] = useState(false);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNowMs(Date.now());
+    }, 60_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const nextCountdownBadge = (() => {
+    if (!mounted) return null;
+    const upcoming = state.countdownEvents
+      .map((ev) => getDaysRemaining(ev.date, nowMs))
+      .filter((d) => d >= 0)
+      .sort((a, b) => a - b);
+    if (upcoming.length === 0) return null;
+    const cdT = TRANSLATIONS[locale].countdown;
+    return upcoming[0] === 0 ? cdT.todayBadge : cdT.daysLeftBadge(upcoming[0]);
+  })();
 
   const handleChangeLocale = useCallback(
     (next: Locale) => {
@@ -119,9 +142,13 @@ export function ClassHubApp() {
               currentDay={currentDay}
               schedule={state.schedule}
               tasks={state.tasks}
+              countdownEvents={state.countdownEvents}
               canEdit={permissions.canEditScheduleAndTasks}
               locale={locale}
+              mounted={mounted}
+              nowMs={nowMs}
               onChangeDay={changeDay}
+              onOpenCountdown={() => setIsCountdownOpen(true)}
               onTogglePiket={togglePiket}
               onAddScheduleItem={addScheduleItem}
               onUpdateScheduleItem={updateScheduleItem}
@@ -193,15 +220,28 @@ export function ClassHubApp() {
       <MobileNav activeTab={activeTab} locale={locale} onSelectTab={setActiveTab} />
 
       {user !== null && (
-        <SpeedDialFab
-          activeTab={activeTab}
-          locale={locale}
-          theme={theme}
-          mounted={mounted}
-          onSelectTab={setActiveTab}
-          onChangeLocale={handleChangeLocale}
-          onToggleTheme={toggleTheme}
-        />
+        <>
+          <SpeedDialFab
+            activeTab={activeTab}
+            locale={locale}
+            theme={theme}
+            mounted={mounted}
+            countdownBadge={nextCountdownBadge}
+            onSelectTab={setActiveTab}
+            onOpenCountdown={() => setIsCountdownOpen(true)}
+            onChangeLocale={handleChangeLocale}
+            onToggleTheme={toggleTheme}
+          />
+          <CountdownModal
+            isOpen={isCountdownOpen}
+            events={state.countdownEvents}
+            canEdit={permissions.canEditScheduleAndTasks}
+            locale={locale}
+            onClose={() => setIsCountdownOpen(false)}
+            onAddEvent={addCountdownEvent}
+            onDeleteEvent={deleteCountdownEvent}
+          />
+        </>
       )}
     </>
   );

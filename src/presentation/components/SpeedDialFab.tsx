@@ -10,6 +10,7 @@ import {
   PiggyBank,
   Plus,
   Sun,
+  Timer,
 } from 'lucide-react';
 import { Locale, TabId, ThemeMode } from '@/domain/entities/classHub';
 import { TRANSLATIONS } from '@/domain/services/i18n';
@@ -19,7 +20,9 @@ interface SpeedDialFabProps {
   locale: Locale;
   theme: ThemeMode;
   mounted: boolean;
+  countdownBadge?: string | null;
   onSelectTab: (tab: TabId) => void;
+  onOpenCountdown: () => void;
   onChangeLocale: (next: Locale) => void;
   onToggleTheme: () => void;
 }
@@ -27,6 +30,7 @@ interface SpeedDialFabProps {
 interface SpeedDialAction {
   id: string;
   label: string;
+  badge?: string | null;
   icon: typeof Home;
   bgClass: string;
   isCurrent?: boolean;
@@ -38,7 +42,9 @@ export function SpeedDialFab({
   locale,
   theme,
   mounted,
+  countdownBadge,
   onSelectTab,
+  onOpenCountdown,
   onChangeLocale,
   onToggleTheme,
 }: SpeedDialFabProps) {
@@ -73,6 +79,17 @@ export function SpeedDialFab({
       bgClass: 'bg-[#fed7aa] hover:bg-[#fdba74] text-[#2d2a26]',
       onClick: () => {
         onChangeLocale(locale === 'id' ? 'en' : 'id');
+        setIsOpen(false);
+      },
+    },
+    {
+      id: 'countdown',
+      label: t.openCountdown,
+      badge: countdownBadge,
+      icon: Timer,
+      bgClass: 'bg-[#fde68a] hover:bg-[#fcd34d] text-[#2d2a26]',
+      onClick: () => {
+        onOpenCountdown();
         setIsOpen(false);
       },
     },
@@ -167,13 +184,18 @@ export function SpeedDialFab({
                   className="group flex items-center gap-2.5 cursor-pointer focus:outline-none"
                 >
                   <span
-                    className={`px-3 py-1.5 rounded-xl font-note text-sm font-bold border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] transition-transform duration-200 group-hover:-translate-x-1 ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-note text-sm font-bold border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] transition-transform duration-200 group-hover:-translate-x-1 ${
                       action.isCurrent
                         ? 'bg-[#fde047] text-[#2d2a26]'
                         : 'bg-[#fffdf9] dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6]'
                     }`}
                   >
-                    {action.label}
+                    <span>{action.label}</span>
+                    {action.badge && (
+                      <span className="px-1.5 py-0.5 rounded-md bg-[#fde047] text-[#2d2a26] border border-[#2d2a26] text-[10px] font-extrabold leading-none">
+                        {action.badge}
+                      </span>
+                    )}
                   </span>
                   <span
                     className={`w-11 h-11 rounded-2xl border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] flex items-center justify-center shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:-rotate-6 group-active:scale-95 ${action.bgClass}`}

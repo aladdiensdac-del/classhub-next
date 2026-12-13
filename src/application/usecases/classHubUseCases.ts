@@ -1,5 +1,7 @@
 import {
   AuthUser,
+  CountdownEvent,
+  CountdownInput,
   DayName,
   GroupAssignment,
   Locale,
@@ -557,5 +559,60 @@ export function deleteStudentUseCase(
     ok: true,
     data: students.filter((s) => s.id !== id),
     message: t.studentDeleted(target.name),
+  };
+}
+
+export function addCountdownEventUseCase(
+  events: CountdownEvent[],
+  input: CountdownInput,
+  role: UserRole,
+  locale: Locale = 'id'
+): UseCaseResult<CountdownEvent[]> {
+  const t = TRANSLATIONS[locale].toast;
+  if (!getRolePermissions(role).canEditScheduleAndTasks) {
+    return { ok: false, message: t.denyCountdownEdit };
+  }
+
+  const cleanTitle = input.title.trim();
+  const cleanDate = input.date.trim();
+  if (!cleanTitle || !cleanDate) {
+    return { ok: false, message: t.countdownRequired };
+  }
+
+  const newEvent: CountdownEvent = {
+    id: Date.now(),
+    title: cleanTitle,
+    date: cleanDate,
+    category: input.category,
+    note: input.note?.trim() || undefined,
+  };
+
+  return {
+    ok: true,
+    data: [...events, newEvent],
+    message: t.countdownAdded(cleanTitle),
+  };
+}
+
+export function deleteCountdownEventUseCase(
+  events: CountdownEvent[],
+  id: number,
+  role: UserRole,
+  locale: Locale = 'id'
+): UseCaseResult<CountdownEvent[]> {
+  const t = TRANSLATIONS[locale].toast;
+  if (!getRolePermissions(role).canEditScheduleAndTasks) {
+    return { ok: false, message: t.denyCountdownEdit };
+  }
+
+  const target = events.find((e) => e.id === id);
+  if (!target) {
+    return { ok: false, message: t.scheduleNotFound };
+  }
+
+  return {
+    ok: true,
+    data: events.filter((e) => e.id !== id),
+    message: t.countdownDeleted(target.title),
   };
 }

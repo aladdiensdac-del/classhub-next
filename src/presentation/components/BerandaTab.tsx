@@ -18,9 +18,11 @@ import {
   Plus,
   Shirt,
   Sparkles,
+  Timer,
   Trash2,
 } from 'lucide-react';
 import {
+  CountdownEvent,
   DayName,
   Locale,
   ScheduleItem,
@@ -36,14 +38,23 @@ import {
   translateUniform,
 } from '@/domain/services/i18n';
 import { SubjectTagIcon, stripLeadingEmoji } from '@/presentation/components/ClassHubIcons';
+import {
+  COUNTDOWN_CATEGORY_STYLE,
+  formatEventDate,
+  getDaysRemaining,
+} from '@/presentation/components/CountdownModal';
 
 interface BerandaTabProps {
   currentDay: DayName;
   schedule: WeeklySchedule;
   tasks: TaskItem[];
+  countdownEvents: CountdownEvent[];
   canEdit: boolean;
   locale: Locale;
+  mounted: boolean;
+  nowMs: number;
   onChangeDay: (day: DayName) => void;
+  onOpenCountdown: () => void;
   onTogglePiket: (index: number) => void;
   onAddScheduleItem: (day: DayName, item: ScheduleItem) => boolean;
   onUpdateScheduleItem: (day: DayName, index: number, item: ScheduleItem) => boolean;
@@ -71,9 +82,13 @@ export function BerandaTab({
   currentDay,
   schedule,
   tasks,
+  countdownEvents,
   canEdit,
   locale,
+  mounted,
+  nowMs,
   onChangeDay,
+  onOpenCountdown,
   onTogglePiket,
   onAddScheduleItem,
   onUpdateScheduleItem,
@@ -83,6 +98,7 @@ export function BerandaTab({
   onDeleteTask,
 }: BerandaTabProps) {
   const t = TRANSLATIONS[locale].beranda;
+  const cdT = TRANSLATIONS[locale].countdown;
 
   // Task form state
   const [subject, setSubject] = useState('');
@@ -172,6 +188,14 @@ export function BerandaTab({
   const currentDayLabel = getDayLabel(currentDay, locale);
   const secondDayLabel = getDayLabel(secondDay, locale);
 
+  const upcomingCountdowns = mounted
+    ? [...countdownEvents]
+        .map((ev) => ({ ...ev, daysLeft: getDaysRemaining(ev.date, nowMs) }))
+        .filter((ev) => ev.daysLeft >= 0)
+        .sort((a, b) => a.daysLeft - b.daysLeft)
+        .slice(0, 3)
+    : [];
+
   return (
     <section className="tab-content space-y-7">
       {/* Welcome & Seragam */}
@@ -209,6 +233,55 @@ export function BerandaTab({
           </p>
         </div>
       </div>
+
+      {/* Pengingat Visual Cepat: Countdown Ujian, Libur & Peringatan */}
+      {upcomingCountdowns.length > 0 && (
+        <div className="scrap-card rounded-2xl p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 className="font-handwriting text-2xl font-bold text-[#2d2a26] dark:text-[#f5f0e6] flex items-center gap-2">
+              <Timer className="w-5 h-5 shrink-0 text-amber-600 dark:text-amber-400" />
+              <span>{cdT.quickStripTitle}</span>
+            </h3>
+            <button
+              type="button"
+              onClick={onOpenCountdown}
+              className="text-xs font-bold px-3 py-1 rounded-xl bg-[#fde047] hover:bg-[#facc15] text-[#2d2a26] border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] cursor-pointer transition hover:-translate-y-0.5"
+            >
+              {cdT.openAllBtn}
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {upcomingCountdowns.map((ev) => {
+              const style = COUNTDOWN_CATEGORY_STYLE[ev.category];
+              const Icon = style.icon;
+              return (
+                <button
+                  key={ev.id}
+                  type="button"
+                  onClick={onOpenCountdown}
+                  className={`${style.cardClass} min-w-0 text-left rounded-xl p-3 cursor-pointer transition-transform duration-200 hover:-translate-y-0.5 flex flex-col justify-between gap-1.5`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wide">
+                      <Icon className="w-3.5 h-3.5 shrink-0" />
+                      <span>{cdT.categories[ev.category]}</span>
+                    </span>
+                    <span className="whitespace-nowrap px-2 py-0.5 rounded-md bg-white dark:bg-[#1e1c19] text-[#2d2a26] dark:text-[#f5f0e6] border border-[#2d2a26] dark:border-[#e7decb] text-xs font-extrabold">
+                      {ev.daysLeft === 0 ? cdT.todayBadge : cdT.daysLeftBadge(ev.daysLeft)}
+                    </span>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm truncate">{ev.title}</p>
+                    <p className="font-note text-xs opacity-85">
+                      {formatEventDate(ev.date, locale)}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Jadwal Pelajaran: 2 Hari Sekaligus + Tanggal + Back/Next */}
       <div className="scrap-card rounded-2xl p-4 sm:p-6">

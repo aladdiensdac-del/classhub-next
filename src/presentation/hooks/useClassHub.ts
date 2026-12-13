@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AuthUser,
   ClassHubState,
+  CountdownInput,
   DayName,
   Locale,
   RolePermissions,
@@ -15,11 +16,13 @@ import {
 import { getRolePermissions } from '@/domain/services/formatters';
 import { getDayLabel, getRoleLabel, TRANSLATIONS } from '@/domain/services/i18n';
 import {
+  addCountdownEventUseCase,
   addParticipantsUseCase,
   addScheduleItemUseCase,
   addStudentUseCase,
   addTaskUseCase,
   addTransactionUseCase,
+  deleteCountdownEventUseCase,
   deleteScheduleItemUseCase,
   deleteStudentUseCase,
   deleteTaskUseCase,
@@ -33,7 +36,11 @@ import {
   updateScheduleItemUseCase,
   updateStudentUseCase,
 } from '@/application/usecases/classHubUseCases';
-import { INITIAL_CLASSHUB_STATE, INITIAL_STUDENTS } from '@/infrastructure/data/seedData';
+import {
+  INITIAL_CLASSHUB_STATE,
+  INITIAL_COUNTDOWN_EVENTS,
+  INITIAL_STUDENTS,
+} from '@/infrastructure/data/seedData';
 import { LocalStorageClassHubRepository } from '@/infrastructure/repositories/localStorageClassHubRepository';
 
 const repository = new LocalStorageClassHubRepository();
@@ -51,6 +58,9 @@ export function useClassHub(locale: Locale) {
       ...INITIAL_CLASSHUB_STATE,
       ...saved,
       students: Array.isArray(saved.students) ? saved.students : INITIAL_STUDENTS,
+      countdownEvents: Array.isArray(saved.countdownEvents)
+        ? saved.countdownEvents
+        : INITIAL_COUNTDOWN_EVENTS,
     };
   });
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -406,6 +416,35 @@ export function useClassHub(locale: Locale) {
     [state.students, role, locale, showToast]
   );
 
+  const addCountdownEvent = useCallback(
+    (input: CountdownInput): boolean => {
+      const result = addCountdownEventUseCase(state.countdownEvents, input, role, locale);
+      if (!result.ok || !result.data) {
+        showToast(result.message, 'error');
+        return false;
+      }
+      const nextEvents = result.data;
+      setState((prev) => ({ ...prev, countdownEvents: nextEvents }));
+      showToast(result.message);
+      return true;
+    },
+    [state.countdownEvents, role, locale, showToast]
+  );
+
+  const deleteCountdownEvent = useCallback(
+    (id: number) => {
+      const result = deleteCountdownEventUseCase(state.countdownEvents, id, role, locale);
+      if (!result.ok || !result.data) {
+        showToast(result.message, 'error');
+        return;
+      }
+      const nextEvents = result.data;
+      setState((prev) => ({ ...prev, countdownEvents: nextEvents }));
+      showToast(result.message);
+    },
+    [state.countdownEvents, role, locale, showToast]
+  );
+
   return {
     state,
     user,
@@ -438,5 +477,7 @@ export function useClassHub(locale: Locale) {
     addStudent,
     updateStudent,
     deleteStudent,
+    addCountdownEvent,
+    deleteCountdownEvent,
   };
 }
