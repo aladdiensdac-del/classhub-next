@@ -1,6 +1,7 @@
 'use client';
 
-import { Dices, Home, IdCard, PiggyBank, Pin, UserRound } from 'lucide-react';
+import Image from 'next/image';
+import { Dices, GraduationCap, Home, IdCard, PiggyBank, Pin, UserRound } from 'lucide-react';
 import { AuthUser, Locale, RolePermissions, TabId } from '@/domain/entities/classHub';
 import { getRoleAccessSummary, TRANSLATIONS } from '@/domain/services/i18n';
 import { RoleIcon } from '@/presentation/components/ClassHubIcons';
@@ -10,6 +11,7 @@ interface SidebarProps {
   permissions: RolePermissions;
   activeTab: TabId;
   locale: Locale;
+  photoUrl?: string | null;
   onSelectTab: (tab: TabId) => void;
 }
 
@@ -18,6 +20,7 @@ export function Sidebar({
   permissions,
   activeTab,
   locale,
+  photoUrl,
   onSelectTab,
 }: SidebarProps) {
   const t = TRANSLATIONS[locale].nav;
@@ -49,6 +52,13 @@ export function Sidebar({
       desc: t.kelompokDesc,
       icon: Dices,
       iconColor: 'text-sky-700 dark:text-sky-400',
+    },
+    {
+      id: 'siswa',
+      label: t.siswa,
+      desc: t.siswaDesc,
+      icon: GraduationCap,
+      iconColor: 'text-violet-700 dark:text-violet-400',
     },
     {
       id: 'akun',
@@ -115,7 +125,18 @@ export function Sidebar({
           <span>{t.accessTitle}</span>
         </p>
         <p className="font-handwriting text-2xl font-bold leading-tight flex items-center gap-2">
-          <RoleIcon role={user?.role ?? 'siswa'} className="w-5 h-5 shrink-0" />
+          {photoUrl ? (
+            <Image
+              src={photoUrl}
+              alt=""
+              width={28}
+              height={28}
+              unoptimized
+              className="w-7 h-7 rounded-lg object-cover border border-[#2d2a26] shrink-0"
+            />
+          ) : (
+            <RoleIcon role={user?.role ?? 'siswa'} className="w-5 h-5 shrink-0" />
+          )}
           <span>{permissions.roleLabel}</span>
         </p>
         <p className="font-note text-xs opacity-85 truncate">

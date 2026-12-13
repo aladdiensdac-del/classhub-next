@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { Atom, CalendarDays, ChevronDown, Moon, Sparkles, Sun } from 'lucide-react';
 import {
   AuthUser,
@@ -18,6 +19,7 @@ interface HeaderProps {
   locale: Locale;
   theme: ThemeMode;
   mounted: boolean;
+  photoUrl?: string | null;
   onChangeDay: (day: DayName) => void;
   onToggleTheme: () => void;
 }
@@ -38,6 +40,7 @@ export function Header({
   locale,
   theme,
   mounted,
+  photoUrl,
   onChangeDay,
   onToggleTheme,
 }: HeaderProps) {
@@ -74,7 +77,18 @@ export function Header({
           <span
             className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold border-2 border-[#2d2a26] dark:border-[#e7decb] ${ROLE_BADGE_STYLE[role]}`}
           >
-            <RoleIcon role={role} className="w-3.5 h-3.5 shrink-0" />
+            {photoUrl ? (
+              <Image
+                src={photoUrl}
+                alt=""
+                width={18}
+                height={18}
+                unoptimized
+                className="w-4 h-4 rounded-full object-cover border border-[#2d2a26] shrink-0"
+              />
+            ) : (
+              <RoleIcon role={role} className="w-3.5 h-3.5 shrink-0" />
+            )}
             <span>{permissions.roleLabel}</span>
           </span>
 

@@ -5,6 +5,8 @@ import {
   Locale,
   ScheduleItem,
   StickyColorVariant,
+  StudentInput,
+  StudentItem,
   TaskItem,
   TransactionItem,
   TransactionType,
@@ -449,5 +451,111 @@ export function spinIndividualUseCase(
     ok: true,
     data: { winner, winnerIndex },
     message: t.selectedWinner(winner),
+  };
+}
+
+export function addStudentUseCase(
+  students: StudentItem[],
+  input: StudentInput,
+  role: UserRole,
+  locale: Locale = 'id'
+): UseCaseResult<StudentItem[]> {
+  const t = TRANSLATIONS[locale].toast;
+  if (!getRolePermissions(role).canEditStudents) {
+    return { ok: false, message: t.denyStudentEdit };
+  }
+
+  const cleanName = input.name.trim();
+  const cleanNis = input.nis.trim();
+  if (!cleanName || !cleanNis) {
+    return { ok: false, message: t.studentRequired };
+  }
+
+  if (!/^\d{4,12}$/.test(cleanNis)) {
+    return { ok: false, message: t.studentNisInvalid };
+  }
+
+  const duplicate = students.some((s) => s.nis.trim().toLowerCase() === cleanNis.toLowerCase());
+  if (duplicate) {
+    return { ok: false, message: t.studentNisDuplicate(cleanNis) };
+  }
+
+  const newStudent: StudentItem = {
+    id: Date.now(),
+    name: cleanName,
+    nis: cleanNis,
+    gender: input.gender,
+  };
+
+  return {
+    ok: true,
+    data: [...students, newStudent],
+    message: t.studentAdded(cleanName),
+  };
+}
+
+export function updateStudentUseCase(
+  students: StudentItem[],
+  id: number,
+  input: StudentInput,
+  role: UserRole,
+  locale: Locale = 'id'
+): UseCaseResult<StudentItem[]> {
+  const t = TRANSLATIONS[locale].toast;
+  if (!getRolePermissions(role).canEditStudents) {
+    return { ok: false, message: t.denyStudentEdit };
+  }
+
+  const target = students.find((s) => s.id === id);
+  if (!target) {
+    return { ok: false, message: t.studentNotFound };
+  }
+
+  const cleanName = input.name.trim();
+  const cleanNis = input.nis.trim();
+  if (!cleanName || !cleanNis) {
+    return { ok: false, message: t.studentRequired };
+  }
+
+  if (!/^\d{4,12}$/.test(cleanNis)) {
+    return { ok: false, message: t.studentNisInvalid };
+  }
+
+  const duplicate = students.some(
+    (s) => s.id !== id && s.nis.trim().toLowerCase() === cleanNis.toLowerCase()
+  );
+  if (duplicate) {
+    return { ok: false, message: t.studentNisDuplicate(cleanNis) };
+  }
+
+  return {
+    ok: true,
+    data: students.map((s) =>
+      s.id === id ? { ...s, name: cleanName, nis: cleanNis, gender: input.gender } : s
+    ),
+    message: t.studentUpdated(cleanName),
+  };
+}
+
+export function deleteStudentUseCase(
+  students: StudentItem[],
+  id: number,
+  role: UserRole,
+  locale: Locale = 'id'
+): UseCaseResult<StudentItem[]> {
+  const t = TRANSLATIONS[locale].toast;
+  if (!getRolePermissions(role).canEditStudents) {
+    return { ok: false, message: t.denyStudentEdit };
+  }
+
+  const target = students.find((s) => s.id === id);
+  if (!target) {
+    return { ok: false, message: t.studentNotFound };
+  }
+
+  return {
+    ok: true,
+    data: students.filter((s) => s.id !== id),
+    message: t.studentDeleted(target.name),
   };
 }

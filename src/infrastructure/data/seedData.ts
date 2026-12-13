@@ -1,5 +1,6 @@
 import {
   ClassHubState,
+  StudentItem,
   TaskItem,
   TransactionItem,
   WeeklySchedule,
@@ -122,10 +123,46 @@ export const INITIAL_PARTICIPANTS: string[] = [
   'Keisha Azzahra',
 ];
 
+const STUDENT_SEED: [string, StudentItem['gender']][] = [
+  ['Qolbii', 'L'],
+  ['Nadia Putri', 'P'],
+  ['Rafi Pratama', 'L'],
+  ['Siti Aisyah', 'P'],
+  ['Dimas Saputra', 'L'],
+  ['Fajar Nugroho', 'L'],
+  ['Zahra Amalia', 'P'],
+  ['Alif Rahman', 'L'],
+  ['Keisha Azzahra', 'P'],
+  ['Bagas Adi', 'L'],
+  ['Hana Pertiwi', 'P'],
+  ['Ilham Maulana', 'L'],
+  ['Nabila Syifa', 'P'],
+  ['Rizky Ramadhan', 'L'],
+  ['Tiara Kusuma', 'P'],
+  ['Yoga Pratama', 'L'],
+  ['Anisa Rahma', 'P'],
+  ['Daffa Ardiansyah', 'L'],
+  ['Salma Khairunnisa', 'P'],
+  ['Farhan Kamil', 'L'],
+  ['Galih Permana', 'L'],
+  ['Putri Maharani', 'P'],
+  ['Zaki Mubarak', 'L'],
+  ['Alya Nabila', 'P'],
+  ['Raka Aditya', 'L'],
+];
+
+export const INITIAL_STUDENTS: StudentItem[] = STUDENT_SEED.map(([name, gender], idx) => ({
+  id: idx + 1,
+  name,
+  nis: String(2425001 + idx),
+  gender,
+}));
+
 export const INITIAL_CLASSHUB_STATE: ClassHubState = {
   schedule: INITIAL_SCHEDULE,
   tasks: INITIAL_TASKS,
   transactions: INITIAL_TRANSACTIONS,
+  students: INITIAL_STUDENTS,
   participants: INITIAL_PARTICIPANTS,
   groupCount: 3,
   generatedGroups: [],

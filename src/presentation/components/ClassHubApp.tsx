@@ -11,9 +11,11 @@ import { KasTab } from '@/presentation/components/KasTab';
 import { KelompokTab } from '@/presentation/components/KelompokTab';
 import { MobileNav } from '@/presentation/components/MobileNav';
 import { Sidebar } from '@/presentation/components/Sidebar';
+import { SiswaTab } from '@/presentation/components/SiswaTab';
 import { Toast } from '@/presentation/components/Toast';
 import { useClassHub } from '@/presentation/hooks/useClassHub';
 import { useLanguage } from '@/presentation/hooks/useLanguage';
+import { useProfilePhoto } from '@/presentation/hooks/useProfilePhoto';
 import { useTheme } from '@/presentation/hooks/useTheme';
 
 export function ClassHubApp() {
@@ -48,9 +50,13 @@ export function ClassHubApp() {
     resetGroups,
     prepareIndividualSpin,
     completeIndividualSpin,
+    addStudent,
+    updateStudent,
+    deleteStudent,
   } = useClassHub(locale);
 
   const { theme, toggleTheme, mounted } = useTheme();
+  const { photoUrl, uploadPhoto, removePhoto } = useProfilePhoto(user?.email ?? null);
 
   const handleChangeLocale = useCallback(
     (next: Locale) => {
@@ -60,6 +66,19 @@ export function ClassHubApp() {
     },
     [locale, setLocale, showToast]
   );
+
+  const handleUploadPhoto = useCallback(
+    async (file: File) => {
+      const res = await uploadPhoto(file, locale);
+      showToast(res.message, res.ok ? 'success' : 'error');
+    },
+    [uploadPhoto, locale, showToast]
+  );
+
+  const handleRemovePhoto = useCallback(() => {
+    const res = removePhoto(locale);
+    showToast(res.message, res.ok ? 'success' : 'error');
+  }, [removePhoto, locale, showToast]);
 
   return (
     <>
@@ -78,6 +97,7 @@ export function ClassHubApp() {
         locale={locale}
         theme={theme}
         mounted={mounted}
+        photoUrl={photoUrl}
         onChangeDay={changeDay}
         onToggleTheme={toggleTheme}
       />
@@ -88,6 +108,7 @@ export function ClassHubApp() {
           permissions={permissions}
           activeTab={activeTab}
           locale={locale}
+          photoUrl={photoUrl}
           onSelectTab={setActiveTab}
         />
 
@@ -139,6 +160,17 @@ export function ClassHubApp() {
             />
           )}
 
+          {activeTab === 'siswa' && (
+            <SiswaTab
+              students={state.students}
+              canEdit={permissions.canEditStudents}
+              locale={locale}
+              onAddStudent={addStudent}
+              onUpdateStudent={updateStudent}
+              onDeleteStudent={deleteStudent}
+            />
+          )}
+
           {activeTab === 'akun' && (
             <AkunTab
               user={user}
@@ -146,8 +178,11 @@ export function ClassHubApp() {
               locale={locale}
               theme={theme}
               mounted={mounted}
+              photoUrl={photoUrl}
               onChangeLocale={handleChangeLocale}
               onToggleTheme={toggleTheme}
+              onUploadPhoto={handleUploadPhoto}
+              onRemovePhoto={handleRemovePhoto}
               onLogout={logout}
             />
           )}

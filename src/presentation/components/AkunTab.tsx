@@ -1,10 +1,14 @@
 'use client';
 
+import { ChangeEvent, useRef, useState } from 'react';
+import Image from 'next/image';
 import {
+  Camera,
   Check,
   CircleCheck,
   Globe,
   IdCard,
+  LoaderCircle,
   Lock,
   LogOut,
   Mail,
@@ -12,6 +16,7 @@ import {
   Palette,
   ShieldCheck,
   Sun,
+  Trash2,
   UserCog,
 } from 'lucide-react';
 import {
@@ -29,8 +34,11 @@ interface AkunTabProps {
   locale: Locale;
   theme: ThemeMode;
   mounted: boolean;
+  photoUrl: string | null;
   onChangeLocale: (next: Locale) => void;
   onToggleTheme: () => void;
+  onUploadPhoto: (file: File) => Promise<void>;
+  onRemovePhoto: () => void;
   onLogout: () => void;
 }
 
@@ -47,8 +55,11 @@ export function AkunTab({
   locale,
   theme,
   mounted,
+  photoUrl,
   onChangeLocale,
   onToggleTheme,
+  onUploadPhoto,
+  onRemovePhoto,
   onLogout,
 }: AkunTabProps) {
   const t = TRANSLATIONS[locale].akun;
@@ -56,8 +67,24 @@ export function AkunTab({
   const role = user?.role ?? 'siswa';
   const isDark = mounted && theme === 'dark';
 
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+
+  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || isUploading) return;
+    setIsUploading(true);
+    try {
+      await onUploadPhoto(file);
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   const permissionRows = [
     { label: t.permSchedule, allowed: permissions.canEditScheduleAndTasks },
+    { label: t.permStudents, allowed: permissions.canEditStudents },
     { label: t.permKas, allowed: permissions.canEditKas },
     { label: t.permSpin, allowed: permissions.canEditAll },
   ];
@@ -93,19 +120,74 @@ export function AkunTab({
               <span>{t.activeAccountTitle}</span>
             </p>
 
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-center gap-4">
               <div
-                className={`w-14 h-14 rounded-2xl border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] flex items-center justify-center -rotate-3 shrink-0 ${ROLE_AVATAR_STYLE[role]}`}
+                className={`w-20 h-20 rounded-2xl overflow-hidden border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] flex items-center justify-center -rotate-2 shrink-0 ${
+                  photoUrl ? 'bg-white dark:bg-[#24211d]' : ROLE_AVATAR_STYLE[role]
+                }`}
               >
-                <RoleIcon role={role} className="w-7 h-7" />
+                {photoUrl ? (
+                  <Image
+                    src={photoUrl}
+                    alt={t.photoAlt}
+                    width={80}
+                    height={80}
+                    unoptimized
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <RoleIcon role={role} className="w-9 h-9" />
+                )}
               </div>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-bold uppercase text-stone-500 dark:text-stone-400">
                   {t.roleLabel}
                 </p>
                 <h3 className="font-handwriting text-2xl sm:text-3xl font-bold text-[#2d2a26] dark:text-[#f5f0e6] leading-tight truncate">
                   {permissions.roleLabel}
                 </h3>
+                <div className="flex flex-wrap items-center gap-2 mt-2">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleFileChange}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    disabled={isUploading}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="px-2.5 py-1 rounded-lg bg-[#fde047] hover:bg-[#facc15] text-[#2d2a26] text-xs font-bold border border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  >
+                    {isUploading ? (
+                      <LoaderCircle className="w-3.5 h-3.5 animate-spin shrink-0" />
+                    ) : (
+                      <Camera className="w-3.5 h-3.5 shrink-0" />
+                    )}
+                    <span>
+                      {isUploading
+                        ? t.uploadingPhoto
+                        : photoUrl
+                          ? t.changePhotoBtn
+                          : t.uploadPhotoBtn}
+                    </span>
+                  </button>
+                  {photoUrl && (
+                    <button
+                      type="button"
+                      disabled={isUploading}
+                      onClick={onRemovePhoto}
+                      className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#24211d] hover:bg-rose-100 dark:hover:bg-rose-950 text-rose-700 dark:text-rose-300 text-xs font-bold border border-[#2d2a26] dark:border-[#e7decb] inline-flex items-center gap-1 cursor-pointer disabled:opacity-60"
+                    >
+                      <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                      <span>{t.removePhotoBtn}</span>
+                    </button>
+                  )}
+                </div>
+                <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-1.5">
+                  {t.photoHint}
+                </p>
               </div>
             </div>
 

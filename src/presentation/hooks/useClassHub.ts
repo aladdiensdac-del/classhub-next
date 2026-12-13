@@ -8,6 +8,7 @@ import {
   Locale,
   RolePermissions,
   ScheduleItem,
+  StudentInput,
   TabId,
   TransactionType,
 } from '@/domain/entities/classHub';
@@ -16,9 +17,11 @@ import { getDayLabel, getRoleLabel, TRANSLATIONS } from '@/domain/services/i18n'
 import {
   addParticipantsUseCase,
   addScheduleItemUseCase,
+  addStudentUseCase,
   addTaskUseCase,
   addTransactionUseCase,
   deleteScheduleItemUseCase,
+  deleteStudentUseCase,
   deleteTaskUseCase,
   deleteTransactionUseCase,
   loginUseCase,
@@ -28,8 +31,9 @@ import {
   togglePiketUseCase,
   toggleTaskUseCase,
   updateScheduleItemUseCase,
+  updateStudentUseCase,
 } from '@/application/usecases/classHubUseCases';
-import { INITIAL_CLASSHUB_STATE } from '@/infrastructure/data/seedData';
+import { INITIAL_CLASSHUB_STATE, INITIAL_STUDENTS } from '@/infrastructure/data/seedData';
 import { LocalStorageClassHubRepository } from '@/infrastructure/repositories/localStorageClassHubRepository';
 
 const repository = new LocalStorageClassHubRepository();
@@ -40,9 +44,15 @@ export interface ToastState {
 }
 
 export function useClassHub(locale: Locale) {
-  const [state, setState] = useState<ClassHubState>(
-    () => repository.loadState() ?? INITIAL_CLASSHUB_STATE
-  );
+  const [state, setState] = useState<ClassHubState>(() => {
+    const saved = repository.loadState();
+    if (!saved) return INITIAL_CLASSHUB_STATE;
+    return {
+      ...INITIAL_CLASSHUB_STATE,
+      ...saved,
+      students: Array.isArray(saved.students) ? saved.students : INITIAL_STUDENTS,
+    };
+  });
   const [user, setUser] = useState<AuthUser | null>(null);
   const [activeTab, setActiveTab] = useState<TabId>('beranda');
   const [currentDay, setCurrentDay] = useState<DayName>('Senin');
@@ -352,6 +362,50 @@ export function useClassHub(locale: Locale) {
     [locale, showToast]
   );
 
+  const addStudent = useCallback(
+    (input: StudentInput): boolean => {
+      const result = addStudentUseCase(state.students, input, role, locale);
+      if (!result.ok || !result.data) {
+        showToast(result.message, 'error');
+        return false;
+      }
+      const nextStudents = result.data;
+      setState((prev) => ({ ...prev, students: nextStudents }));
+      showToast(result.message);
+      return true;
+    },
+    [state.students, role, locale, showToast]
+  );
+
+  const updateStudent = useCallback(
+    (id: number, input: StudentInput): boolean => {
+      const result = updateStudentUseCase(state.students, id, input, role, locale);
+      if (!result.ok || !result.data) {
+        showToast(result.message, 'error');
+        return false;
+      }
+      const nextStudents = result.data;
+      setState((prev) => ({ ...prev, students: nextStudents }));
+      showToast(result.message);
+      return true;
+    },
+    [state.students, role, locale, showToast]
+  );
+
+  const deleteStudent = useCallback(
+    (id: number) => {
+      const result = deleteStudentUseCase(state.students, id, role, locale);
+      if (!result.ok || !result.data) {
+        showToast(result.message, 'error');
+        return;
+      }
+      const nextStudents = result.data;
+      setState((prev) => ({ ...prev, students: nextStudents }));
+      showToast(result.message);
+    },
+    [state.students, role, locale, showToast]
+  );
+
   return {
     state,
     user,
@@ -381,5 +435,8 @@ export function useClassHub(locale: Locale) {
     resetGroups,
     prepareIndividualSpin,
     completeIndividualSpin,
+    addStudent,
+    updateStudent,
+    deleteStudent,
   };
 }

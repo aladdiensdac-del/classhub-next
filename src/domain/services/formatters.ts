@@ -80,6 +80,7 @@ export function getRolePermissions(role: UserRole): RolePermissions {
         canEditKas: true,
         canEditScheduleAndTasks: true,
         canEditAll: true,
+        canEditStudents: true,
         isReadOnly: false,
         roleLabel: 'Ketua Kelas',
       };
@@ -88,6 +89,7 @@ export function getRolePermissions(role: UserRole): RolePermissions {
         canEditKas: true,
         canEditScheduleAndTasks: false,
         canEditAll: false,
+        canEditStudents: false,
         isReadOnly: false,
         roleLabel: 'Bendahara',
       };
@@ -96,6 +98,7 @@ export function getRolePermissions(role: UserRole): RolePermissions {
         canEditKas: false,
         canEditScheduleAndTasks: true,
         canEditAll: false,
+        canEditStudents: true,
         isReadOnly: false,
         roleLabel: 'Sekretaris',
       };
@@ -105,6 +108,7 @@ export function getRolePermissions(role: UserRole): RolePermissions {
         canEditKas: false,
         canEditScheduleAndTasks: false,
         canEditAll: false,
+        canEditStudents: false,
         isReadOnly: true,
         roleLabel: 'Siswa (Lihat)',
       };

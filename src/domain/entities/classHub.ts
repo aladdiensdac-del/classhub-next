@@ -2,7 +2,9 @@ export type UserRole = 'ketua' | 'bendahara' | 'sekretaris' | 'siswa';
 
 export type DayName = 'Senin' | 'Selasa' | 'Rabu' | 'Kamis' | 'Jumat' | 'Sabtu';
 
-export type TabId = 'beranda' | 'kas' | 'kelompok' | 'akun';
+export type TabId = 'beranda' | 'kas' | 'kelompok' | 'siswa' | 'akun';
+
+export type Gender = 'L' | 'P';
 
 export type TransactionType = 'masuk' | 'keluar';
 
@@ -23,6 +25,7 @@ export interface RolePermissions {
   canEditKas: boolean;
   canEditScheduleAndTasks: boolean;
   canEditAll: boolean;
+  canEditStudents: boolean;
   isReadOnly: boolean;
   roleLabel: string;
 }
@@ -77,10 +80,24 @@ export interface GroupAssignment {
   colorVariant: StickyColorVariant;
 }
 
+export interface StudentItem {
+  id: number;
+  name: string;
+  nis: string;
+  gender: Gender;
+}
+
+export interface StudentInput {
+  name: string;
+  nis: string;
+  gender: Gender;
+}
+
 export interface ClassHubState {
   schedule: WeeklySchedule;
   tasks: TaskItem[];
   transactions: TransactionItem[];
+  students: StudentItem[];
   participants: string[];
   groupCount: number;
   generatedGroups: GroupAssignment[];

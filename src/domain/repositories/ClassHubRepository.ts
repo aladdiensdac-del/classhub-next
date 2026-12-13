@@ -15,3 +15,10 @@ export interface ILanguageRepository {
   getLocale(): Locale | null;
   setLocale(locale: Locale): void;
 }
+
+export interface IProfilePhotoRepository {
+  getPhoto(email: string): string | null;
+  /** Returns false when the photo could not be stored (e.g. quota exceeded). */
+  setPhoto(email: string, dataUrl: string): boolean;
+  removePhoto(email: string): void;
+}
