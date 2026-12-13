@@ -306,6 +306,18 @@ export const TRANSLATIONS = {
         'Ingin berganti peran (Ketua, Bendahara, Sekretaris, atau Siswa)? Keluar dari sesi saat ini untuk masuk kembali.',
       logoutBtn: 'Keluar / Ganti Akun',
     },
+    speedDial: {
+      openAria: 'Buka menu aksi cepat',
+      closeAria: 'Tutup menu aksi cepat',
+      menuAria: 'Aksi cepat ClassHub',
+      goHome: 'Beranda & Jadwal',
+      goKas: 'Buku Kas',
+      goSpin: 'Spin Kelompok',
+      goSiswa: 'Data Siswa',
+      switchLang: 'Ganti ke English',
+      toLightMode: 'Mode Terang',
+      toDarkMode: 'Mode Gelap',
+    },
     toast: {
       languageChanged: 'Bahasa diubah ke Bahasa Indonesia',
       loggedOut: 'Anda telah keluar dari akun',
@@ -606,6 +618,18 @@ export const TRANSLATIONS = {
       sessionDesc:
         'Want to switch roles (President, Treasurer, Secretary, or Student)? Sign out of the current session to log in again.',
       logoutBtn: 'Log Out / Switch Account',
+    },
+    speedDial: {
+      openAria: 'Open quick actions menu',
+      closeAria: 'Close quick actions menu',
+      menuAria: 'ClassHub quick actions',
+      goHome: 'Home & Schedule',
+      goKas: 'Cash Book',
+      goSpin: 'Group Spinner',
+      goSiswa: 'Student Data',
+      switchLang: 'Switch to Indonesian',
+      toLightMode: 'Light Mode',
+      toDarkMode: 'Dark Mode',
     },
     toast: {
       languageChanged: 'Language switched to English',

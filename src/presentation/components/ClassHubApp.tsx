@@ -12,6 +12,7 @@ import { KelompokTab } from '@/presentation/components/KelompokTab';
 import { MobileNav } from '@/presentation/components/MobileNav';
 import { Sidebar } from '@/presentation/components/Sidebar';
 import { SiswaTab } from '@/presentation/components/SiswaTab';
+import { SpeedDialFab } from '@/presentation/components/SpeedDialFab';
 import { Toast } from '@/presentation/components/Toast';
 import { useClassHub } from '@/presentation/hooks/useClassHub';
 import { useLanguage } from '@/presentation/hooks/useLanguage';
@@ -190,6 +191,18 @@ export function ClassHubApp() {
       </div>
 
       <MobileNav activeTab={activeTab} locale={locale} onSelectTab={setActiveTab} />
+
+      {user !== null && (
+        <SpeedDialFab
+          activeTab={activeTab}
+          locale={locale}
+          theme={theme}
+          mounted={mounted}
+          onSelectTab={setActiveTab}
+          onChangeLocale={handleChangeLocale}
+          onToggleTheme={toggleTheme}
+        />
+      )}
     </>
   );
 }

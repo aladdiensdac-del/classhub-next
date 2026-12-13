@@ -1,7 +1,16 @@
 'use client';
 
 import Image from 'next/image';
-import { Dices, GraduationCap, Home, IdCard, PiggyBank, Pin, UserRound } from 'lucide-react';
+import {
+  ChevronRight,
+  Dices,
+  GraduationCap,
+  Home,
+  IdCard,
+  PiggyBank,
+  Pin,
+  UserRound,
+} from 'lucide-react';
 import { AuthUser, Locale, RolePermissions, TabId } from '@/domain/entities/classHub';
 import { getRoleAccessSummary, TRANSLATIONS } from '@/domain/services/i18n';
 import { RoleIcon } from '@/presentation/components/ClassHubIcons';
@@ -85,23 +94,27 @@ export function Sidebar({
               <button
                 key={id}
                 type="button"
+                aria-current={isActive ? 'page' : undefined}
                 onClick={() => onSelectTab(id)}
-                className={`w-full text-left px-3.5 py-2.5 rounded-xl border-2 transition cursor-pointer flex items-center gap-3 ${
+                className={`group w-full text-left px-3.5 py-2.5 rounded-xl border-2 cursor-pointer flex items-center gap-3 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-[0.97] active:translate-y-0.5 active:shadow-none ${
                   isActive
-                    ? 'bg-[#fde047] text-[#2d2a26] border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] font-bold'
-                    : 'bg-[#fffdf9] dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6] border-transparent hover:border-[#2d2a26] dark:hover:border-[#e7decb]'
+                    ? 'bg-[#fde047] text-[#2d2a26] border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] translate-x-1 font-bold'
+                    : 'bg-[#fffdf9] dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6] border-transparent hover:border-[#2d2a26] dark:hover:border-[#e7decb] hover:translate-x-1 hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#2d2a26] dark:hover:shadow-[3px_3px_0px_#000000]'
                 }`}
               >
                 <div
-                  className={`w-8 h-8 rounded-lg border-2 border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-center shrink-0 ${
+                  className={`w-8 h-8 rounded-lg border-2 border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-center shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
                     isActive
-                      ? 'bg-white text-[#2d2a26]'
-                      : 'bg-[#f4efe6] dark:bg-[#1e1c19]'
+                      ? 'bg-white text-[#2d2a26] -rotate-3 scale-105'
+                      : 'bg-[#f4efe6] dark:bg-[#1e1c19] group-hover:-rotate-6 group-hover:scale-110'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#2d2a26]' : iconColor}`} />
+                  <Icon
+                    key={`${id}-${isActive ? 'active' : 'idle'}`}
+                    className={`w-4 h-4 ${isActive ? 'text-[#2d2a26] nav-icon-pop' : iconColor}`}
+                  />
                 </div>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <div className="text-sm leading-tight truncate">{label}</div>
                   <div
                     className={`font-note text-xs truncate ${
@@ -113,13 +126,20 @@ export function Sidebar({
                     {desc}
                   </div>
                 </div>
+                <ChevronRight
+                  className={`w-4 h-4 shrink-0 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+                    isActive
+                      ? 'opacity-100 translate-x-0 text-[#2d2a26]'
+                      : 'opacity-0 -translate-x-2 group-hover:opacity-60 group-hover:translate-x-0'
+                  }`}
+                />
               </button>
             );
           })}
         </nav>
       </div>
 
-      <div className="sticky-blue rounded-2xl p-4 rotate-1 relative space-y-1.5">
+      <div className="sticky-blue rounded-2xl p-4 rotate-1 relative space-y-1.5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:rotate-0">
         <p className="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5">
           <IdCard className="w-3.5 h-3.5 shrink-0" />
           <span>{t.accessTitle}</span>

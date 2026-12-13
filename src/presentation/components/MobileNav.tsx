@@ -22,22 +22,36 @@ export function MobileNav({ activeTab, locale, onSelectTab }: MobileNavProps) {
   ];
 
   return (
-    <nav className="md:hidden fixed bottom-0 inset-x-0 bg-[#fffdf9] dark:bg-[#1e1c19] border-t-2 border-[#2d2a26] dark:border-[#e7decb] px-1.5 py-2 flex justify-around items-center gap-1 z-40">
+    <nav className="md:hidden fixed bottom-0 inset-x-0 bg-[#fffdf9]/95 dark:bg-[#1e1c19]/95 backdrop-blur-sm border-t-2 border-[#2d2a26] dark:border-[#e7decb] px-1.5 py-2 flex justify-around items-center gap-1 z-40">
       {mobileItems.map(({ id, label, icon: Icon }) => {
         const isActive = activeTab === id;
         return (
           <button
             key={id}
             type="button"
+            aria-current={isActive ? 'page' : undefined}
             onClick={() => onSelectTab(id)}
-            className={`flex flex-col items-center gap-0.5 text-[10px] sm:text-[11px] px-2 py-1 min-w-0 flex-1 max-w-[76px] rounded-xl transition cursor-pointer ${
+            className={`group relative flex flex-col items-center gap-0.5 text-[10px] sm:text-[11px] px-2 py-1.5 min-w-0 flex-1 max-w-[78px] rounded-xl cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-90 active:translate-y-0 ${
               isActive
-                ? 'bg-[#fde047] text-[#2d2a26] border-2 border-[#2d2a26] dark:border-[#e7decb] font-bold shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000]'
-                : 'text-stone-700 dark:text-stone-300 font-semibold border-2 border-transparent'
+                ? 'bg-[#fde047] text-[#2d2a26] border-2 border-[#2d2a26] dark:border-[#e7decb] font-bold -translate-y-1.5 scale-105 shadow-[2px_3px_0px_#2d2a26] dark:shadow-[2px_3px_0px_#000000]'
+                : 'text-stone-700 dark:text-stone-300 font-semibold border-2 border-transparent hover:bg-[#f4efe6] dark:hover:bg-[#2a2723] hover:-translate-y-0.5'
             }`}
           >
-            <Icon className="w-4 h-4 shrink-0" />
-            <span className="truncate max-w-full">{label}</span>
+            <Icon
+              key={`${id}-${isActive ? 'active' : 'idle'}`}
+              className={`w-4 h-4 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+                isActive
+                  ? 'nav-icon-pop'
+                  : 'group-hover:scale-110 group-hover:-rotate-6'
+              }`}
+            />
+            <span className="truncate max-w-full leading-tight">{label}</span>
+            {isActive && (
+              <span
+                aria-hidden="true"
+                className="nav-dot-pop w-1.5 h-1.5 rounded-full bg-[#2d2a26] absolute -bottom-1"
+              />
+            )}
           </button>
         );
       })}
