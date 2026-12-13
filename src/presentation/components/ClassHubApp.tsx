@@ -103,17 +103,17 @@ export function ClassHubApp() {
         onToggleTheme={toggleTheme}
       />
 
-      <div className="max-w-6xl mx-auto px-4 pt-6 sm:pt-8 pb-12 flex flex-col md:flex-row gap-6 items-start">
-        <Sidebar
-          user={user}
-          permissions={permissions}
-          activeTab={activeTab}
-          locale={locale}
-          photoUrl={photoUrl}
-          onSelectTab={setActiveTab}
-        />
+      <Sidebar
+        user={user}
+        permissions={permissions}
+        activeTab={activeTab}
+        locale={locale}
+        photoUrl={photoUrl}
+        onSelectTab={setActiveTab}
+      />
 
-        <main className="flex-1 w-full min-w-0">
+      <div className="max-w-6xl mx-auto px-4 pt-6 sm:pt-8 pb-12">
+        <main className="w-full min-w-0">
           {activeTab === 'beranda' && (
             <BerandaTab
               currentDay={currentDay}

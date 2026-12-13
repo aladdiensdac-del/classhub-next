@@ -119,6 +119,10 @@ export const TRANSLATIONS = {
       akunDesc: 'Profil, foto, bahasa & keluar',
       accessTitle: 'Hak Akses Akun',
       notSignedIn: 'Belum masuk',
+      openDrawerAria: 'Buka menu sidebar',
+      pinSidebarTitle: 'Sematkan sidebar agar tetap terbuka',
+      unpinSidebarTitle: 'Lepas sematan (auto-hide)',
+      edgeHint: 'Arahkan kursor ke tepi kiri',
     },
     auth: {
       title: 'Masuk ClassHub XI IPA',
@@ -433,6 +437,10 @@ export const TRANSLATIONS = {
       akunDesc: 'Profile, photo, language & log out',
       accessTitle: 'Account Access',
       notSignedIn: 'Not signed in',
+      openDrawerAria: 'Open sidebar menu',
+      pinSidebarTitle: 'Pin sidebar open',
+      unpinSidebarTitle: 'Unpin (auto-hide)',
+      edgeHint: 'Hover left edge',
     },
     auth: {
       title: 'Sign In to ClassHub XI IPA',
