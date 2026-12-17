@@ -256,9 +256,9 @@ export function AkunTab({
       </div>
 
       {/* Language & Theme Settings */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
         {/* Language Switcher */}
-        <div className="md:col-span-7 sticky-blue rounded-2xl p-5 relative space-y-3">
+        <div className="min-w-0 sticky-blue rounded-2xl p-5 relative flex flex-col justify-between gap-4">
           <div className="washi-tape washi-tape-teal" />
           <div>
             <h3 className="font-handwriting text-2xl sm:text-3xl font-bold flex items-center gap-2">
@@ -270,7 +270,7 @@ export function AkunTab({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {languageOptions.map((opt) => {
               const isSelected = locale === opt.value;
               return (
@@ -278,7 +278,7 @@ export function AkunTab({
                   key={opt.value}
                   type="button"
                   onClick={() => onChangeLocale(opt.value)}
-                  className={`text-left p-3.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] transition cursor-pointer flex items-start justify-between gap-2.5 ${
+                  className={`min-w-0 text-left p-3.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] transition cursor-pointer flex items-start justify-between gap-2.5 ${
                     isSelected
                       ? 'bg-[#fde047] text-[#2d2a26] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000]'
                       : 'bg-white dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6] hover:bg-amber-50 dark:hover:bg-[#332c22]'
@@ -287,7 +287,7 @@ export function AkunTab({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span
-                        className={`text-[11px] font-extrabold px-1.5 py-0.5 rounded border border-[#2d2a26] dark:border-[#e7decb] ${
+                        className={`text-[11px] font-extrabold px-1.5 py-0.5 rounded border border-[#2d2a26] dark:border-[#e7decb] shrink-0 ${
                           isSelected
                             ? 'bg-white text-[#2d2a26]'
                             : 'bg-[#f4efe6] dark:bg-[#1e1c19] text-[#2d2a26] dark:text-[#f5f0e6]'
@@ -298,7 +298,7 @@ export function AkunTab({
                       <span className="text-sm font-bold truncate">{opt.label}</span>
                     </div>
                     <p
-                      className={`font-note text-xs mt-1.5 ${
+                      className={`font-note text-xs mt-1.5 leading-snug ${
                         isSelected ? 'text-stone-800' : 'text-stone-600 dark:text-stone-400'
                       }`}
                     >
@@ -319,7 +319,8 @@ export function AkunTab({
         </div>
 
         {/* Theme Switcher */}
-        <div className="md:col-span-5 sticky-yellow rounded-2xl p-5 relative space-y-3">
+        <div className="min-w-0 sticky-yellow rounded-2xl p-5 relative flex flex-col justify-between gap-4">
+          <div className="washi-tape" />
           <div>
             <h3 className="font-handwriting text-2xl sm:text-3xl font-bold flex items-center gap-2">
               <Palette className="w-5 h-5 shrink-0" />
@@ -330,20 +331,20 @@ export function AkunTab({
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 pt-1">
+          <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => {
                 if (isDark) onToggleTheme();
               }}
-              className={`p-3 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] font-bold text-sm flex flex-col items-center gap-1.5 transition cursor-pointer ${
+              className={`min-w-0 p-3.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] font-bold text-sm flex flex-col items-center justify-center gap-2 transition cursor-pointer ${
                 !isDark
                   ? 'bg-[#2d2a26] text-[#fde047] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000]'
-                  : 'bg-white dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6]'
+                  : 'bg-white dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6] hover:bg-amber-50 dark:hover:bg-[#332c22]'
               }`}
             >
-              <Sun className="w-5 h-5" />
-              <span>{t.lightMode}</span>
+              <Sun className="w-5 h-5 shrink-0" />
+              <span className="truncate max-w-full">{t.lightMode}</span>
             </button>
 
             <button
@@ -351,14 +352,14 @@ export function AkunTab({
               onClick={() => {
                 if (!isDark) onToggleTheme();
               }}
-              className={`p-3 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] font-bold text-sm flex flex-col items-center gap-1.5 transition cursor-pointer ${
+              className={`min-w-0 p-3.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] font-bold text-sm flex flex-col items-center justify-center gap-2 transition cursor-pointer ${
                 isDark
                   ? 'bg-[#fde047] text-[#2d2a26] shadow-[3px_3px_0px_#000000]'
-                  : 'bg-white dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6]'
+                  : 'bg-white dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6] hover:bg-amber-50 dark:hover:bg-[#332c22]'
               }`}
             >
-              <Moon className="w-5 h-5" />
-              <span>{t.darkMode}</span>
+              <Moon className="w-5 h-5 shrink-0" />
+              <span className="truncate max-w-full">{t.darkMode}</span>
             </button>
           </div>
         </div>

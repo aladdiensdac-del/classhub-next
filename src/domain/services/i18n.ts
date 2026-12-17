@@ -326,9 +326,6 @@ export const TRANSLATIONS = {
       goSpin: 'Spin Kelompok',
       goSiswa: 'Data Siswa',
       openCountdown: 'Countdown Agenda',
-      switchLang: 'Ganti ke English',
-      toLightMode: 'Mode Terang',
-      toDarkMode: 'Mode Gelap',
     },
     countdown: {
       badge: 'Penghitung Mundur Otomatis',
@@ -694,9 +691,6 @@ export const TRANSLATIONS = {
       goSpin: 'Group Spinner',
       goSiswa: 'Student Data',
       openCountdown: 'Event Countdown',
-      switchLang: 'Switch to Indonesian',
-      toLightMode: 'Light Mode',
-      toDarkMode: 'Dark Mode',
     },
     countdown: {
       badge: 'Automatic Countdown',

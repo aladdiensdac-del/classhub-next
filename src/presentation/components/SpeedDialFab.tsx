@@ -3,28 +3,21 @@
 import { useEffect, useState } from 'react';
 import {
   Dices,
-  Globe,
   GraduationCap,
   Home,
-  Moon,
   PiggyBank,
   Plus,
-  Sun,
   Timer,
 } from 'lucide-react';
-import { Locale, TabId, ThemeMode } from '@/domain/entities/classHub';
+import { Locale, TabId } from '@/domain/entities/classHub';
 import { TRANSLATIONS } from '@/domain/services/i18n';
 
 interface SpeedDialFabProps {
   activeTab: TabId;
   locale: Locale;
-  theme: ThemeMode;
-  mounted: boolean;
   countdownBadge?: string | null;
   onSelectTab: (tab: TabId) => void;
   onOpenCountdown: () => void;
-  onChangeLocale: (next: Locale) => void;
-  onToggleTheme: () => void;
 }
 
 interface SpeedDialAction {
@@ -40,17 +33,12 @@ interface SpeedDialAction {
 export function SpeedDialFab({
   activeTab,
   locale,
-  theme,
-  mounted,
   countdownBadge,
   onSelectTab,
   onOpenCountdown,
-  onChangeLocale,
-  onToggleTheme,
 }: SpeedDialFabProps) {
   const [isOpen, setIsOpen] = useState(false);
   const t = TRANSLATIONS[locale].speedDial;
-  const isDark = mounted && theme === 'dark';
 
   useEffect(() => {
     if (!isOpen) return;
@@ -62,26 +50,6 @@ export function SpeedDialFab({
   }, [isOpen]);
 
   const actions: SpeedDialAction[] = [
-    {
-      id: 'theme',
-      label: isDark ? t.toLightMode : t.toDarkMode,
-      icon: isDark ? Sun : Moon,
-      bgClass: 'bg-[#fbcfe8] hover:bg-[#f9a8d4] text-[#2d2a26]',
-      onClick: () => {
-        onToggleTheme();
-        setIsOpen(false);
-      },
-    },
-    {
-      id: 'lang',
-      label: t.switchLang,
-      icon: Globe,
-      bgClass: 'bg-[#fed7aa] hover:bg-[#fdba74] text-[#2d2a26]',
-      onClick: () => {
-        onChangeLocale(locale === 'id' ? 'en' : 'id');
-        setIsOpen(false);
-      },
-    },
     {
       id: 'countdown',
       label: t.openCountdown,
@@ -150,7 +118,7 @@ export function SpeedDialFab({
         }`}
       />
 
-      <div className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-50 flex flex-col items-end gap-2.5">
+      <div className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-50 flex flex-col items-end gap-2.5 max-w-[calc(100vw-32px)]">
         {/* Speed Dial Action Items */}
         <div
           role="menu"
@@ -161,7 +129,6 @@ export function SpeedDialFab({
         >
           {actions.map((action, index) => {
             const Icon = action.icon;
-            // Bottom-most item pops first when opening; top-most closes first
             const reverseIndex = actions.length - 1 - index;
             const delayMs = isOpen ? reverseIndex * 42 : index * 24;
 
@@ -170,7 +137,7 @@ export function SpeedDialFab({
                 key={action.id}
                 role="none"
                 style={{ transitionDelay: `${delayMs}ms` }}
-                className={`flex items-center gap-2.5 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+                className={`flex items-center justify-end transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
                   isOpen
                     ? 'opacity-100 translate-y-0 scale-100'
                     : 'opacity-0 translate-y-5 scale-75'
@@ -184,7 +151,7 @@ export function SpeedDialFab({
                   className="group flex items-center gap-2.5 cursor-pointer focus:outline-none"
                 >
                   <span
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-note text-sm font-bold border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] transition-transform duration-200 group-hover:-translate-x-1 ${
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-xl font-note text-sm font-bold border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] transition-transform duration-200 group-hover:-translate-x-1 ${
                       action.isCurrent
                         ? 'bg-[#fde047] text-[#2d2a26]'
                         : 'bg-[#fffdf9] dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6]'

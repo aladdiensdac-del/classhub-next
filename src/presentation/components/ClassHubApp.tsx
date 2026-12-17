@@ -231,13 +231,9 @@ export function ClassHubApp() {
           <SpeedDialFab
             activeTab={activeTab}
             locale={locale}
-            theme={theme}
-            mounted={mounted}
             countdownBadge={nextCountdownBadge}
             onSelectTab={setActiveTab}
             onOpenCountdown={() => setIsCountdownOpen(true)}
-            onChangeLocale={handleChangeLocale}
-            onToggleTheme={toggleTheme}
           />
           <CountdownModal
             isOpen={isCountdownOpen}
