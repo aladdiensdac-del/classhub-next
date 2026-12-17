@@ -326,7 +326,6 @@ export const TRANSLATIONS = {
       goSpin: 'Spin Kelompok',
       goSiswa: 'Data Siswa',
       openCountdown: 'Countdown Agenda',
-      openGamified: 'Belajar Seru (Quiz)',
     },
     countdown: {
       badge: 'Penghitung Mundur Otomatis',
@@ -692,7 +691,6 @@ export const TRANSLATIONS = {
       goSpin: 'Group Spinner',
       goSiswa: 'Student Data',
       openCountdown: 'Event Countdown',
-      openGamified: 'Gamified Quiz',
     },
     countdown: {
       badge: 'Automatic Countdown',
