@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import {
   Dices,
+  Gamepad2,
   GraduationCap,
   Home,
   PiggyBank,
@@ -18,6 +19,7 @@ interface SpeedDialFabProps {
   countdownBadge?: string | null;
   onSelectTab: (tab: TabId) => void;
   onOpenCountdown: () => void;
+  onOpenGamified: () => void;
 }
 
 interface SpeedDialAction {
@@ -36,6 +38,7 @@ export function SpeedDialFab({
   countdownBadge,
   onSelectTab,
   onOpenCountdown,
+  onOpenGamified,
 }: SpeedDialFabProps) {
   const [isOpen, setIsOpen] = useState(false);
   const t = TRANSLATIONS[locale].speedDial;
@@ -50,6 +53,16 @@ export function SpeedDialFab({
   }, [isOpen]);
 
   const actions: SpeedDialAction[] = [
+    {
+      id: 'gamified',
+      label: t.openGamified,
+      icon: Gamepad2,
+      bgClass: 'bg-[#fbcfe8] hover:bg-[#f9a8d4] text-[#2d2a26]',
+      onClick: () => {
+        onOpenGamified();
+        setIsOpen(false);
+      },
+    },
     {
       id: 'countdown',
       label: t.openCountdown,

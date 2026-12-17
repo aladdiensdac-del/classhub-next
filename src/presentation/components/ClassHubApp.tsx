@@ -7,6 +7,7 @@ import { AkunTab } from '@/presentation/components/AkunTab';
 import { AuthModal } from '@/presentation/components/AuthModal';
 import { BerandaTab } from '@/presentation/components/BerandaTab';
 import { CountdownModal, getDaysRemaining } from '@/presentation/components/CountdownModal';
+import { GamifiedLearningModal } from '@/presentation/components/GamifiedLearningModal';
 import { Header } from '@/presentation/components/Header';
 import { KasTab } from '@/presentation/components/KasTab';
 import { KelompokTab } from '@/presentation/components/KelompokTab';
@@ -65,6 +66,7 @@ export function ClassHubApp() {
   const { theme, toggleTheme, mounted } = useTheme();
   const { photoUrl, uploadPhoto, removePhoto } = useProfilePhoto(user?.email ?? null);
   const [isCountdownOpen, setIsCountdownOpen] = useState(false);
+  const [isGamifiedOpen, setIsGamifiedOpen] = useState(false);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   useEffect(() => {
@@ -234,6 +236,7 @@ export function ClassHubApp() {
             countdownBadge={nextCountdownBadge}
             onSelectTab={setActiveTab}
             onOpenCountdown={() => setIsCountdownOpen(true)}
+            onOpenGamified={() => setIsGamifiedOpen(true)}
           />
           <CountdownModal
             isOpen={isCountdownOpen}
@@ -243,6 +246,13 @@ export function ClassHubApp() {
             onClose={() => setIsCountdownOpen(false)}
             onAddEvent={addCountdownEvent}
             onDeleteEvent={deleteCountdownEvent}
+          />
+          <GamifiedLearningModal
+            isOpen={isGamifiedOpen}
+            locale={locale}
+            userEmail={user?.email}
+            onClose={() => setIsGamifiedOpen(false)}
+            onNotify={showToast}
           />
         </>
       )}
