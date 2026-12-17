@@ -18,11 +18,13 @@ import { getDayLabel, getRoleLabel, TRANSLATIONS } from '@/domain/services/i18n'
 import {
   addCountdownEventUseCase,
   addParticipantsUseCase,
+  addPiketMemberUseCase,
   addScheduleItemUseCase,
   addStudentUseCase,
   addTaskUseCase,
   addTransactionUseCase,
   deleteCountdownEventUseCase,
+  deletePiketMemberUseCase,
   deleteScheduleItemUseCase,
   deleteStudentUseCase,
   deleteTaskUseCase,
@@ -33,6 +35,7 @@ import {
   spinIndividualUseCase,
   togglePiketUseCase,
   toggleTaskUseCase,
+  updatePiketMemberUseCase,
   updateScheduleItemUseCase,
   updateStudentUseCase,
 } from '@/application/usecases/classHubUseCases';
@@ -123,6 +126,57 @@ export function useClassHub(locale: Locale) {
   const togglePiket = useCallback(
     (index: number) => {
       const result = togglePiketUseCase(state.schedule, currentDay, index, role, locale);
+      if (!result.ok || !result.data) {
+        showToast(result.message, 'error');
+        return;
+      }
+      const nextSchedule = result.data;
+      setState((prev) => ({ ...prev, schedule: nextSchedule }));
+      showToast(result.message);
+    },
+    [state.schedule, currentDay, role, locale, showToast]
+  );
+
+  const addPiketMember = useCallback(
+    (name: string): boolean => {
+      const result = addPiketMemberUseCase(state.schedule, currentDay, name, role, locale);
+      if (!result.ok || !result.data) {
+        showToast(result.message, 'error');
+        return false;
+      }
+      const nextSchedule = result.data;
+      setState((prev) => ({ ...prev, schedule: nextSchedule }));
+      showToast(result.message);
+      return true;
+    },
+    [state.schedule, currentDay, role, locale, showToast]
+  );
+
+  const updatePiketMember = useCallback(
+    (index: number, name: string): boolean => {
+      const result = updatePiketMemberUseCase(
+        state.schedule,
+        currentDay,
+        index,
+        name,
+        role,
+        locale
+      );
+      if (!result.ok || !result.data) {
+        showToast(result.message, 'error');
+        return false;
+      }
+      const nextSchedule = result.data;
+      setState((prev) => ({ ...prev, schedule: nextSchedule }));
+      showToast(result.message);
+      return true;
+    },
+    [state.schedule, currentDay, role, locale, showToast]
+  );
+
+  const deletePiketMember = useCallback(
+    (index: number) => {
+      const result = deletePiketMemberUseCase(state.schedule, currentDay, index, role, locale);
       if (!result.ok || !result.data) {
         showToast(result.message, 'error');
         return;
@@ -458,6 +512,9 @@ export function useClassHub(locale: Locale) {
     login,
     logout,
     togglePiket,
+    addPiketMember,
+    updatePiketMember,
+    deletePiketMember,
     addScheduleItem,
     updateScheduleItem,
     deleteScheduleItem,

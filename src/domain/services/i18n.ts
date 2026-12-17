@@ -180,6 +180,12 @@ export const TRANSLATIONS = {
         'Daftar petugas piket hari ini (hanya Sekretaris/Ketua yang bisa mencentang):',
       doneLabel: 'Selesai',
       notDoneLabel: 'Belum',
+      piketEditBtn: 'Edit Piket',
+      piketDoneEditBtn: 'Selesai Edit',
+      piketAddPlaceholder: 'Tambah nama petugas piket...',
+      piketEditOnlyKetua: 'Edit daftar piket khusus Ketua Kelas',
+      piketEmpty: 'Belum ada petugas piket hari ini.',
+      cancelBtn: 'Batal',
     },
     kas: {
       totalBalance: 'Total Saldo Kas',
@@ -285,6 +291,7 @@ export const TRANSLATIONS = {
       permSchedule: 'Edit Jadwal, Tugas & Piket',
       permKas: 'Catat & Hapus Buku Kas',
       permSpin: 'Atur Peserta & Putar Spin',
+      permPiketEdit: 'Edit Daftar Jadwal Piket',
       permStudents: 'Kelola Data Siswa',
       permAllowed: 'Diizinkan',
       permReadOnly: 'Hanya Lihat',
@@ -364,6 +371,14 @@ export const TRANSLATIONS = {
       piketNotFound: 'Petugas piket tidak ditemukan',
       piketDone: (name: string) => `${name} sudah piket!`,
       piketUpdated: (name: string) => `Status ${name} diubah`,
+      denyPiketScheduleEdit:
+        'Akses ditolak: Hanya Ketua Kelas yang dapat mengedit daftar jadwal piket',
+      piketNameRequired: 'Nama petugas piket wajib diisi',
+      piketDuplicate: (name: string) => `${name} sudah ada di jadwal piket hari ini`,
+      piketAdded: (name: string, dayLabel: string) =>
+        `${name} ditambahkan ke piket hari ${dayLabel}!`,
+      piketRenamed: (name: string) => `Nama petugas piket diperbarui menjadi ${name}!`,
+      piketDeleted: (name: string) => `${name} dihapus dari jadwal piket`,
       denyScheduleAdd:
         'Akses ditolak: Hanya Sekretaris atau Ketua Kelas yang dapat mengatur jadwal',
       scheduleRequired: 'Jam, nama mapel, dan guru wajib diisi',
@@ -534,6 +549,12 @@ export const TRANSLATIONS = {
         "Today's cleaning duty roster (only Secretary/President can check off):",
       doneLabel: 'Done',
       notDoneLabel: 'Pending',
+      piketEditBtn: 'Edit Duty',
+      piketDoneEditBtn: 'Done Editing',
+      piketAddPlaceholder: 'Add cleaning duty member...',
+      piketEditOnlyKetua: 'Roster editing is for Class President only',
+      piketEmpty: 'No cleaning duty members for this day.',
+      cancelBtn: 'Cancel',
     },
     kas: {
       totalBalance: 'Total Cash Balance',
@@ -638,6 +659,7 @@ export const TRANSLATIONS = {
       permSchedule: 'Edit Schedule, Tasks & Duty',
       permKas: 'Record & Delete Cash Entries',
       permSpin: 'Manage Participants & Spin Wheel',
+      permPiketEdit: 'Edit Cleaning Duty Roster',
       permStudents: 'Manage Student Data',
       permAllowed: 'Allowed',
       permReadOnly: 'View Only',
@@ -717,6 +739,14 @@ export const TRANSLATIONS = {
       piketNotFound: 'Cleaning duty member not found',
       piketDone: (name: string) => `${name} completed cleaning duty!`,
       piketUpdated: (name: string) => `${name}'s status updated`,
+      denyPiketScheduleEdit:
+        'Access denied: Only Class President can edit the cleaning duty roster',
+      piketNameRequired: 'Cleaning duty member name is required',
+      piketDuplicate: (name: string) => `${name} is already on today's cleaning duty`,
+      piketAdded: (name: string, dayLabel: string) =>
+        `${name} added to ${dayLabel}'s cleaning duty!`,
+      piketRenamed: (name: string) => `Duty member updated to ${name}!`,
+      piketDeleted: (name: string) => `${name} removed from cleaning duty`,
       denyScheduleAdd:
         'Access denied: Only Secretary or Class President can manage schedules',
       scheduleRequired: 'Time, subject name, and teacher are required',

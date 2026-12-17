@@ -77,6 +77,120 @@ export function togglePiketUseCase(
   };
 }
 
+export function addPiketMemberUseCase(
+  schedule: WeeklySchedule,
+  day: DayName,
+  name: string,
+  role: UserRole,
+  locale: Locale = 'id'
+): UseCaseResult<WeeklySchedule> {
+  const t = TRANSLATIONS[locale].toast;
+  if (!getRolePermissions(role).canEditAll) {
+    return { ok: false, message: t.denyPiketScheduleEdit };
+  }
+
+  const cleanName = name.trim();
+  if (!cleanName) {
+    return { ok: false, message: t.piketNameRequired };
+  }
+
+  const dayData = schedule[day];
+  const exists = dayData.piket.some(
+    (m) => m.name.trim().toLowerCase() === cleanName.toLowerCase()
+  );
+  if (exists) {
+    return { ok: false, message: t.piketDuplicate(cleanName) };
+  }
+
+  return {
+    ok: true,
+    data: {
+      ...schedule,
+      [day]: {
+        ...dayData,
+        piket: [...dayData.piket, { name: cleanName, done: false }],
+      },
+    },
+    message: t.piketAdded(cleanName, getDayLabel(day, locale)),
+  };
+}
+
+export function updatePiketMemberUseCase(
+  schedule: WeeklySchedule,
+  day: DayName,
+  index: number,
+  name: string,
+  role: UserRole,
+  locale: Locale = 'id'
+): UseCaseResult<WeeklySchedule> {
+  const t = TRANSLATIONS[locale].toast;
+  if (!getRolePermissions(role).canEditAll) {
+    return { ok: false, message: t.denyPiketScheduleEdit };
+  }
+
+  const dayData = schedule[day];
+  if (!dayData.piket[index]) {
+    return { ok: false, message: t.piketNotFound };
+  }
+
+  const cleanName = name.trim();
+  if (!cleanName) {
+    return { ok: false, message: t.piketNameRequired };
+  }
+
+  const exists = dayData.piket.some(
+    (m, idx) => idx !== index && m.name.trim().toLowerCase() === cleanName.toLowerCase()
+  );
+  if (exists) {
+    return { ok: false, message: t.piketDuplicate(cleanName) };
+  }
+
+  return {
+    ok: true,
+    data: {
+      ...schedule,
+      [day]: {
+        ...dayData,
+        piket: dayData.piket.map((m, idx) =>
+          idx === index ? { ...m, name: cleanName } : m
+        ),
+      },
+    },
+    message: t.piketRenamed(cleanName),
+  };
+}
+
+export function deletePiketMemberUseCase(
+  schedule: WeeklySchedule,
+  day: DayName,
+  index: number,
+  role: UserRole,
+  locale: Locale = 'id'
+): UseCaseResult<WeeklySchedule> {
+  const t = TRANSLATIONS[locale].toast;
+  if (!getRolePermissions(role).canEditAll) {
+    return { ok: false, message: t.denyPiketScheduleEdit };
+  }
+
+  const dayData = schedule[day];
+  const target = dayData.piket[index];
+  if (!target) {
+    return { ok: false, message: t.piketNotFound };
+  }
+
+  return {
+    ok: true,
+    data: {
+      ...schedule,
+      [day]: {
+        ...dayData,
+        piket: dayData.piket.filter((_, idx) => idx !== index),
+      },
+    },
+    message: t.piketDeleted(target.name),
+  };
+}
+
 export function addScheduleItemUseCase(
   schedule: WeeklySchedule,
   day: DayName,

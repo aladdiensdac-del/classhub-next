@@ -20,6 +20,7 @@ import {
   Sparkles,
   Timer,
   Trash2,
+  X,
 } from 'lucide-react';
 import {
   CountdownEvent,
@@ -50,12 +51,16 @@ interface BerandaTabProps {
   tasks: TaskItem[];
   countdownEvents: CountdownEvent[];
   canEdit: boolean;
+  canEditPiketSchedule: boolean;
   locale: Locale;
   mounted: boolean;
   nowMs: number;
   onChangeDay: (day: DayName) => void;
   onOpenCountdown: () => void;
   onTogglePiket: (index: number) => void;
+  onAddPiketMember: (name: string) => boolean;
+  onUpdatePiketMember: (index: number, name: string) => boolean;
+  onDeletePiketMember: (index: number) => void;
   onAddScheduleItem: (day: DayName, item: ScheduleItem) => boolean;
   onUpdateScheduleItem: (day: DayName, index: number, item: ScheduleItem) => boolean;
   onDeleteScheduleItem: (day: DayName, index: number) => void;
@@ -84,12 +89,16 @@ export function BerandaTab({
   tasks,
   countdownEvents,
   canEdit,
+  canEditPiketSchedule,
   locale,
   mounted,
   nowMs,
   onChangeDay,
   onOpenCountdown,
   onTogglePiket,
+  onAddPiketMember,
+  onUpdatePiketMember,
+  onDeletePiketMember,
   onAddScheduleItem,
   onUpdateScheduleItem,
   onDeleteScheduleItem,
@@ -115,6 +124,12 @@ export function BerandaTab({
   const [schedTeacher, setSchedTeacher] = useState('');
   const [schedTag, setSchedTag] = useState('Kelas');
   const [schedColor, setSchedColor] = useState<StickyColorVariant>('yellow');
+
+  // Piket edit state (Ketua Kelas only)
+  const [isEditingPiket, setIsEditingPiket] = useState(false);
+  const [newPiketName, setNewPiketName] = useState('');
+  const [editingPiketIdx, setEditingPiketIdx] = useState<number | null>(null);
+  const [editingPiketName, setEditingPiketName] = useState('');
 
   const secondDay = getNextDay(currentDay);
   const displayedDays: DayName[] = [currentDay, secondDay];
@@ -182,6 +197,23 @@ export function BerandaTab({
     if (ok) {
       setShowScheduleForm(false);
       setEditingTarget(null);
+    }
+  };
+
+  const handleAddPiketSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!canEditPiketSchedule) return;
+    if (onAddPiketMember(newPiketName)) {
+      setNewPiketName('');
+    }
+  };
+
+  const handleSavePiketRename = (e: FormEvent, idx: number) => {
+    e.preventDefault();
+    if (!canEditPiketSchedule) return;
+    if (onUpdatePiketMember(idx, editingPiketName)) {
+      setEditingPiketIdx(null);
+      setEditingPiketName('');
     }
   };
 
@@ -637,74 +669,205 @@ export function BerandaTab({
       </div>
 
       {/* Piket Hari Ini */}
-      <div className="sticky-pink rounded-2xl p-5 relative">
+      <div className="sticky-pink rounded-2xl p-4 sm:p-5 relative">
         <div className="washi-tape" />
-        <div className="flex items-center justify-between mb-3 pb-2 border-b-2 border-dashed border-[#2d2a26]/30 dark:border-pink-300/30">
-          <h3 className="font-handwriting text-2xl sm:text-3xl font-bold flex items-center gap-2">
-            <BrushCleaning className="w-6 h-6 shrink-0" />
-            <span>
-              {t.piketTitle} ({currentDayLabel})
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b-2 border-dashed border-[#2d2a26]/30 dark:border-pink-300/30">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="font-handwriting text-2xl sm:text-3xl font-bold flex items-center gap-2">
+              <BrushCleaning className="w-6 h-6 shrink-0" />
+              <span>
+                {t.piketTitle} ({currentDayLabel})
+              </span>
+            </h3>
+            {!canEditPiketSchedule && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/80 dark:bg-[#1e1c19]/80 text-stone-700 dark:text-stone-300 border border-[#2d2a26]/40 dark:border-pink-300/40">
+                <Lock className="w-3 h-3 shrink-0" />
+                <span>{t.piketEditOnlyKetua}</span>
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            {canEditPiketSchedule && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsEditingPiket((prev) => !prev);
+                  setEditingPiketIdx(null);
+                  setEditingPiketName('');
+                }}
+                className={`text-xs font-bold px-2.5 py-1 rounded-lg border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] inline-flex items-center gap-1 cursor-pointer transition ${
+                  isEditingPiket
+                    ? 'bg-[#bbf7d0] hover:bg-[#86efac] text-[#2d2a26]'
+                    : 'bg-[#fde047] hover:bg-[#facc15] text-[#2d2a26]'
+                }`}
+              >
+                {isEditingPiket ? (
+                  <Check className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <Pencil className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span>{isEditingPiket ? t.piketDoneEditBtn : t.piketEditBtn}</span>
+              </button>
+            )}
+            <span className="font-note text-xs font-bold px-2.5 py-1 rounded-full bg-white dark:bg-[#1e1c19] border-2 border-[#2d2a26] dark:border-[#e7decb] text-[#2d2a26] dark:text-[#f5f0e6] whitespace-nowrap">
+              {doneCount}/{daySchedule.piket.length} {t.piketDoneSuffix}
             </span>
-          </h3>
-          <span className="font-note text-xs font-bold px-2.5 py-1 rounded-full bg-white dark:bg-[#1e1c19] border-2 border-[#2d2a26] dark:border-[#e7decb] text-[#2d2a26] dark:text-[#f5f0e6]">
-            {doneCount}/{daySchedule.piket.length} {t.piketDoneSuffix}
-          </span>
+          </div>
         </div>
         <p className="font-note text-sm mb-3 opacity-90">
           {canEdit ? t.piketHintEdit : t.piketHintReadOnly}
         </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-          {daySchedule.piket.map((member, idx) => (
+
+        {/* Form Tambah Petugas Piket (Khusus Ketua Kelas) */}
+        {canEditPiketSchedule && isEditingPiket && (
+          <form
+            onSubmit={handleAddPiketSubmit}
+            className="mb-3.5 bg-white/80 dark:bg-[#1e1c19]/85 p-3 rounded-xl border-2 border-dashed border-[#2d2a26] dark:border-[#e7decb] flex flex-col sm:flex-row gap-2"
+          >
+            <input
+              type="text"
+              value={newPiketName}
+              onChange={(e) => setNewPiketName(e.target.value)}
+              placeholder={t.piketAddPlaceholder}
+              required
+              className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#24211d] border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm text-[#2d2a26] dark:text-[#f5f0e6] placeholder:text-stone-400"
+            />
             <button
-              key={`${member.name}-${idx}`}
-              type="button"
-              disabled={!canEdit}
-              onClick={() => onTogglePiket(idx)}
-              className={`w-full min-w-0 text-left p-2.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] ${
-                canEdit ? 'cursor-pointer' : 'cursor-default opacity-90'
-              } ${
-                member.done
-                  ? 'bg-[#bbf7d0] dark:bg-emerald-950 text-[#2d2a26] dark:text-emerald-100'
-                  : 'bg-white dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6]'
-              } shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] flex items-center justify-between gap-2 transition`}
+              type="submit"
+              className="px-4 py-2 rounded-xl bg-[#bbf7d0] hover:bg-[#86efac] text-[#2d2a26] font-bold text-xs sm:text-sm border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div
-                  className={`w-5 h-5 rounded-md border-2 border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-center shrink-0 ${
-                    member.done
-                      ? 'bg-[#2d2a26] dark:bg-emerald-400 text-white dark:text-[#141311]'
-                      : 'bg-white dark:bg-[#1e1c19]'
-                  }`}
-                >
-                  {member.done && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                </div>
-                <span
-                  className={`font-note text-base font-bold truncate ${
-                    member.done ? 'line-through opacity-70' : ''
-                  }`}
-                >
-                  {member.name}
-                </span>
-              </div>
-              <span
-                className={`inline-flex items-center gap-1 shrink-0 whitespace-nowrap text-xs font-bold px-2 py-0.5 rounded-md border border-[#2d2a26] dark:border-[#e7decb] ${
-                  member.done
-                    ? 'bg-white dark:bg-emerald-900 text-emerald-800 dark:text-emerald-100'
-                    : 'bg-amber-100 dark:bg-amber-950 text-[#2d2a26] dark:text-amber-100'
-                }`}
-              >
-                {member.done ? (
-                  <>
-                    <span>{t.doneLabel}</span>
-                    <Sparkles className="w-3 h-3 shrink-0" />
-                  </>
-                ) : (
-                  t.notDoneLabel
-                )}
-              </span>
+              <Plus className="w-4 h-4" />
+              <span>{t.addBtn}</span>
             </button>
-          ))}
-        </div>
+          </form>
+        )}
+
+        {daySchedule.piket.length === 0 ? (
+          <div className="p-4 rounded-xl border-2 border-dashed border-[#2d2a26]/30 dark:border-pink-300/30 text-center font-note text-sm opacity-85">
+            {t.piketEmpty}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {daySchedule.piket.map((member, idx) => {
+              const isRenaming = canEditPiketSchedule && isEditingPiket && editingPiketIdx === idx;
+
+              if (isRenaming) {
+                return (
+                  <form
+                    key={`${member.name}-${idx}`}
+                    onSubmit={(e) => handleSavePiketRename(e, idx)}
+                    className="w-full min-w-0 p-2 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] bg-white dark:bg-[#24211d] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] flex items-center gap-1.5"
+                  >
+                    <input
+                      type="text"
+                      value={editingPiketName}
+                      onChange={(e) => setEditingPiketName(e.target.value)}
+                      required
+                      autoFocus
+                      className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#f4efe6] dark:bg-[#171512] border border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm font-bold text-[#2d2a26] dark:text-[#f5f0e6]"
+                    />
+                    <button
+                      type="submit"
+                      aria-label={t.saveBtn}
+                      className="p-1.5 rounded-lg bg-[#bbf7d0] hover:bg-[#86efac] text-[#2d2a26] border border-[#2d2a26] cursor-pointer shrink-0"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t.cancelBtn}
+                      onClick={() => {
+                        setEditingPiketIdx(null);
+                        setEditingPiketName('');
+                      }}
+                      className="p-1.5 rounded-lg bg-stone-100 dark:bg-[#1e1c19] text-[#2d2a26] dark:text-[#f5f0e6] border border-[#2d2a26] dark:border-[#e7decb] cursor-pointer shrink-0"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </form>
+                );
+              }
+
+              return (
+                <div
+                  key={`${member.name}-${idx}`}
+                  className={`w-full min-w-0 p-2.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] ${
+                    member.done
+                      ? 'bg-[#bbf7d0] dark:bg-emerald-950 text-[#2d2a26] dark:text-emerald-100'
+                      : 'bg-white dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6]'
+                  } shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] flex items-center justify-between gap-2 transition`}
+                >
+                  <button
+                    type="button"
+                    disabled={!canEdit}
+                    onClick={() => onTogglePiket(idx)}
+                    className={`flex items-center gap-2.5 min-w-0 flex-1 text-left ${
+                      canEdit ? 'cursor-pointer' : 'cursor-default opacity-90'
+                    }`}
+                  >
+                    <div
+                      className={`w-5 h-5 rounded-md border-2 border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-center shrink-0 ${
+                        member.done
+                          ? 'bg-[#2d2a26] dark:bg-emerald-400 text-white dark:text-[#141311]'
+                          : 'bg-white dark:bg-[#1e1c19]'
+                      }`}
+                    >
+                      {member.done && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                    </div>
+                    <span
+                      className={`font-note text-base font-bold truncate ${
+                        member.done ? 'line-through opacity-70' : ''
+                      }`}
+                    >
+                      {member.name}
+                    </span>
+                  </button>
+
+                  {canEditPiketSchedule && isEditingPiket ? (
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingPiketIdx(idx);
+                          setEditingPiketName(member.name);
+                        }}
+                        aria-label={`${t.editAria} ${member.name}`}
+                        className="p-1.5 rounded-lg bg-[#fde047] hover:bg-[#facc15] text-[#2d2a26] border border-[#2d2a26] cursor-pointer"
+                      >
+                        <Pencil className="w-3 h-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeletePiketMember(idx)}
+                        aria-label={`${t.deleteAria} ${member.name}`}
+                        className="p-1.5 rounded-lg bg-white dark:bg-[#1e1c19] text-rose-700 dark:text-rose-300 border border-[#2d2a26] dark:border-[#e7decb] hover:bg-rose-100 dark:hover:bg-rose-950 cursor-pointer"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ) : (
+                    <span
+                      className={`inline-flex items-center gap-1 shrink-0 whitespace-nowrap text-xs font-bold px-2 py-0.5 rounded-md border border-[#2d2a26] dark:border-[#e7decb] ${
+                        member.done
+                          ? 'bg-white dark:bg-emerald-900 text-emerald-800 dark:text-emerald-100'
+                          : 'bg-amber-100 dark:bg-amber-950 text-[#2d2a26] dark:text-amber-100'
+                      }`}
+                    >
+                      {member.done ? (
+                        <>
+                          <span>{t.doneLabel}</span>
+                          <Sparkles className="w-3 h-3 shrink-0" />
+                        </>
+                      ) : (
+                        t.notDoneLabel
+                      )}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

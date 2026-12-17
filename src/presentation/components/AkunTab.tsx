@@ -84,6 +84,7 @@ export function AkunTab({
 
   const permissionRows = [
     { label: t.permSchedule, allowed: permissions.canEditScheduleAndTasks },
+    { label: t.permPiketEdit, allowed: permissions.canEditAll },
     { label: t.permStudents, allowed: permissions.canEditStudents },
     { label: t.permKas, allowed: permissions.canEditKas },
     { label: t.permSpin, allowed: permissions.canEditAll },

@@ -36,6 +36,9 @@ export function ClassHubApp() {
     login,
     logout,
     togglePiket,
+    addPiketMember,
+    updatePiketMember,
+    deletePiketMember,
     addScheduleItem,
     updateScheduleItem,
     deleteScheduleItem,
@@ -144,12 +147,16 @@ export function ClassHubApp() {
               tasks={state.tasks}
               countdownEvents={state.countdownEvents}
               canEdit={permissions.canEditScheduleAndTasks}
+              canEditPiketSchedule={permissions.canEditAll}
               locale={locale}
               mounted={mounted}
               nowMs={nowMs}
               onChangeDay={changeDay}
               onOpenCountdown={() => setIsCountdownOpen(true)}
               onTogglePiket={togglePiket}
+              onAddPiketMember={addPiketMember}
+              onUpdatePiketMember={updatePiketMember}
+              onDeletePiketMember={deletePiketMember}
               onAddScheduleItem={addScheduleItem}
               onUpdateScheduleItem={updateScheduleItem}
               onDeleteScheduleItem={deleteScheduleItem}
