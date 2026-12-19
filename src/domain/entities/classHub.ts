@@ -110,6 +110,30 @@ export interface StudentInput {
   gender: Gender;
 }
 
+export type MoodType = 'semangat' | 'senang' | 'santai' | 'lelah';
+
+export interface MoodCheckIn {
+  date: string; // YYYY-MM-DD
+  mood: MoodType;
+  userEmail: string;
+}
+
+export interface ShoutoutItem {
+  id: number;
+  from: string;
+  fromEmail: string;
+  to: string;
+  message: string;
+  colorVariant: StickyColorVariant;
+  createdAt: string;
+}
+
+export interface ShoutoutInput {
+  to: string;
+  message: string;
+  colorVariant: StickyColorVariant;
+}
+
 export interface ClassHubState {
   schedule: WeeklySchedule;
   tasks: TaskItem[];
@@ -120,4 +144,7 @@ export interface ClassHubState {
   groupCount: number;
   generatedGroups: GroupAssignment[];
   selectedIndividual: string | null;
+  xp: number;
+  moodCheckIns: MoodCheckIn[];
+  shoutouts: ShoutoutItem[];
 }

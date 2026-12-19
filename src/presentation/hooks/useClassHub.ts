@@ -7,8 +7,10 @@ import {
   CountdownInput,
   DayName,
   Locale,
+  MoodType,
   RolePermissions,
   ScheduleItem,
+  ShoutoutInput,
   StudentInput,
   TabId,
   TransactionType,
@@ -20,12 +22,14 @@ import {
   addParticipantsUseCase,
   addPiketMemberUseCase,
   addScheduleItemUseCase,
+  addShoutoutUseCase,
   addStudentUseCase,
   addTaskUseCase,
   addTransactionUseCase,
   deleteCountdownEventUseCase,
   deletePiketMemberUseCase,
   deleteScheduleItemUseCase,
+  deleteShoutoutUseCase,
   deleteStudentUseCase,
   deleteTaskUseCase,
   deleteTransactionUseCase,
@@ -33,6 +37,7 @@ import {
   removeParticipantUseCase,
   spinGroupsUseCase,
   spinIndividualUseCase,
+  submitMoodCheckInUseCase,
   togglePiketUseCase,
   toggleTaskUseCase,
   updatePiketMemberUseCase,
@@ -42,6 +47,7 @@ import {
 import {
   INITIAL_CLASSHUB_STATE,
   INITIAL_COUNTDOWN_EVENTS,
+  INITIAL_SHOUTOUTS,
   INITIAL_STUDENTS,
 } from '@/infrastructure/data/seedData';
 import { LocalStorageClassHubRepository } from '@/infrastructure/repositories/localStorageClassHubRepository';
@@ -64,6 +70,9 @@ export function useClassHub(locale: Locale) {
       countdownEvents: Array.isArray(saved.countdownEvents)
         ? saved.countdownEvents
         : INITIAL_COUNTDOWN_EVENTS,
+      xp: typeof saved.xp === 'number' && Number.isFinite(saved.xp) ? saved.xp : 0,
+      moodCheckIns: Array.isArray(saved.moodCheckIns) ? saved.moodCheckIns : [],
+      shoutouts: Array.isArray(saved.shoutouts) ? saved.shoutouts : INITIAL_SHOUTOUTS,
     };
   });
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -499,6 +508,62 @@ export function useClassHub(locale: Locale) {
     [state.countdownEvents, role, locale, showToast]
   );
 
+  const submitMoodCheckIn = useCallback(
+    (date: string, mood: MoodType): boolean => {
+      const email = user?.email ?? '';
+      const result = submitMoodCheckInUseCase(state.moodCheckIns, date, mood, email, locale);
+      if (!result.ok || !result.data) {
+        showToast(result.message, 'error');
+        return false;
+      }
+      const { checkIns, xpAwarded } = result.data;
+      setState((prev) => ({
+        ...prev,
+        moodCheckIns: checkIns,
+        xp: prev.xp + xpAwarded,
+      }));
+      showToast(result.message);
+      return true;
+    },
+    [state.moodCheckIns, user?.email, locale, showToast]
+  );
+
+  const addShoutout = useCallback(
+    (input: ShoutoutInput): boolean => {
+      const email = user?.email ?? '';
+      const fromName = permissions.roleLabel;
+      const result = addShoutoutUseCase(state.shoutouts, input, fromName, email, locale);
+      if (!result.ok || !result.data) {
+        showToast(result.message, 'error');
+        return false;
+      }
+      const { shoutouts, xpAwarded } = result.data;
+      setState((prev) => ({
+        ...prev,
+        shoutouts,
+        xp: prev.xp + xpAwarded,
+      }));
+      showToast(result.message);
+      return true;
+    },
+    [state.shoutouts, user?.email, permissions.roleLabel, locale, showToast]
+  );
+
+  const deleteShoutout = useCallback(
+    (id: number) => {
+      const email = user?.email ?? '';
+      const result = deleteShoutoutUseCase(state.shoutouts, id, email, role, locale);
+      if (!result.ok || !result.data) {
+        showToast(result.message, 'error');
+        return;
+      }
+      const nextShoutouts = result.data;
+      setState((prev) => ({ ...prev, shoutouts: nextShoutouts }));
+      showToast(result.message);
+    },
+    [state.shoutouts, user?.email, role, locale, showToast]
+  );
+
   return {
     state,
     user,
@@ -536,5 +601,8 @@ export function useClassHub(locale: Locale) {
     deleteStudent,
     addCountdownEvent,
     deleteCountdownEvent,
+    submitMoodCheckIn,
+    addShoutout,
+    deleteShoutout,
   };
 }

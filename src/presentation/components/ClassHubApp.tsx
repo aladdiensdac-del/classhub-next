@@ -60,6 +60,9 @@ export function ClassHubApp() {
     deleteStudent,
     addCountdownEvent,
     deleteCountdownEvent,
+    submitMoodCheckIn,
+    addShoutout,
+    deleteShoutout,
   } = useClassHub(locale);
 
   const { theme, toggleTheme, mounted } = useTheme();
@@ -145,7 +148,12 @@ export function ClassHubApp() {
               currentDay={currentDay}
               schedule={state.schedule}
               tasks={state.tasks}
+              students={state.students}
               countdownEvents={state.countdownEvents}
+              xp={state.xp}
+              moodCheckIns={state.moodCheckIns}
+              shoutouts={state.shoutouts}
+              userEmail={user?.email ?? ''}
               canEdit={permissions.canEditScheduleAndTasks}
               canEditPiketSchedule={permissions.canEditAll}
               locale={locale}
@@ -163,6 +171,9 @@ export function ClassHubApp() {
               onAddTask={addTask}
               onToggleTask={toggleTask}
               onDeleteTask={deleteTask}
+              onSubmitMood={submitMoodCheckIn}
+              onAddShoutout={addShoutout}
+              onDeleteShoutout={deleteShoutout}
             />
           )}
 

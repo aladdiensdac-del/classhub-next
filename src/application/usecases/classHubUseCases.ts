@@ -5,7 +5,11 @@ import {
   DayName,
   GroupAssignment,
   Locale,
+  MoodCheckIn,
+  MoodType,
   ScheduleItem,
+  ShoutoutInput,
+  ShoutoutItem,
   StickyColorVariant,
   StudentInput,
   StudentItem,
@@ -728,5 +732,113 @@ export function deleteCountdownEventUseCase(
     ok: true,
     data: events.filter((e) => e.id !== id),
     message: t.countdownDeleted(target.title),
+  };
+}
+
+export const MOOD_CHECKIN_XP = 10;
+export const SHOUTOUT_XP = 5;
+
+export function submitMoodCheckInUseCase(
+  checkIns: MoodCheckIn[],
+  date: string,
+  mood: MoodType,
+  userEmail: string,
+  locale: Locale = 'id'
+): UseCaseResult<{ checkIns: MoodCheckIn[]; xpAwarded: number }> {
+  const t = TRANSLATIONS[locale].toast;
+  const cleanEmail = userEmail.trim().toLowerCase();
+  if (!cleanEmail || !date) {
+    return { ok: false, message: t.moodFailed };
+  }
+
+  const alreadyCheckedIn = checkIns.some(
+    (entry) => entry.date === date && entry.userEmail.toLowerCase() === cleanEmail
+  );
+  if (alreadyCheckedIn) {
+    return { ok: false, message: t.moodAlreadyCheckedIn };
+  }
+
+  const nextEntry: MoodCheckIn = {
+    date,
+    mood,
+    userEmail: cleanEmail,
+  };
+
+  return {
+    ok: true,
+    data: {
+      checkIns: [nextEntry, ...checkIns],
+      xpAwarded: MOOD_CHECKIN_XP,
+    },
+    message: t.moodCheckedIn(MOOD_CHECKIN_XP),
+  };
+}
+
+export function addShoutoutUseCase(
+  shoutouts: ShoutoutItem[],
+  input: ShoutoutInput,
+  fromName: string,
+  fromEmail: string,
+  locale: Locale = 'id'
+): UseCaseResult<{ shoutouts: ShoutoutItem[]; xpAwarded: number }> {
+  const t = TRANSLATIONS[locale].toast;
+  const cleanTo = input.to.trim();
+  const cleanMessage = input.message.trim();
+
+  if (!cleanTo || !cleanMessage) {
+    return { ok: false, message: t.shoutoutRequired };
+  }
+
+  if (cleanMessage.length > 180) {
+    return { ok: false, message: t.shoutoutTooLong };
+  }
+
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+
+  const newShoutout: ShoutoutItem = {
+    id: Date.now(),
+    from: fromName.trim() || 'Teman Sekelas',
+    fromEmail: fromEmail.trim().toLowerCase(),
+    to: cleanTo,
+    message: cleanMessage,
+    colorVariant: input.colorVariant,
+    createdAt: `${hh}:${mm}`,
+  };
+
+  return {
+    ok: true,
+    data: {
+      shoutouts: [newShoutout, ...shoutouts],
+      xpAwarded: SHOUTOUT_XP,
+    },
+    message: t.shoutoutAdded(cleanTo, SHOUTOUT_XP),
+  };
+}
+
+export function deleteShoutoutUseCase(
+  shoutouts: ShoutoutItem[],
+  id: number,
+  userEmail: string,
+  role: UserRole,
+  locale: Locale = 'id'
+): UseCaseResult<ShoutoutItem[]> {
+  const t = TRANSLATIONS[locale].toast;
+  const target = shoutouts.find((s) => s.id === id);
+  if (!target) {
+    return { ok: false, message: t.shoutoutNotFound };
+  }
+
+  const isOwner = target.fromEmail.toLowerCase() === userEmail.trim().toLowerCase();
+  const canModerate = getRolePermissions(role).canEditScheduleAndTasks;
+  if (!isOwner && !canModerate) {
+    return { ok: false, message: t.denyShoutoutDelete };
+  }
+
+  return {
+    ok: true,
+    data: shoutouts.filter((s) => s.id !== id),
+    message: t.shoutoutDeleted,
   };
 }

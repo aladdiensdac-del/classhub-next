@@ -1,6 +1,7 @@
 import {
   ClassHubState,
   CountdownEvent,
+  ShoutoutItem,
   StudentItem,
   TaskItem,
   TransactionItem,
@@ -295,6 +296,36 @@ export const INITIAL_COUNTDOWN_EVENTS: CountdownEvent[] = [
   },
 ];
 
+export const INITIAL_SHOUTOUTS: ShoutoutItem[] = [
+  {
+    id: 1,
+    from: 'Nadia Putri',
+    fromEmail: 'sekretaris@classhub.sch.id',
+    to: 'Tim Piket Senin',
+    message: 'Makasih banyak kelas sudah bersih dan rapi pagi ini!',
+    colorVariant: 'yellow',
+    createdAt: '07:10',
+  },
+  {
+    id: 2,
+    from: 'Rafi Pratama',
+    fromEmail: 'siswa@classhub.sch.id',
+    to: 'Qolbii',
+    message: 'Semangat terus mimpin kelas XI IPA, sukses buat latihan Fisika hari ini!',
+    colorVariant: 'blue',
+    createdAt: '07:20',
+  },
+  {
+    id: 3,
+    from: 'Siti Aisyah',
+    fromEmail: 'bendahara@classhub.sch.id',
+    to: 'Semua XI IPA',
+    message: 'Tetap kompak dan jaga kesehatan menjelang ujian ya teman-teman!',
+    colorVariant: 'green',
+    createdAt: '07:25',
+  },
+];
+
 export const INITIAL_CLASSHUB_STATE: ClassHubState = {
   schedule: INITIAL_SCHEDULE,
   tasks: INITIAL_TASKS,
@@ -305,4 +336,7 @@ export const INITIAL_CLASSHUB_STATE: ClassHubState = {
   groupCount: 3,
   generatedGroups: [],
   selectedIndividual: null,
+  xp: 0,
+  moodCheckIns: [],
+  shoutouts: INITIAL_SHOUTOUTS,
 };
