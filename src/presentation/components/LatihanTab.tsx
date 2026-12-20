@@ -522,7 +522,13 @@ export function LatihanTab({
 
       {/* ACTIVE QUIZ PLAYER */}
       {activePack ? (
-        <div className="scrap-card rounded-2xl p-4 sm:p-6 space-y-5">
+        <div
+          className={`scrap-card rounded-2xl p-4 sm:p-6 space-y-5 transition-shadow duration-300 ${
+            isOnFire
+              ? 'ring-2 ring-orange-500/85 shadow-[0_0_24px_rgba(249,115,22,0.32),5px_5px_0px_#2d2a26]'
+              : ''
+          }`}
+        >
           {/* Quiz Top Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-dashed border-stone-300 dark:border-stone-700">
             <div className="flex flex-wrap items-center gap-2">
@@ -542,8 +548,8 @@ export function LatihanTab({
 
             <div className="flex flex-wrap items-center gap-2">
               {isOnFire ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-[#2d2a26] border-2 border-[#2d2a26] text-xs font-extrabold animate-pulse">
-                  <Flame className="w-3.5 h-3.5 fill-current shrink-0" />
+                <span className="animate-fire-badge inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white border-2 border-[#2d2a26] text-xs font-extrabold">
+                  <Flame className="w-4 h-4 fill-amber-200 text-amber-100 animate-fire-flicker shrink-0" />
                   <span>{t.onFireBadge}</span>
                 </span>
               ) : combo > 0 ? (
@@ -662,8 +668,9 @@ export function LatihanTab({
 
                       <div className="flex flex-wrap items-center gap-1.5">
                         {lastAnswerMeta.onFireMultiplier && (
-                          <span className="px-2 py-0.5 rounded-full bg-amber-400 text-[#2d2a26] text-[11px] font-extrabold border border-[#2d2a26]">
-                            {t.onFireBadge}
+                          <span className="animate-fire-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-[#2d2a26] text-[11px] font-extrabold border border-[#2d2a26]">
+                            <Flame className="w-3 h-3 fill-current animate-fire-flicker shrink-0" />
+                            <span>{t.onFireBadge}</span>
                           </span>
                         )}
                         {lastAnswerMeta.gotComboBonus && (

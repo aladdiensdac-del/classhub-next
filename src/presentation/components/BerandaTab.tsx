@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
+import { CSSProperties, FormEvent, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   BatteryLow,
@@ -133,6 +133,17 @@ const MOOD_META: Record<
 
 const MOOD_KEYS: MoodType[] = ['semangat', 'senang', 'santai', 'lelah'];
 
+const CONFETTI_BURST_PARTICLES: { tx: string; ty: string; color: string; delay: string }[] = [
+  { tx: '-18px', ty: '-18px', color: '#facc15', delay: '0ms' },
+  { tx: '0px', ty: '-22px', color: '#ec4899', delay: '20ms' },
+  { tx: '18px', ty: '-18px', color: '#38bdf8', delay: '10ms' },
+  { tx: '22px', ty: '0px', color: '#22c55e', delay: '30ms' },
+  { tx: '16px', ty: '16px', color: '#f97316', delay: '15ms' },
+  { tx: '0px', ty: '20px', color: '#a855f7', delay: '25ms' },
+  { tx: '-16px', ty: '16px', color: '#14b8a6', delay: '5ms' },
+  { tx: '-22px', ty: '0px', color: '#ef4444', delay: '35ms' },
+];
+
 function formatLocalYmd(ms: number): string {
   const d = new Date(ms);
   const year = d.getFullYear();
@@ -208,6 +219,29 @@ export function BerandaTab({
   const [newPiketName, setNewPiketName] = useState('');
   const [editingPiketIdx, setEditingPiketIdx] = useState<number | null>(null);
   const [editingPiketName, setEditingPiketName] = useState('');
+  const [piketBurst, setPiketBurst] = useState<{ idx: number; tick: number } | null>(null);
+  const piketBurstTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (piketBurstTimerRef.current) {
+        clearTimeout(piketBurstTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleTogglePiketAnimated = (idx: number, wasDone: boolean) => {
+    onTogglePiket(idx);
+    if (!wasDone && canEdit) {
+      if (piketBurstTimerRef.current) {
+        clearTimeout(piketBurstTimerRef.current);
+      }
+      setPiketBurst((prev) => ({ idx, tick: (prev?.tick ?? 0) + 1 }));
+      piketBurstTimerRef.current = setTimeout(() => {
+        setPiketBurst(null);
+      }, 620);
+    }
+  };
 
   // Shoutout form state
   const [showShoutoutForm, setShowShoutoutForm] = useState(false);
@@ -593,19 +627,50 @@ export function BerandaTab({
                     <button
                       type="button"
                       disabled={!canEdit}
-                      onClick={() => onTogglePiket(idx)}
+                      onClick={() => handleTogglePiketAnimated(idx, member.done)}
                       className={`flex items-center gap-2 min-w-0 flex-1 text-left ${
                         canEdit ? 'cursor-pointer' : 'cursor-default opacity-90'
                       }`}
                     >
                       <div
-                        className={`w-4.5 h-4.5 rounded-md border-2 border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-center shrink-0 ${
+                        className={`relative w-4.5 h-4.5 rounded-md border-2 border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-center shrink-0 transition-colors ${
                           member.done
                             ? 'bg-[#2d2a26] dark:bg-emerald-400 text-white dark:text-[#141311]'
                             : 'bg-white dark:bg-[#1e1c19]'
                         }`}
                       >
-                        {member.done && <Check className="w-3 h-3 stroke-[3]" />}
+                        {member.done && (
+                          <Check
+                            key={
+                              piketBurst?.idx === idx
+                                ? `check-pop-${piketBurst.tick}`
+                                : `check-${idx}`
+                            }
+                            className="w-3 h-3 stroke-[3] animate-check-pop"
+                          />
+                        )}
+                        {piketBurst?.idx === idx && (
+                          <span
+                            key={`burst-${piketBurst.tick}`}
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 overflow-visible"
+                          >
+                            {CONFETTI_BURST_PARTICLES.map((p, pIdx) => (
+                              <span
+                                key={pIdx}
+                                className="confetti-particle"
+                                style={
+                                  {
+                                    backgroundColor: p.color,
+                                    animationDelay: p.delay,
+                                    '--tx': p.tx,
+                                    '--ty': p.ty,
+                                  } as CSSProperties
+                                }
+                              />
+                            ))}
+                          </span>
+                        )}
                       </div>
                       <span
                         className={`font-note text-sm sm:text-base font-bold truncate ${

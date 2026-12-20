@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import {
   Brain,
-  Dices,
+  Disc3,
   GraduationCap,
   Home,
   PiggyBank,
@@ -43,6 +43,7 @@ export function SpeedDialFab({
   onNavSound,
 }: SpeedDialFabProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [spinClickTick, setSpinClickTick] = useState(0);
   const t = TRANSLATIONS[locale].speedDial;
 
   useEffect(() => {
@@ -93,10 +94,11 @@ export function SpeedDialFab({
     {
       id: 'kelompok',
       label: t.goSpin,
-      icon: Dices,
+      icon: Disc3,
       bgClass: 'bg-[#bae6fd] hover:bg-[#7dd3fc] text-[#2d2a26]',
       isCurrent: activeTab === 'kelompok',
       onClick: () => {
+        setSpinClickTick((prev) => prev + 1);
         onSelectTab('kelompok');
         setIsOpen(false);
       },
@@ -185,7 +187,12 @@ export function SpeedDialFab({
                   <span
                     className={`w-11 h-11 rounded-2xl border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] flex items-center justify-center shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:-rotate-6 group-active:scale-95 ${action.bgClass}`}
                   >
-                    <Icon className="w-5 h-5" />
+                    <Icon
+                      key={action.id === 'kelompok' ? `fab-spin-${spinClickTick}` : action.id}
+                      className={`w-5 h-5 ${
+                        action.id === 'kelompok' && spinClickTick > 0 ? 'animate-spin-360' : ''
+                      }`}
+                    />
                   </span>
                 </button>
               </div>

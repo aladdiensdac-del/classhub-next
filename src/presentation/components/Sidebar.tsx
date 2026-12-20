@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import {
   ChevronRight,
-  Dices,
+  Disc3,
   GraduationCap,
   Home,
   IdCard,
@@ -41,6 +41,7 @@ export function Sidebar({
   const t = TRANSLATIONS[locale].nav;
   const [isOpen, setIsOpen] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
+  const [spinClickTick, setSpinClickTick] = useState(0);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const visible = isOpen || isPinned;
@@ -116,7 +117,7 @@ export function Sidebar({
       id: 'kelompok',
       label: t.kelompok,
       desc: t.kelompokDesc,
-      icon: Dices,
+      icon: Disc3,
       iconColor: 'text-sky-700 dark:text-sky-400',
     },
     {
@@ -216,12 +217,16 @@ export function Sidebar({
           <nav className="space-y-2" aria-label={t.ariaLabel}>
             {featureItems.map(({ id, label, desc, icon: Icon, iconColor }) => {
               const isActive = activeTab === id;
+              const isSpinItem = id === 'kelompok';
               return (
                 <button
                   key={id}
                   type="button"
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => {
+                    if (isSpinItem) {
+                      setSpinClickTick((prev) => prev + 1);
+                    }
                     onSelectTab(id);
                     if (!isPinned) {
                       cancelHide();
@@ -242,8 +247,16 @@ export function Sidebar({
                     }`}
                   >
                     <Icon
-                      key={`${id}-${isActive ? 'active' : 'idle'}`}
-                      className={`w-4 h-4 ${isActive ? 'text-[#2d2a26] nav-icon-pop' : iconColor}`}
+                      key={
+                        isSpinItem ? `spin-${spinClickTick}` : `${id}-${isActive ? 'active' : 'idle'}`
+                      }
+                      className={`w-4 h-4 ${
+                        isSpinItem && spinClickTick > 0
+                          ? `animate-spin-360 ${isActive ? 'text-[#2d2a26]' : iconColor}`
+                          : isActive
+                            ? 'text-[#2d2a26] nav-icon-pop'
+                            : iconColor
+                      }`}
                     />
                   </div>
                   <div className="min-w-0 flex-1">
