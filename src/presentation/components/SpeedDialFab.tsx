@@ -20,6 +20,7 @@ interface SpeedDialFabProps {
   latihanBadge?: string | null;
   onSelectTab: (tab: TabId) => void;
   onOpenCountdown: () => void;
+  onNavSound?: () => void;
 }
 
 interface SpeedDialAction {
@@ -39,6 +40,7 @@ export function SpeedDialFab({
   latihanBadge,
   onSelectTab,
   onOpenCountdown,
+  onNavSound,
 }: SpeedDialFabProps) {
   const [isOpen, setIsOpen] = useState(false);
   const t = TRANSLATIONS[locale].speedDial;
@@ -72,6 +74,7 @@ export function SpeedDialFab({
       icon: Timer,
       bgClass: 'bg-[#fde68a] hover:bg-[#fcd34d] text-[#2d2a26]',
       onClick: () => {
+        onNavSound?.();
         onOpenCountdown();
         setIsOpen(false);
       },
@@ -203,7 +206,10 @@ export function SpeedDialFab({
             aria-expanded={isOpen}
             aria-haspopup="menu"
             aria-label={isOpen ? t.closeAria : t.openAria}
-            onClick={() => setIsOpen((prev) => !prev)}
+            onClick={() => {
+              onNavSound?.();
+              setIsOpen((prev) => !prev);
+            }}
             className={`relative w-14 h-14 rounded-2xl border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[4px_4px_0px_#2d2a26] dark:shadow-[4px_4px_0px_#000000] flex items-center justify-center cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1 hover:shadow-[6px_6px_0px_#2d2a26] dark:hover:shadow-[6px_6px_0px_#000000] active:translate-y-0.5 active:scale-95 ${
               isOpen
                 ? 'bg-[#fbcfe8] text-[#2d2a26] rotate-0'

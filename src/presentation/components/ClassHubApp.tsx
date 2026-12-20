@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Swords } from 'lucide-react';
-import { DuelChallenge, Locale } from '@/domain/entities/classHub';
+import { DuelChallenge, Locale, TabId } from '@/domain/entities/classHub';
 import { TRANSLATIONS } from '@/domain/services/i18n';
 import { AkunTab } from '@/presentation/components/AkunTab';
 import { AuthModal } from '@/presentation/components/AuthModal';
@@ -20,6 +20,7 @@ import { Toast } from '@/presentation/components/Toast';
 import { useClassHub } from '@/presentation/hooks/useClassHub';
 import { useLanguage } from '@/presentation/hooks/useLanguage';
 import { useProfilePhoto } from '@/presentation/hooks/useProfilePhoto';
+import { useSoundSettings } from '@/presentation/hooks/useSoundSettings';
 import { useTheme } from '@/presentation/hooks/useTheme';
 
 function parseDuelFromWindow(): DuelChallenge | null {
@@ -92,7 +93,22 @@ export function ClassHubApp() {
 
   const { theme, toggleTheme, mounted } = useTheme();
   const { photoUrl, uploadPhoto, removePhoto } = useProfilePhoto(user?.email ?? null);
+  const {
+    muted: soundMuted,
+    soundStyle,
+    toggleMute,
+    setSoundStyle,
+    playNavSound,
+  } = useSoundSettings();
   const [isCountdownOpen, setIsCountdownOpen] = useState(false);
+
+  const handleSelectTab = useCallback(
+    (tab: TabId) => {
+      playNavSound();
+      setActiveTab(tab);
+    },
+    [playNavSound, setActiveTab]
+  );
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [incomingDuel, setIncomingDuel] = useState<DuelChallenge | null>(() =>
     parseDuelFromWindow()
@@ -166,7 +182,7 @@ export function ClassHubApp() {
         activeTab={activeTab}
         locale={locale}
         photoUrl={photoUrl}
-        onSelectTab={setActiveTab}
+        onSelectTab={handleSelectTab}
       />
 
       <div className="max-w-6xl mx-auto px-4 pt-6 sm:pt-8 pb-12">
@@ -291,8 +307,12 @@ export function ClassHubApp() {
               theme={theme}
               mounted={mounted}
               photoUrl={photoUrl}
+              soundMuted={soundMuted}
+              soundStyle={soundStyle}
               onChangeLocale={handleChangeLocale}
               onToggleTheme={toggleTheme}
+              onToggleMute={toggleMute}
+              onChangeSoundStyle={setSoundStyle}
               onUploadPhoto={handleUploadPhoto}
               onRemovePhoto={handleRemovePhoto}
               onLogout={logout}
@@ -301,7 +321,7 @@ export function ClassHubApp() {
         </main>
       </div>
 
-      <MobileNav activeTab={activeTab} locale={locale} onSelectTab={setActiveTab} />
+      <MobileNav activeTab={activeTab} locale={locale} onSelectTab={handleSelectTab} />
 
       {user !== null && (
         <>
@@ -310,8 +330,9 @@ export function ClassHubApp() {
             locale={locale}
             countdownBadge={nextCountdownBadge}
             latihanBadge={`${state.xp} XP`}
-            onSelectTab={setActiveTab}
+            onSelectTab={handleSelectTab}
             onOpenCountdown={() => setIsCountdownOpen(true)}
+            onNavSound={playNavSound}
           />
           <CountdownModal
             isOpen={isCountdownOpen}

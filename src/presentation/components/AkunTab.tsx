@@ -18,6 +18,8 @@ import {
   Sun,
   Trash2,
   UserCog,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import {
   AuthUser,
@@ -25,6 +27,7 @@ import {
   RolePermissions,
   ThemeMode,
 } from '@/domain/entities/classHub';
+import { NavSoundStyle } from '@/infrastructure/services/soundEffects';
 import { getRoleAccessSummary, TRANSLATIONS } from '@/domain/services/i18n';
 import { RoleIcon } from '@/presentation/components/ClassHubIcons';
 
@@ -35,8 +38,12 @@ interface AkunTabProps {
   theme: ThemeMode;
   mounted: boolean;
   photoUrl: string | null;
+  soundMuted: boolean;
+  soundStyle: NavSoundStyle;
   onChangeLocale: (next: Locale) => void;
   onToggleTheme: () => void;
+  onToggleMute: () => void;
+  onChangeSoundStyle: (style: NavSoundStyle) => void;
   onUploadPhoto: (file: File) => Promise<void>;
   onRemovePhoto: () => void;
   onLogout: () => void;
@@ -56,8 +63,12 @@ export function AkunTab({
   theme,
   mounted,
   photoUrl,
+  soundMuted,
+  soundStyle,
   onChangeLocale,
   onToggleTheme,
+  onToggleMute,
+  onChangeSoundStyle,
   onUploadPhoto,
   onRemovePhoto,
   onLogout,
@@ -66,6 +77,8 @@ export function AkunTab({
   const navT = TRANSLATIONS[locale].nav;
   const role = user?.role ?? 'siswa';
   const isDark = mounted && theme === 'dark';
+  const isMuted = mounted && soundMuted;
+  const activeSoundStyle: NavSoundStyle = mounted ? soundStyle : 'pop';
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -360,6 +373,92 @@ export function AkunTab({
             >
               <Moon className="w-5 h-5 shrink-0" />
               <span className="truncate max-w-full">{t.darkMode}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Navigation Sound Settings */}
+      <div className="sticky-green rounded-2xl p-5 sm:p-6 relative">
+        <div className="washi-tape washi-tape-teal" />
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="font-handwriting text-2xl sm:text-3xl font-bold flex items-center gap-2">
+                {isMuted ? (
+                  <VolumeX className="w-5 h-5 shrink-0 text-rose-700 dark:text-rose-300" />
+                ) : (
+                  <Volume2 className="w-5 h-5 shrink-0" />
+                )}
+                <span>{t.soundTitle}</span>
+              </h3>
+              <span
+                className={`inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border border-[#2d2a26] dark:border-[#e7decb] ${
+                  isMuted
+                    ? 'bg-rose-200 dark:bg-rose-950 text-rose-900 dark:text-rose-200'
+                    : 'bg-white dark:bg-[#1e1c19] text-emerald-900 dark:text-emerald-200'
+                }`}
+              >
+                {isMuted ? t.soundMutedLabel : t.soundOnLabel}
+              </span>
+            </div>
+            <p className="font-note text-sm sm:text-base opacity-90 max-w-2xl">
+              {t.soundDesc}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {/* Sound Style Picker: Pop vs Click */}
+            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-white/80 dark:bg-[#1e1c19]/85 border-2 border-[#2d2a26] dark:border-[#e7decb]">
+              <span className="text-[11px] font-bold px-2 text-stone-600 dark:text-stone-300">
+                {t.soundStyleLabel}
+              </span>
+              {(
+                [
+                  { id: 'pop', label: t.soundPopLabel },
+                  { id: 'click', label: t.soundClickLabel },
+                ] as const
+              ).map((opt) => {
+                const selected = activeSoundStyle === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={isMuted}
+                    onClick={() => onChangeSoundStyle(opt.id)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-extrabold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                      selected
+                        ? 'bg-[#fde047] text-[#2d2a26] border border-[#2d2a26] shadow-[1px_1px_0px_#2d2a26]'
+                        : 'text-[#2d2a26] dark:text-[#f5f0e6] hover:bg-stone-100 dark:hover:bg-[#2a2723]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Mute / Unmute Toggle Button */}
+            <button
+              type="button"
+              onClick={onToggleMute}
+              className={`px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] inline-flex items-center justify-center gap-2 transition cursor-pointer shrink-0 ${
+                isMuted
+                  ? 'bg-[#fde047] hover:bg-[#facc15] text-[#2d2a26]'
+                  : 'bg-white dark:bg-[#24211d] hover:bg-rose-100 dark:hover:bg-rose-950 text-[#2d2a26] dark:text-[#f5f0e6]'
+              }`}
+            >
+              {isMuted ? (
+                <>
+                  <Volume2 className="w-4 h-4 shrink-0" />
+                  <span>{t.soundUnmuteBtn}</span>
+                </>
+              ) : (
+                <>
+                  <VolumeX className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                  <span>{t.soundMuteBtn}</span>
+                </>
+              )}
             </button>
           </div>
         </div>
