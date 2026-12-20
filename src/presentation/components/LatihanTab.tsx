@@ -47,6 +47,10 @@ import {
   STREAK_FREEZE_COST,
 } from '@/application/usecases/quizUseCases';
 import {
+  DAILY_QUIZ_QUESTION_COUNT,
+  getDailyQuizPack,
+} from '@/infrastructure/data/quizQuestionBank';
+import {
   INITIAL_LEAGUE_PEERS,
   INITIAL_QUIZ_PACKS,
   INITIAL_STUDY_CARDS,
@@ -164,6 +168,10 @@ export function LatihanTab({
   const isDailyGoalDone = Boolean(todayYmd && quizProgress.dailyGoalCompletedDate === todayYmd);
   const isAnswered = selectedOption !== null || timedOut;
   const isOnFire = combo >= COMBO_TRIGGER_COUNT;
+
+  const dailyQuizPacks = INITIAL_QUIZ_PACKS.map((pack) =>
+    getDailyQuizPack(pack, todayYmd, DAILY_QUIZ_QUESTION_COUNT)
+  );
 
   // Quiz per-question timer & total elapsed seconds tracker (no nested setState)
   useEffect(() => {
@@ -354,7 +362,7 @@ export function LatihanTab({
   };
 
   const duelPackObj = incomingDuel
-    ? INITIAL_QUIZ_PACKS.find((p) => p.id === incomingDuel.packId) ?? INITIAL_QUIZ_PACKS[0]
+    ? dailyQuizPacks.find((p) => p.id === incomingDuel.packId) ?? dailyQuizPacks[0]
     : null;
 
   return (
@@ -904,19 +912,22 @@ export function LatihanTab({
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {INITIAL_QUIZ_PACKS.map((pack) => (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {dailyQuizPacks.map((pack) => (
                   <div
                     key={pack.id}
                     className={`${STICKY_CLASS_MAP[pack.colorVariant]} rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4`}
                   >
                     <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
                         <span className="px-2.5 py-0.5 rounded-lg bg-white/85 dark:bg-[#1e1c19]/85 text-[#2d2a26] dark:text-[#f5f0e6] border border-[#2d2a26] dark:border-[#e7decb] text-xs font-extrabold">
                           {pack.subject}
                         </span>
-                        <span className="text-xs font-extrabold opacity-85">
-                          {t.questionsCount(pack.questions.length)}
+                        <span className="inline-flex items-center gap-1 text-[11px] font-extrabold opacity-90">
+                          <Sparkles className="w-3 h-3 shrink-0" />
+                          <span>
+                            {t.questionsCount(pack.questions.length)} • {t.dailyRotatingBadge}
+                          </span>
                         </span>
                       </div>
                       <h3 className="font-handwriting text-2xl font-bold leading-snug">

@@ -29,7 +29,7 @@ function parseDuelFromWindow(): DuelChallenge | null {
   const packId = params.get('duelPack');
   const challengerName = params.get('duelFrom');
   const targetScore = Number(params.get('duelScore'));
-  const totalQuestions = Number(params.get('duelTotal')) || 5;
+  const totalQuestions = Number(params.get('duelTotal')) || 10;
   const targetTimeSec = Number(params.get('duelTime')) || 60;
   if (!packId || !challengerName || Number.isNaN(targetScore)) return null;
   return {
