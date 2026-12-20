@@ -105,12 +105,19 @@ export interface StudentItem {
   name: string;
   nis: string;
   gender: Gender;
+  bio?: string;
+  favoriteSong?: string;
 }
 
 export interface StudentInput {
   name: string;
   nis: string;
   gender: Gender;
+}
+
+export interface StudentProfileMetaInput {
+  bio: string;
+  favoriteSong: string;
 }
 
 export type MoodType = 'semangat' | 'senang' | 'santai' | 'lelah';

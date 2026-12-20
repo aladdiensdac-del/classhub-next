@@ -9,6 +9,7 @@ import {
   Hash,
   Lock,
   Mars,
+  Music2,
   Pencil,
   Search,
   Trash2,
@@ -23,19 +24,23 @@ import {
   Locale,
   StudentInput,
   StudentItem,
+  StudentProfileMetaInput,
   StudentProgressProfile,
 } from '@/domain/entities/classHub';
 import { normalizeStudentKey } from '@/domain/services/formatters';
 import { buildStudentTitleMap } from '@/domain/services/leagueRanking';
 import { TRANSLATIONS } from '@/domain/services/i18n';
+import { StudentProfileModal } from '@/presentation/components/StudentProfileModal';
 
 interface SiswaTabProps {
   students: StudentItem[];
   studentProfiles: Record<string, StudentProgressProfile>;
+  currentUserId: string;
   canEdit: boolean;
   locale: Locale;
   onAddStudent: (input: StudentInput) => boolean;
   onUpdateStudent: (id: number, input: StudentInput) => boolean;
+  onUpdateStudentProfileMeta: (id: number, input: StudentProfileMetaInput) => boolean;
   onDeleteStudent: (id: number) => void;
 }
 
@@ -44,10 +49,12 @@ type GenderFilter = 'all' | Gender;
 export function SiswaTab({
   students,
   studentProfiles,
+  currentUserId,
   canEdit,
   locale,
   onAddStudent,
   onUpdateStudent,
+  onUpdateStudentProfileMeta,
   onDeleteStudent,
 }: SiswaTabProps) {
   const t = TRANSLATIONS[locale].siswa;
@@ -59,6 +66,7 @@ export function SiswaTab({
 
   const [search, setSearch] = useState('');
   const [genderFilter, setGenderFilter] = useState<GenderFilter>('all');
+  const [selectedStudentId, setSelectedStudentId] = useState<number | null>(null);
 
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -128,6 +136,20 @@ export function SiswaTab({
       resetForm();
     }
   };
+
+  const selectedStudent = useMemo(
+    () => students.find((s) => s.id === selectedStudentId) ?? null,
+    [students, selectedStudentId]
+  );
+  const selectedRankInfo = selectedStudent
+    ? (titleMap[normalizeStudentKey(selectedStudent.name)] ?? null)
+    : null;
+  const canEditSelectedMeta = Boolean(
+    selectedStudent &&
+      (canEdit ||
+        (Boolean(currentUserId) &&
+          normalizeStudentKey(selectedStudent.name) === currentUserId))
+  );
 
   const filterButtons: { value: GenderFilter; label: string }[] = [
     { value: 'all', label: t.filterAll },
@@ -329,14 +351,23 @@ export function SiswaTab({
               return (
                 <div
                   key={student.id}
-                  className={`min-w-0 overflow-hidden p-3.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] flex flex-col justify-between gap-2.5 ${
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setSelectedStudentId(student.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedStudentId(student.id);
+                    }
+                  }}
+                  className={`min-w-0 overflow-hidden p-3.5 rounded-xl border-2 border-[#142688] dark:border-[#2E5BFF]/50 shadow-[3px_3px_0px_#142688] dark:shadow-[3px_3px_0px_#040814] flex flex-col justify-between gap-2.5 cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0 ${
                     titleRank === 1
-                      ? 'bg-[#fef9c3] dark:bg-[#362c11]'
+                      ? 'bg-[#FEF9C3] dark:bg-[#29200E]'
                       : titleRank === 2
-                        ? 'bg-[#e0f2fe] dark:bg-[#132938]'
+                        ? 'bg-[#DBEAFE] dark:bg-[#0F2747]'
                         : titleRank === 3
-                          ? 'bg-[#dcfce7] dark:bg-[#132e20]'
-                          : 'bg-[#fffdf9] dark:bg-[#24211d]'
+                          ? 'bg-[#DCFCE7] dark:bg-[#0F2B24]'
+                          : 'bg-white dark:bg-[#111D3B]'
                   }`}
                 >
                   <div className="space-y-2">
@@ -375,30 +406,36 @@ export function SiswaTab({
                     </div>
 
                     {/* Dynamic League Badges & XP */}
-                    {(titleRank !== null || studentXp > 0) && (
+                    {(titleRank !== null || studentXp > 0 || student.favoriteSong) && (
                       <div className="flex flex-wrap items-center gap-1.5">
                         {titleRank === 1 && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#fde047] text-[#2d2a26] border border-[#2d2a26] shadow-[1px_1px_0px_#2d2a26]">
-                            <Crown className="w-3 h-3 text-amber-700 shrink-0" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FACC15] text-[#0A1128] border border-[#142688] shadow-[1px_1px_0px_#142688]">
+                            <Crown className="w-3 h-3 text-amber-800 shrink-0" />
                             <span>#1 {t.titles.rank1}</span>
                           </span>
                         )}
                         {titleRank === 2 && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#bae6fd] text-[#2d2a26] border border-[#2d2a26] shadow-[1px_1px_0px_#2d2a26]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#DBEAFE] text-[#0A1128] border border-[#142688] shadow-[1px_1px_0px_#142688]">
                             <Flame className="w-3 h-3 text-orange-600 shrink-0" />
                             <span>#2 {t.titles.rank2}</span>
                           </span>
                         )}
                         {titleRank === 3 && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#bbf7d0] text-[#2d2a26] border border-[#2d2a26] shadow-[1px_1px_0px_#2d2a26]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#DCFCE7] text-[#0A1128] border border-[#142688] shadow-[1px_1px_0px_#142688]">
                             <Award className="w-3 h-3 text-emerald-700 shrink-0" />
                             <span>#3 {t.titles.rank3}</span>
                           </span>
                         )}
                         {studentXp > 0 && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white dark:bg-[#1e1c19] text-[#2d2a26] dark:text-[#f5f0e6] border border-[#2d2a26] dark:border-[#e7decb]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white dark:bg-[#0A1128] text-[#0F172A] dark:text-[#F8FAFC] border border-[#142688] dark:border-[#2E5BFF]/60">
                             <Zap className="w-3 h-3 text-amber-500 shrink-0" />
                             <span>{studentXp} XP</span>
+                          </span>
+                        )}
+                        {student.favoriteSong && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#EFF6FF] dark:bg-[#0A1128] text-[#142688] dark:text-[#93C5FD] border border-[#142688]/40 dark:border-[#2E5BFF]/50 max-w-full">
+                            <Music2 className="w-3 h-3 shrink-0" />
+                            <span className="truncate max-w-[130px]">{student.favoriteSong}</span>
                           </span>
                         )}
                       </div>
@@ -406,20 +443,26 @@ export function SiswaTab({
                   </div>
 
                   {canEdit && (
-                    <div className="flex items-center justify-end gap-1.5 pt-2 border-t border-dashed border-stone-300 dark:border-stone-700">
+                    <div className="flex items-center justify-end gap-1.5 pt-2 border-t border-dashed border-[#142688]/25 dark:border-[#2E5BFF]/30">
                       <button
                         type="button"
-                        onClick={() => handleStartEdit(student)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleStartEdit(student);
+                        }}
                         aria-label={`${t.editAria} ${student.name}`}
-                        className="p-1.5 rounded-lg bg-[#f4efe6] dark:bg-[#1e1c19] border border-[#2d2a26] dark:border-[#e7decb] text-[#2d2a26] dark:text-[#f5f0e6] hover:bg-[#fde047] dark:hover:text-[#2d2a26] transition cursor-pointer"
+                        className="p-1.5 rounded-lg bg-[#EFF6FF] dark:bg-[#0A1128] border border-[#142688] dark:border-[#2E5BFF]/60 text-[#142688] dark:text-[#F8FAFC] hover:bg-[#FACC15] hover:text-[#0A1128] transition cursor-pointer"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
                       <button
                         type="button"
-                        onClick={() => onDeleteStudent(student.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDeleteStudent(student.id);
+                        }}
                         aria-label={`${t.deleteAria} ${student.name}`}
-                        className="p-1.5 rounded-lg bg-[#f4efe6] dark:bg-[#1e1c19] border border-[#2d2a26] dark:border-[#e7decb] text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950 transition cursor-pointer"
+                        className="p-1.5 rounded-lg bg-[#EFF6FF] dark:bg-[#0A1128] border border-[#142688] dark:border-[#2E5BFF]/60 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950 transition cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -431,6 +474,16 @@ export function SiswaTab({
           </div>
         )}
       </div>
+
+      {/* Interactive Student Profile ID Card Modal */}
+      <StudentProfileModal
+        student={selectedStudent}
+        rankInfo={selectedRankInfo}
+        canEditMeta={canEditSelectedMeta}
+        locale={locale}
+        onClose={() => setSelectedStudentId(null)}
+        onSaveMeta={onUpdateStudentProfileMeta}
+      />
     </section>
   );
 }

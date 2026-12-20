@@ -12,6 +12,7 @@ import {
   ScheduleItem,
   ShoutoutInput,
   StudentInput,
+  StudentProfileMetaInput,
   StudentProgressProfile,
   TabId,
   TransactionType,
@@ -44,6 +45,7 @@ import {
   updateKasTargetUseCase,
   updatePiketMemberUseCase,
   updateScheduleItemUseCase,
+  updateStudentProfileMetaUseCase,
   updateStudentUseCase,
 } from '@/application/usecases/classHubUseCases';
 import {
@@ -583,6 +585,28 @@ export function useClassHub(locale: Locale) {
     [state.students, role, locale, showToast]
   );
 
+  const updateStudentProfileMeta = useCallback(
+    (id: number, input: StudentProfileMetaInput): boolean => {
+      const result = updateStudentProfileMetaUseCase(
+        state.students,
+        id,
+        input,
+        user?.id ?? '',
+        role,
+        locale
+      );
+      if (!result.ok || !result.data) {
+        showToast(result.message, 'error');
+        return false;
+      }
+      const nextStudents = result.data;
+      setState((prev) => ({ ...prev, students: nextStudents }));
+      showToast(result.message);
+      return true;
+    },
+    [state.students, user?.id, role, locale, showToast]
+  );
+
   const addCountdownEvent = useCallback(
     (input: CountdownInput): boolean => {
       const result = addCountdownEventUseCase(state.countdownEvents, input, role, locale);
@@ -872,6 +896,7 @@ export function useClassHub(locale: Locale) {
     addStudent,
     updateStudent,
     deleteStudent,
+    updateStudentProfileMeta,
     addCountdownEvent,
     deleteCountdownEvent,
     submitMoodCheckIn,

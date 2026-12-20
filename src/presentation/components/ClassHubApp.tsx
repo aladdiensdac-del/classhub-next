@@ -81,6 +81,7 @@ export function ClassHubApp() {
     addStudent,
     updateStudent,
     deleteStudent,
+    updateStudentProfileMeta,
     addCountdownEvent,
     deleteCountdownEvent,
     submitMoodCheckIn,
@@ -302,10 +303,12 @@ export function ClassHubApp() {
             <SiswaTab
               students={state.students}
               studentProfiles={state.studentProfiles}
+              currentUserId={user?.id ?? ''}
               canEdit={permissions.canEditStudents}
               locale={locale}
               onAddStudent={addStudent}
               onUpdateStudent={updateStudent}
+              onUpdateStudentProfileMeta={updateStudentProfileMeta}
               onDeleteStudent={deleteStudent}
             />
           )}

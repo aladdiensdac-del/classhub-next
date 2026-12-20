@@ -13,6 +13,7 @@ import {
   StickyColorVariant,
   StudentInput,
   StudentItem,
+  StudentProfileMetaInput,
   TaskItem,
   TransactionItem,
   TransactionType,
@@ -21,6 +22,7 @@ import {
 } from '@/domain/entities/classHub';
 import {
   getRolePermissions,
+  normalizeStudentKey,
   parseLoginIdentity,
 } from '@/domain/services/formatters';
 import { getDayLabel, getRoleLabel, TRANSLATIONS } from '@/domain/services/i18n';
@@ -705,6 +707,44 @@ export function deleteStudentUseCase(
     ok: true,
     data: students.filter((s) => s.id !== id),
     message: t.studentDeleted(target.name),
+  };
+}
+
+export function updateStudentProfileMetaUseCase(
+  students: StudentItem[],
+  id: number,
+  input: StudentProfileMetaInput,
+  currentUserId: string,
+  role: UserRole,
+  locale: Locale = 'id'
+): UseCaseResult<StudentItem[]> {
+  const t = TRANSLATIONS[locale].toast;
+  const target = students.find((s) => s.id === id);
+  if (!target) {
+    return { ok: false, message: t.studentNotFound };
+  }
+
+  const isOwnCard =
+    Boolean(currentUserId) && normalizeStudentKey(target.name) === currentUserId;
+  if (!getRolePermissions(role).canEditStudents && !isOwnCard) {
+    return { ok: false, message: t.denyProfileMetaEdit };
+  }
+
+  const cleanBio = input.bio.trim().slice(0, 120);
+  const cleanSong = input.favoriteSong.trim().slice(0, 80);
+
+  return {
+    ok: true,
+    data: students.map((s) =>
+      s.id === id
+        ? {
+            ...s,
+            bio: cleanBio || undefined,
+            favoriteSong: cleanSong || undefined,
+          }
+        : s
+    ),
+    message: t.profileMetaUpdated(target.name),
   };
 }
 
