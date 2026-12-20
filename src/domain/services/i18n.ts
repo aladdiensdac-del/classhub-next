@@ -598,7 +598,7 @@ export const TRANSLATIONS = {
       studyCardReviewHeart: 'Baca Ulang (+1 Nyawa)',
       studyCardAlreadyRead: 'Sudah Dibaca Hari Ini',
       leagueTitle: 'Liga Mingguan XI IPA',
-      leagueSubtitle: '16 siswa dalam grup ligamu • 5 besar naik liga setiap akhir pekan!',
+      leagueSubtitle: 'Seluruh siswa kelas di grup ligamu • 5 besar naik liga setiap akhir pekan!',
       tiers: {
         bronze: 'Liga Perunggu',
         silver: 'Liga Perak',
@@ -1117,7 +1117,7 @@ export const TRANSLATIONS = {
       studyCardReviewHeart: 'Review Again (+1 Heart)',
       studyCardAlreadyRead: 'Read Today',
       leagueTitle: 'XI IPA Weekly League',
-      leagueSubtitle: '16 classmates in your league group • Top 5 promote every weekend!',
+      leagueSubtitle: 'All classmates in your league group • Top 5 promote every weekend!',
       tiers: {
         bronze: 'Bronze League',
         silver: 'Silver League',

@@ -332,23 +332,12 @@ export const INITIAL_SHOUTOUTS: ShoutoutItem[] = [
   },
 ];
 
-export const INITIAL_LEAGUE_PEERS: LeagueBotMember[] = [
-  { id: 'peer-1', name: 'Nadia Putri', weeklyXp: 410, streak: 6 },
-  { id: 'peer-2', name: 'Rafi Pratama', weeklyXp: 365, streak: 5 },
-  { id: 'peer-3', name: 'Siti Aisyah', weeklyXp: 330, streak: 4 },
-  { id: 'peer-4', name: 'Dimas Saputra', weeklyXp: 295, streak: 4 },
-  { id: 'peer-5', name: 'Fajar Nugroho', weeklyXp: 260, streak: 3 },
-  { id: 'peer-6', name: 'Zahra Amalia', weeklyXp: 230, streak: 3 },
-  { id: 'peer-7', name: 'Alif Rahman', weeklyXp: 195, streak: 2 },
-  { id: 'peer-8', name: 'Keisha Azzahra', weeklyXp: 170, streak: 2 },
-  { id: 'peer-9', name: 'Bagas Adi', weeklyXp: 145, streak: 2 },
-  { id: 'peer-10', name: 'Hana Pertiwi', weeklyXp: 120, streak: 1 },
-  { id: 'peer-11', name: 'Ilham Maulana', weeklyXp: 95, streak: 1 },
-  { id: 'peer-12', name: 'Nabila Syifa', weeklyXp: 80, streak: 1 },
-  { id: 'peer-13', name: 'Rizky Ramadhan', weeklyXp: 60, streak: 1 },
-  { id: 'peer-14', name: 'Tiara Kusuma', weeklyXp: 45, streak: 0 },
-  { id: 'peer-15', name: 'Yoga Pratama', weeklyXp: 25, streak: 0 },
-];
+export const INITIAL_LEAGUE_PEERS: LeagueBotMember[] = INITIAL_STUDENTS.map((student) => ({
+  id: `student-${student.id}`,
+  name: student.name,
+  weeklyXp: 0,
+  streak: 0,
+}));
 
 export const INITIAL_QUIZ_PROGRESS: QuizProgressState = {
   hearts: 5,

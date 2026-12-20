@@ -33,6 +33,7 @@ import {
   QuizPack,
   QuizProgressState,
   StickyColorVariant,
+  StudentItem,
   StudentProgressProfile,
 } from '@/domain/entities/classHub';
 import { normalizeStudentKey } from '@/domain/services/formatters';
@@ -53,7 +54,6 @@ import {
   getDailyQuizPack,
 } from '@/infrastructure/data/quizQuestionBank';
 import {
-  INITIAL_LEAGUE_PEERS,
   INITIAL_QUIZ_PACKS,
   INITIAL_STUDY_CARDS,
 } from '@/infrastructure/data/seedData';
@@ -61,6 +61,7 @@ import {
 interface LatihanTabProps {
   xp: number;
   quizProgress: QuizProgressState;
+  students: StudentItem[];
   studentProfiles: Record<string, StudentProgressProfile>;
   playerId: string;
   playerName: string;
@@ -87,12 +88,6 @@ const STICKY_CLASS_MAP: Record<StickyColorVariant, string> = {
   blue: 'sticky-blue',
   pink: 'sticky-pink',
   green: 'sticky-green',
-};
-
-const TIER_OFFSET: Record<LeagueTier, number> = {
-  bronze: 0,
-  silver: 180,
-  gold: 380,
 };
 
 function formatLocalYmd(ms: number): string {
@@ -124,6 +119,7 @@ interface QuizSessionResult {
 export function LatihanTab({
   xp,
   quizProgress,
+  students,
   studentProfiles,
   playerId,
   playerName,
@@ -217,23 +213,22 @@ export function LatihanTab({
     }
   }, [isAnswered]);
 
-  // Weekly League table: merges real per-student XP profiles with classmates,
-  // deduplicated by normalized student ID and dynamically sorted by highest XP.
+  // Weekly League table: every student in the class starts at 0 XP (no fake XP),
+  // and XP only increases from real activity saved per student account.
   const leagueRanking = useMemo(() => {
-    const offset = TIER_OFFSET[quizProgress.leagueTier];
     const entriesMap = new Map<
       string,
       { id: string; name: string; weeklyXp: number; streak: number; isUser: boolean }
     >();
 
-    // 1. Seed baseline classmates in this league group
-    for (const peer of INITIAL_LEAGUE_PEERS) {
-      const key = normalizeStudentKey(peer.name);
+    // 1. Seed all classmates from the Student Data roster starting at 0 XP & 0 streak
+    for (const student of students) {
+      const key = normalizeStudentKey(student.name);
       entriesMap.set(key, {
         id: key,
-        name: peer.name,
-        weeklyXp: peer.weeklyXp + offset,
-        streak: peer.streak,
+        name: student.name,
+        weeklyXp: 0,
+        streak: 0,
         isUser: key === playerId,
       });
     }
@@ -262,10 +257,13 @@ export function LatihanTab({
     }
 
     return Array.from(entriesMap.values()).sort(
-      (a, b) => b.weeklyXp - a.weeklyXp || b.streak - a.streak
+      (a, b) =>
+        b.weeklyXp - a.weeklyXp ||
+        b.streak - a.streak ||
+        a.name.localeCompare(b.name, 'id')
     );
   }, [
-    quizProgress.leagueTier,
+    students,
     quizProgress.streak,
     studentProfiles,
     playerId,

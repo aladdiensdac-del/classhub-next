@@ -248,6 +248,7 @@ export function ClassHubApp() {
             <LatihanTab
               xp={activeProfile.xp}
               quizProgress={activeProfile.quizProgress}
+              students={state.students}
               studentProfiles={state.studentProfiles}
               playerId={user?.id ?? ''}
               playerName={user?.name ?? permissions.roleLabel}
