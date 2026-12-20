@@ -128,7 +128,7 @@ export const TRANSLATIONS = {
       edgeHint: 'Arahkan kursor ke tepi kiri',
     },
     auth: {
-      title: 'JOIN TO CLASS',
+      title: 'JOIN TO MUSLEM',
       schoolName: 'SMA Muhammadiyah 1 Sleman',
       emailLabel: 'Nama',
       emailPlaceholder: 'Silahkan masukan nama',
@@ -149,7 +149,7 @@ export const TRANSLATIONS = {
     beranda: {
       activeBadge: 'Mading Kelas Aktif',
       academicYear: 'SMA Muh 1 Sleman • Tahun Ajaran 2026/2027',
-      welcomeTitle: 'Halo! Selamat Datang di Kelas XI IPA',
+      welcomeTitle: 'Halo!!! Selamat Datang di Kelasku',
       welcomeSubtitle:
         'Jangan lupa cek jadwal pelajaran, tugas mapel, seragam, dan piket hari ini!',
       uniformLabel: 'Seragam',
@@ -660,7 +660,7 @@ export const TRANSLATIONS = {
       edgeHint: 'Hover left edge',
     },
     auth: {
-      title: 'JOIN TO CLASS',
+      title: 'JOIN TO MUSLEM',
       schoolName: 'SMA Muhammadiyah 1 Sleman',
       emailLabel: 'Name',
       emailPlaceholder: 'Please enter your name',
@@ -681,7 +681,7 @@ export const TRANSLATIONS = {
     beranda: {
       activeBadge: 'Active Class Board',
       academicYear: 'SMA Muh 1 Sleman • Academic Year 2026/2027',
-      welcomeTitle: 'Hello! Welcome to XI IPA Class',
+      welcomeTitle: 'Hello!!! Welcome to My Class',
       welcomeSubtitle:
         "Don't forget to check today's class schedule, subject tasks, uniform, and cleaning duty!",
       uniformLabel: 'Uniform',
