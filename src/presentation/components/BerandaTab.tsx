@@ -232,7 +232,7 @@ export function BerandaTab({
 
   const handleTogglePiketAnimated = (idx: number, wasDone: boolean) => {
     onTogglePiket(idx);
-    if (!wasDone && canEdit) {
+    if (!wasDone) {
       if (piketBurstTimerRef.current) {
         clearTimeout(piketBurstTimerRef.current);
       }
@@ -626,11 +626,8 @@ export function BerandaTab({
                   >
                     <button
                       type="button"
-                      disabled={!canEdit}
                       onClick={() => handleTogglePiketAnimated(idx, member.done)}
-                      className={`flex items-center gap-2 min-w-0 flex-1 text-left ${
-                        canEdit ? 'cursor-pointer' : 'cursor-default opacity-90'
-                      }`}
+                      className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
                     >
                       <div
                         className={`relative w-4.5 h-4.5 rounded-md border-2 border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-center shrink-0 transition-colors ${
@@ -1044,12 +1041,9 @@ export function BerandaTab({
                                   >
                                     <button
                                       type="button"
-                                      disabled={!canEdit}
                                       onClick={() => onToggleTask(task.id)}
                                       aria-label={t.markTaskDoneAria}
-                                      className={`mt-0.5 w-3.5 h-3.5 rounded border border-[#2d2a26] dark:border-current flex items-center justify-center shrink-0 ${
-                                        canEdit ? 'cursor-pointer' : 'cursor-default opacity-75'
-                                      } ${
+                                      className={`mt-0.5 w-3.5 h-3.5 rounded border border-[#2d2a26] dark:border-current flex items-center justify-center shrink-0 cursor-pointer ${
                                         task.completed
                                           ? 'bg-[#2d2a26] text-white dark:bg-white dark:text-[#2d2a26]'
                                           : 'bg-white/80 dark:bg-black/20'
@@ -1130,12 +1124,9 @@ export function BerandaTab({
                     <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                       <button
                         type="button"
-                        disabled={!canEdit}
                         onClick={() => onToggleTask(task.id)}
                         aria-label={t.markTaskDoneAria}
-                        className={`w-3.5 h-3.5 rounded border border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-center shrink-0 ${
-                          canEdit ? 'cursor-pointer' : 'cursor-default opacity-75'
-                        } ${
+                        className={`w-3.5 h-3.5 rounded border border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-center shrink-0 cursor-pointer ${
                           task.completed
                             ? 'bg-[#2d2a26] text-white dark:bg-[#fde047] dark:text-[#2d2a26]'
                             : 'bg-white dark:bg-[#24211d]'

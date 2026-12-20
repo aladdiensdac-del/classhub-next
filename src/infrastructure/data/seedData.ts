@@ -364,10 +364,13 @@ export const INITIAL_QUIZ_PROGRESS: QuizProgressState = {
   completedPacksCount: 0,
 };
 
+export const INITIAL_KAS_TARGET = 500000;
+
 export const INITIAL_CLASSHUB_STATE: ClassHubState = {
   schedule: INITIAL_SCHEDULE,
   tasks: INITIAL_TASKS,
   transactions: INITIAL_TRANSACTIONS,
+  kasTarget: INITIAL_KAS_TARGET,
   students: INITIAL_STUDENTS,
   countdownEvents: INITIAL_COUNTDOWN_EVENTS,
   participants: INITIAL_PARTICIPANTS,

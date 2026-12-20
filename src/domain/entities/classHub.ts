@@ -41,6 +41,7 @@ export interface AuthUser {
 export interface RolePermissions {
   canEditKas: boolean;
   canEditScheduleAndTasks: boolean;
+  canCheckPiketAndTasks: boolean;
   canEditAll: boolean;
   canEditStudents: boolean;
   isReadOnly: boolean;
@@ -195,6 +196,7 @@ export interface ClassHubState {
   schedule: WeeklySchedule;
   tasks: TaskItem[];
   transactions: TransactionItem[];
+  kasTarget: number;
   students: StudentItem[];
   countdownEvents: CountdownEvent[];
   participants: string[];

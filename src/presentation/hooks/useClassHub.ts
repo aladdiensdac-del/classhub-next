@@ -40,6 +40,7 @@ import {
   submitMoodCheckInUseCase,
   togglePiketUseCase,
   toggleTaskUseCase,
+  updateKasTargetUseCase,
   updatePiketMemberUseCase,
   updateScheduleItemUseCase,
   updateStudentUseCase,
@@ -54,6 +55,7 @@ import {
 import {
   INITIAL_CLASSHUB_STATE,
   INITIAL_COUNTDOWN_EVENTS,
+  INITIAL_KAS_TARGET,
   INITIAL_QUIZ_PROGRESS,
   INITIAL_SHOUTOUTS,
   INITIAL_STUDENTS,
@@ -75,6 +77,10 @@ export function useClassHub(locale: Locale) {
       ...INITIAL_CLASSHUB_STATE,
       ...saved,
       students: Array.isArray(saved.students) ? saved.students : INITIAL_STUDENTS,
+      kasTarget:
+        typeof saved.kasTarget === 'number' && saved.kasTarget >= 10000
+          ? saved.kasTarget
+          : INITIAL_KAS_TARGET,
       countdownEvents: Array.isArray(saved.countdownEvents)
         ? saved.countdownEvents
         : INITIAL_COUNTDOWN_EVENTS,
@@ -329,6 +335,21 @@ export function useClassHub(locale: Locale) {
       showToast(result.message);
     },
     [state.transactions, role, locale, showToast]
+  );
+
+  const updateKasTarget = useCallback(
+    (target: number): boolean => {
+      const result = updateKasTargetUseCase(target, role, locale);
+      if (!result.ok || result.data === undefined) {
+        showToast(result.message, 'error');
+        return false;
+      }
+      const nextTarget = result.data;
+      setState((prev) => ({ ...prev, kasTarget: nextTarget }));
+      showToast(result.message);
+      return true;
+    },
+    [role, locale, showToast]
   );
 
   const addParticipants = useCallback(
@@ -699,6 +720,7 @@ export function useClassHub(locale: Locale) {
     deleteTask,
     addTransaction,
     deleteTransaction,
+    updateKasTarget,
     addParticipants,
     removeParticipant,
     clearParticipants,

@@ -79,6 +79,7 @@ export function getRolePermissions(role: UserRole): RolePermissions {
       return {
         canEditKas: true,
         canEditScheduleAndTasks: true,
+        canCheckPiketAndTasks: true,
         canEditAll: true,
         canEditStudents: true,
         isReadOnly: false,
@@ -88,6 +89,7 @@ export function getRolePermissions(role: UserRole): RolePermissions {
       return {
         canEditKas: true,
         canEditScheduleAndTasks: false,
+        canCheckPiketAndTasks: true,
         canEditAll: false,
         canEditStudents: false,
         isReadOnly: false,
@@ -97,6 +99,7 @@ export function getRolePermissions(role: UserRole): RolePermissions {
       return {
         canEditKas: false,
         canEditScheduleAndTasks: true,
+        canCheckPiketAndTasks: true,
         canEditAll: false,
         canEditStudents: true,
         isReadOnly: false,
@@ -107,10 +110,11 @@ export function getRolePermissions(role: UserRole): RolePermissions {
       return {
         canEditKas: false,
         canEditScheduleAndTasks: false,
+        canCheckPiketAndTasks: true,
         canEditAll: false,
         canEditStudents: false,
         isReadOnly: true,
-        roleLabel: 'Siswa (Lihat)',
+        roleLabel: 'Siswa',
       };
   }
 }

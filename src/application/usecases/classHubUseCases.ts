@@ -53,7 +53,7 @@ export function togglePiketUseCase(
   locale: Locale = 'id'
 ): UseCaseResult<WeeklySchedule> {
   const t = TRANSLATIONS[locale].toast;
-  if (!getRolePermissions(role).canEditScheduleAndTasks) {
+  if (!getRolePermissions(role).canCheckPiketAndTasks) {
     return { ok: false, message: t.denyPiket };
   }
 
@@ -354,7 +354,7 @@ export function toggleTaskUseCase(
   locale: Locale = 'id'
 ): UseCaseResult<TaskItem[]> {
   const t = TRANSLATIONS[locale].toast;
-  if (!getRolePermissions(role).canEditScheduleAndTasks) {
+  if (!getRolePermissions(role).canCheckPiketAndTasks) {
     return { ok: false, message: t.denyTaskToggle };
   }
 
@@ -437,6 +437,27 @@ export function deleteTransactionUseCase(
     ok: true,
     data: transactions.filter((tx) => tx.id !== id),
     message: t.kasDeleted,
+  };
+}
+
+export function updateKasTargetUseCase(
+  target: number,
+  role: UserRole,
+  locale: Locale = 'id'
+): UseCaseResult<number> {
+  const t = TRANSLATIONS[locale].toast;
+  if (!getRolePermissions(role).canEditKas) {
+    return { ok: false, message: t.denyKasTarget };
+  }
+
+  if (Number.isNaN(target) || target < 10000) {
+    return { ok: false, message: t.kasTargetInvalid };
+  }
+
+  return {
+    ok: true,
+    data: Math.round(target),
+    message: t.kasTargetUpdated,
   };
 }
 

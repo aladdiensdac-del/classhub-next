@@ -179,8 +179,7 @@ export const TRANSLATIONS = {
       piketTitle: 'Piket',
       piketDoneSuffix: 'Beres',
       piketHintEdit: 'Centang stiker nama petugas piket hari ini:',
-      piketHintReadOnly:
-        'Daftar petugas piket hari ini (hanya Sekretaris/Ketua yang bisa mencentang):',
+      piketHintReadOnly: 'Centang stiker nama petugas piket yang sudah beres hari ini:',
       doneLabel: 'Selesai',
       notDoneLabel: 'Belum',
       piketEditBtn: 'Edit Piket',
@@ -233,6 +232,16 @@ export const TRANSLATIONS = {
       readOnlySuffix: 'yang dapat mencatat & mengubah Buku Kas.',
       historyTitle: 'Riwayat Buku Kas',
       deleteTxAria: 'Hapus transaksi',
+      targetTitle: 'Target Kas Kelas',
+      targetReachedBadge: 'Target Tercapai!',
+      targetEditBtn: 'Atur Target',
+      targetSaveBtn: 'Simpan',
+      targetCancelBtn: 'Batal',
+      targetPlaceholder: 'Nominal target (Rp)',
+      targetRemaining: (amount: string) => `Kurang ${amount} lagi menuju target!`,
+      targetReachedMsg: 'Luar biasa! Target kas kelas sudah terpenuhi!',
+      targetEditHint: 'Hanya Bendahara & Ketua Kelas yang dapat mengubah target',
+      emptyHistory: 'Belum ada catatan transaksi kas.',
     },
     kelompok: {
       badge: 'Spin Kelompok & Individu',
@@ -317,6 +326,7 @@ export const TRANSLATIONS = {
       accessLevelLabel: 'Ringkasan Akses',
       permissionsTitle: 'Detail Hak Akses',
       permSchedule: 'Edit Jadwal, Tugas & Piket',
+      permCheckPiketTasks: 'Centang Piket, Tugas & Tulis Shoutout',
       permKas: 'Catat & Hapus Buku Kas',
       permSpin: 'Atur Peserta & Putar Spin',
       permPiketEdit: 'Edit Daftar Jadwal Piket',
@@ -443,6 +453,10 @@ export const TRANSLATIONS = {
       denyKasDelete:
         'Akses ditolak: Hanya Bendahara atau Ketua Kelas yang dapat menghapus nota kas',
       kasDeleted: 'Nota kas dihapus',
+      denyKasTarget:
+        'Akses ditolak: Hanya Bendahara atau Ketua Kelas yang dapat mengatur target kas',
+      kasTargetInvalid: 'Target kas minimal Rp 10.000',
+      kasTargetUpdated: 'Target Kas Kelas diperbarui!',
       denyParticipantsEdit:
         'Akses ditolak: Hanya Ketua Kelas yang dapat mengubah peserta spin',
       participantsEmpty: 'Masukkan minimal satu nama peserta',
@@ -683,8 +697,7 @@ export const TRANSLATIONS = {
       piketTitle: 'Cleaning Duty',
       piketDoneSuffix: 'Done',
       piketHintEdit: "Check off today's cleaning duty members:",
-      piketHintReadOnly:
-        "Today's cleaning duty roster (only Secretary/President can check off):",
+      piketHintReadOnly: "Check off today's completed cleaning duty members:",
       doneLabel: 'Done',
       notDoneLabel: 'Pending',
       piketEditBtn: 'Edit Duty',
@@ -737,6 +750,16 @@ export const TRANSLATIONS = {
       readOnlySuffix: 'can record & edit the Class Cash Book.',
       historyTitle: 'Cash Book History',
       deleteTxAria: 'Delete transaction',
+      targetTitle: 'Class Cash Goal',
+      targetReachedBadge: 'Goal Reached!',
+      targetEditBtn: 'Set Goal',
+      targetSaveBtn: 'Save',
+      targetCancelBtn: 'Cancel',
+      targetPlaceholder: 'Target amount (Rp)',
+      targetRemaining: (amount: string) => `${amount} left to reach the goal!`,
+      targetReachedMsg: 'Awesome! Class cash goal has been reached!',
+      targetEditHint: 'Only Treasurer & Class President can edit the goal',
+      emptyHistory: 'No cash transactions recorded yet.',
     },
     kelompok: {
       badge: 'Group & Individual Spinner',
@@ -820,6 +843,7 @@ export const TRANSLATIONS = {
       accessLevelLabel: 'Access Summary',
       permissionsTitle: 'Permission Details',
       permSchedule: 'Edit Schedule, Tasks & Duty',
+      permCheckPiketTasks: 'Check Off Duty, Tasks & Post Shoutouts',
       permKas: 'Record & Delete Cash Entries',
       permSpin: 'Manage Participants & Spin Wheel',
       permPiketEdit: 'Edit Cleaning Duty Roster',
@@ -945,6 +969,10 @@ export const TRANSLATIONS = {
       denyKasDelete:
         'Access denied: Only Treasurer or Class President can delete cash entries',
       kasDeleted: 'Cash entry deleted',
+      denyKasTarget:
+        'Access denied: Only Treasurer or Class President can edit the cash goal',
+      kasTargetInvalid: 'Cash goal must be at least Rp 10,000',
+      kasTargetUpdated: 'Class Cash Goal updated!',
       denyParticipantsEdit:
         'Access denied: Only Class President can edit spin participants',
       participantsEmpty: 'Enter at least one participant name',

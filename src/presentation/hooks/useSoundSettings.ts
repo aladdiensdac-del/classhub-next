@@ -1,7 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { NavSoundStyle, playNavAudioEffect } from '@/infrastructure/services/soundEffects';
+import {
+  KasSoundType,
+  NavSoundStyle,
+  playKasAudioEffect,
+  playNavAudioEffect,
+} from '@/infrastructure/services/soundEffects';
 
 const SOUND_STORAGE_KEY = 'classhub_sound_settings_v1';
 
@@ -46,6 +51,14 @@ export function useSoundSettings() {
     playNavAudioEffect(settings.style);
   }, [settings.muted, settings.style]);
 
+  const playKasSound = useCallback(
+    (type: KasSoundType) => {
+      if (settings.muted) return;
+      playKasAudioEffect(type);
+    },
+    [settings.muted]
+  );
+
   const toggleMute = useCallback(() => {
     setSettings((prev) => {
       const nextMuted = !prev.muted;
@@ -71,5 +84,6 @@ export function useSoundSettings() {
     toggleMute,
     setSoundStyle,
     playNavSound,
+    playKasSound,
   };
 }

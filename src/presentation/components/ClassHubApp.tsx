@@ -68,6 +68,7 @@ export function ClassHubApp() {
     deleteTask,
     addTransaction,
     deleteTransaction,
+    updateKasTarget,
     addParticipants,
     removeParticipant,
     clearParticipants,
@@ -99,6 +100,7 @@ export function ClassHubApp() {
     toggleMute,
     setSoundStyle,
     playNavSound,
+    playKasSound,
   } = useSoundSettings();
   const [isCountdownOpen, setIsCountdownOpen] = useState(false);
 
@@ -262,10 +264,13 @@ export function ClassHubApp() {
           {activeTab === 'kas' && (
             <KasTab
               transactions={state.transactions}
+              kasTarget={state.kasTarget}
               canEditKas={permissions.canEditKas}
               locale={locale}
               onAddTransaction={addTransaction}
               onDeleteTransaction={deleteTransaction}
+              onUpdateKasTarget={updateKasTarget}
+              onPlayKasSound={playKasSound}
             />
           )}
 
