@@ -211,6 +211,8 @@ export function buyStreakFreezeUseCase(
   };
 }
 
+export const PROMOTION_TOP_N = 3;
+
 export function promoteLeagueUseCase(
   progress: QuizProgressState,
   currentRank: number,
@@ -220,8 +222,8 @@ export function promoteLeagueUseCase(
   if (progress.leagueTier === 'gold') {
     return { ok: false, message: t.leagueAlreadyGold };
   }
-  if (currentRank > 5) {
-    return { ok: false, message: t.leagueNeedTop5 };
+  if (currentRank > PROMOTION_TOP_N) {
+    return { ok: false, message: t.leagueNeedTop3 };
   }
 
   const nextTier: LeagueTier = progress.leagueTier === 'bronze' ? 'silver' : 'gold';

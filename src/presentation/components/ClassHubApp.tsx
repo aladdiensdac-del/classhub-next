@@ -301,6 +301,7 @@ export function ClassHubApp() {
           {activeTab === 'siswa' && (
             <SiswaTab
               students={state.students}
+              studentProfiles={state.studentProfiles}
               canEdit={permissions.canEditStudents}
               locale={locale}
               onAddStudent={addStudent}

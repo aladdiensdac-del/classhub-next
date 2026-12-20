@@ -36,7 +36,7 @@ import {
   StudentItem,
   StudentProgressProfile,
 } from '@/domain/entities/classHub';
-import { normalizeStudentKey } from '@/domain/services/formatters';
+import { buildLeagueRanking } from '@/domain/services/leagueRanking';
 import { TRANSLATIONS } from '@/domain/services/i18n';
 import {
   COMBO_BONUS_XP,
@@ -44,14 +44,15 @@ import {
   CORRECT_ANSWER_XP,
   getEffectiveHearts,
   MAX_HEARTS,
+  PROMOTION_TOP_N,
   QUIZ_TIMER_SECONDS,
   SPEED_BONUS_MIN_REMAINING_SEC,
   SPEED_BONUS_XP,
   STREAK_FREEZE_COST,
 } from '@/application/usecases/quizUseCases';
 import {
-  DAILY_QUIZ_QUESTION_COUNT,
   getDailyQuizPack,
+  TIER_QUESTION_COUNT,
 } from '@/infrastructure/data/quizQuestionBank';
 import {
   INITIAL_QUIZ_PACKS,
@@ -171,8 +172,10 @@ export function LatihanTab({
   const isAnswered = selectedOption !== null || timedOut;
   const isOnFire = combo >= COMBO_TRIGGER_COUNT;
 
+  const currentTierQuestionCount = TIER_QUESTION_COUNT[quizProgress.leagueTier];
+
   const dailyQuizPacks = INITIAL_QUIZ_PACKS.map((pack) =>
-    getDailyQuizPack(pack, todayYmd, DAILY_QUIZ_QUESTION_COUNT)
+    getDailyQuizPack(pack, todayYmd, quizProgress.leagueTier)
   );
 
   // Quiz per-question timer & total elapsed seconds tracker (no nested setState)
@@ -215,62 +218,22 @@ export function LatihanTab({
 
   // Weekly League table: every student in the class starts at 0 XP (no fake XP),
   // and XP only increases from real activity saved per student account.
-  const leagueRanking = useMemo(() => {
-    const entriesMap = new Map<
-      string,
-      { id: string; name: string; weeklyXp: number; streak: number; isUser: boolean }
-    >();
-
-    // 1. Seed all classmates from the Student Data roster starting at 0 XP & 0 streak
-    for (const student of students) {
-      const key = normalizeStudentKey(student.name);
-      entriesMap.set(key, {
-        id: key,
-        name: student.name,
-        weeklyXp: 0,
-        streak: 0,
-        isUser: key === playerId,
-      });
-    }
-
-    // 2. Overlay every real student profile (their actual separate XP & streak!)
-    for (const prof of Object.values(studentProfiles)) {
-      if (!prof.studentId) continue;
-      entriesMap.set(prof.studentId, {
-        id: prof.studentId,
-        name: prof.name,
-        weeklyXp: prof.xp,
-        streak: prof.quizProgress?.streak ?? 0,
-        isUser: prof.studentId === playerId,
-      });
-    }
-
-    // 3. Ensure current signed-in student is always present with their live XP
-    if (playerId) {
-      entriesMap.set(playerId, {
-        id: playerId,
-        name: playerName || t.youTag,
-        weeklyXp: xp,
-        streak: quizProgress.streak,
-        isUser: true,
-      });
-    }
-
-    return Array.from(entriesMap.values()).sort(
-      (a, b) =>
-        b.weeklyXp - a.weeklyXp ||
-        b.streak - a.streak ||
-        a.name.localeCompare(b.name, 'id')
-    );
-  }, [
-    students,
-    quizProgress.streak,
-    studentProfiles,
-    playerId,
-    playerName,
-    xp,
-    t.youTag,
-  ]);
+  const leagueRanking = useMemo(
+    () =>
+      buildLeagueRanking(
+        students,
+        studentProfiles,
+        playerId
+          ? {
+              id: playerId,
+              name: playerName || t.youTag,
+              xp,
+              streak: quizProgress.streak,
+            }
+          : null
+      ),
+    [students, studentProfiles, playerId, playerName, xp, quizProgress.streak, t.youTag]
+  );
 
   const userRank = leagueRanking.findIndex((m) => m.isUser) + 1;
 
@@ -504,7 +467,11 @@ export function LatihanTab({
             ) : (
               <Sparkles className="w-3.5 h-3.5 shrink-0" />
             )}
-            <span>{isDailyGoalDone ? t.dailyGoalDone : t.dailyGoalPending}</span>
+            <span>
+              {isDailyGoalDone
+                ? t.dailyGoalDone
+                : t.dailyGoalPendingCount(currentTierQuestionCount)}
+            </span>
           </p>
         </div>
 
@@ -969,7 +936,8 @@ export function LatihanTab({
                         <span className="inline-flex items-center gap-1 text-[11px] font-extrabold opacity-90">
                           <Sparkles className="w-3 h-3 shrink-0" />
                           <span>
-                            {t.questionsCount(pack.questions.length)} • {t.dailyRotatingBadge}
+                            {t.questionsCount(pack.questions.length)} •{' '}
+                            {t.tierDifficulty[quizProgress.leagueTier]}
                           </span>
                         </span>
                       </div>
@@ -986,7 +954,7 @@ export function LatihanTab({
                       onClick={() => startPack(pack, null)}
                       className="w-full py-2.5 px-3 rounded-xl bg-white dark:bg-[#1e1c19] hover:bg-[#fde047] dark:hover:bg-[#3f3312] text-[#2d2a26] dark:text-[#f5f0e6] font-extrabold text-xs sm:text-sm border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] cursor-pointer transition"
                     >
-                      {t.startQuizBtn}
+                      {t.startQuizBtn(pack.questions.length)}
                     </button>
                   </div>
                 ))}
@@ -1087,7 +1055,7 @@ export function LatihanTab({
                   </p>
                 </div>
 
-                {userRank <= 5 && quizProgress.leagueTier !== 'gold' && (
+                {userRank <= PROMOTION_TOP_N && quizProgress.leagueTier !== 'gold' && (
                   <button
                     type="button"
                     onClick={() => onPromoteLeague(userRank)}
@@ -1112,7 +1080,10 @@ export function LatihanTab({
                           : 'bg-[#f4efe6] dark:bg-[#171512] text-stone-600 dark:text-stone-400 border-stone-300 dark:border-stone-700'
                       }`}
                     >
-                      {t.tiers[tier]}
+                      <div>{t.tiers[tier]}</div>
+                      <div className="text-[10px] font-bold opacity-80 mt-0.5">
+                        {t.questionsCount(TIER_QUESTION_COUNT[tier])} • {t.tierDifficulty[tier]}
+                      </div>
                     </div>
                   );
                 })}
@@ -1124,11 +1095,11 @@ export function LatihanTab({
                 <span>{t.promotionZoneLabel}</span>
               </div>
 
-              {/* 16-Student League List */}
+              {/* Classmate League List */}
               <div className="space-y-2">
                 {leagueRanking.map((member, idx) => {
                   const rank = idx + 1;
-                  const inPromo = rank <= 5;
+                  const inPromo = rank <= PROMOTION_TOP_N;
                   return (
                     <div
                       key={member.id}

@@ -1,4 +1,10 @@
-import { QuizPack, QuizQuestion, StudyCard } from '@/domain/entities/classHub';
+import { LeagueTier, QuizPack, QuizQuestion, StudyCard } from '@/domain/entities/classHub';
+
+export const TIER_QUESTION_COUNT: Record<LeagueTier, number> = {
+  bronze: 10,
+  silver: 15,
+  gold: 20,
+};
 
 export const DAILY_QUIZ_QUESTION_COUNT = 10;
 
@@ -22,35 +28,48 @@ function createSeededRandom(seed: number): () => number {
 }
 
 /**
- * Deterministically picks `count` (default 10) questions from a pack's question pool
- * based on the current calendar date (`YYYY-MM-DD`). Every day produces a fresh set
- * and order, while classmates on the same day receive the exact same 10-question set
- * (keeping 1v1 duels fair).
+ * Deterministically picks questions from a pack's 20-question pool based on BOTH
+ * the student's current League Tier (bronze = 10 Dasar, silver = 15 Menengah,
+ * gold = 20 Lanjut/HOTS) and the current calendar date (`YYYY-MM-DD`).
+ * Moving up a league increases question count, raises difficulty, and changes the set.
  */
 export function selectDailyQuestions(
   packId: string,
   pool: QuizQuestion[],
   dateYmd: string,
-  count: number = DAILY_QUIZ_QUESTION_COUNT
+  tier: LeagueTier = 'bronze'
 ): QuizQuestion[] {
   const effectiveDate = dateYmd || '2026-12-20';
-  const rand = createSeededRandom(hashString(`${packId}::${effectiveDate}`));
-  const copy = [...pool];
+  const targetCount = TIER_QUESTION_COUNT[tier];
+
+  // Tier-biased pool:
+  // - bronze (10): focuses on the first 14 foundational/intermediate questions
+  // - silver (15): includes intermediate + advanced questions (indices 3..19 + shuffled remainder)
+  // - gold (20): full 20-question HOTS & comprehensive pool
+  const tierPool =
+    tier === 'bronze'
+      ? pool.slice(0, Math.min(14, pool.length))
+      : tier === 'silver'
+        ? [...pool.slice(3), ...pool.slice(0, 3)]
+        : [...pool];
+
+  const rand = createSeededRandom(hashString(`${packId}::${tier}::${effectiveDate}`));
+  const copy = [...tierPool];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
-  return copy.slice(0, Math.min(count, copy.length));
+  return copy.slice(0, Math.min(targetCount, copy.length));
 }
 
 export function getDailyQuizPack(
   pack: QuizPack,
   dateYmd: string,
-  count: number = DAILY_QUIZ_QUESTION_COUNT
+  tier: LeagueTier = 'bronze'
 ): QuizPack {
   return {
     ...pack,
-    questions: selectDailyQuestions(pack.id, pack.questions, dateYmd, count),
+    questions: selectDailyQuestions(pack.id, pack.questions, dateYmd, tier),
   };
 }
 
@@ -177,6 +196,41 @@ export const QUIZ_PACKS_BANK: QuizPack[] = [
         correctIndex: 1,
         explanation: 'Percepatan sentripetal (as = v²/R) selalu mengarah ke pusat lintasan lingkaran.',
       },
+      {
+        id: 'fp-16',
+        question: '[HOTS] Dua benda A (2 kg, v = 6 m/s) dan B (4 kg, diam) bertumbukan tidak lenting sama sekali. Kecepatan keduanya setelah tumbukan adalah...',
+        options: ['1 m/s', '2 m/s', '3 m/s', '4 m/s'],
+        correctIndex: 1,
+        explanation: 'Kekekalan momentum: (2×6 + 4×0) = (2+4)v′ → 12 = 6v′ → v′ = 2 m/s.',
+      },
+      {
+        id: 'fp-17',
+        question: '[HOTS] Sebuah peluru ditembakkan dengan v0 = 40 m/s dan sudut 45° (g = 10 m/s²). Jarak jangkauan maksimum horizontalnya adalah...',
+        options: ['80 m', '120 m', '160 m', '200 m'],
+        correctIndex: 2,
+        explanation: 'R = (v0² sin 90°)/g = (1600 × 1)/10 = 160 meter.',
+      },
+      {
+        id: 'fp-18',
+        question: '[HOTS] Benda 2 kg jatuh bebas dari ketinggian 20 m (g = 10 m/s²). Kecepatannya tepat saat menyentuh tanah adalah...',
+        options: ['10 m/s', '15 m/s', '20 m/s', '40 m/s'],
+        correctIndex: 2,
+        explanation: 'Kekekalan energi mekanik: v = √(2gh) = √(2×10×20) = √400 = 20 m/s.',
+      },
+      {
+        id: 'fp-19',
+        question: '[HOTS] Dua pegas identik k = 100 N/m disusun paralel lalu diberi beban 4 kg (g = 10 m/s²). Pertambahan panjang total sistem adalah...',
+        options: ['0,1 m', '0,2 m', '0,4 m', '0,8 m'],
+        correctIndex: 1,
+        explanation: 'k_paralel = 100 + 100 = 200 N/m; Δx = F/k = (4×10)/200 = 0,2 m.',
+      },
+      {
+        id: 'fp-20',
+        question: '[HOTS] Sebuah roda berjari-jari 0,5 m berputar dengan kecepatan sudut 10 rad/s. Percepatan sentripetal di tepi roda adalah...',
+        options: ['5 m/s²', '25 m/s²', '50 m/s²', '100 m/s²'],
+        correctIndex: 2,
+        explanation: 'as = ω² · R = 10² × 0,5 = 100 × 0,5 = 50 m/s².',
+      },
     ],
   },
   {
@@ -301,6 +355,41 @@ export const QUIZ_PACKS_BANK: QuizPack[] = [
         correctIndex: 1,
         explanation: 'Brønsted-Lowry mendefinisikan asam sebagai donor proton (H⁺) dan basa sebagai akseptor proton.',
       },
+      {
+        id: 'ks-16',
+        question: '[HOTS] Sebanyak 100 mL larutan NaOH 0,1 M dinetralkan tepat oleh 50 mL larutan HCl. Konsentrasi HCl tersebut adalah...',
+        options: ['0,05 M', '0,1 M', '0,2 M', '0,4 M'],
+        correctIndex: 2,
+        explanation: 'M1·V1 = M2·V2 → 0,1 × 100 = M2 × 50 → M2 = 0,2 M.',
+      },
+      {
+        id: 'ks-17',
+        question: '[HOTS] Nilai pH dari larutan Ca(OH)₂ 0,005 M (basa kuat bervalensi 2) adalah...',
+        options: ['2', '11', '12', '13'],
+        correctIndex: 2,
+        explanation: '[OH⁻] = 2 × 0,005 = 0,01 = 10⁻² M → pOH = 2 → pH = 14 - 2 = 12.',
+      },
+      {
+        id: 'ks-18',
+        question: '[HOTS] Pada reaksi N₂ + 3H₂ ⇌ 2NH₃ (ΔH = -92 kJ), jika suhu dinaikkan maka kesetimbangan akan bergeser ke...',
+        options: ['Kanan (produk)', 'Kiri (reaktan)', 'Tidak bergeser', 'Terhenti'],
+        correctIndex: 1,
+        explanation: 'Sesuai asas Le Chatelier, kenaikan suhu menggeser kesetimbangan ke arah endoterm (kiri).',
+      },
+      {
+        id: 'ks-19',
+        question: '[HOTS] Jika 4,4 gram gas CO₂ (Mr = 44) diukur pada keadaan STP, maka volumenya adalah...',
+        options: ['1,12 liter', '2,24 liter', '4,48 liter', '22,4 liter'],
+        correctIndex: 1,
+        explanation: 'n = 4,4 / 44 = 0,1 mol → V_STP = 0,1 × 22,4 = 2,24 liter.',
+      },
+      {
+        id: 'ks-20',
+        question: '[HOTS] Bilangan oksidasi atom Mn dalam ion permanganat (MnO₄⁻) adalah...',
+        options: ['+4', '+5', '+6', '+7'],
+        correctIndex: 3,
+        explanation: 'Mn + 4(-2) = -1 → Mn - 8 = -1 → Mn = +7.',
+      },
     ],
   },
   {
@@ -415,6 +504,41 @@ export const QUIZ_PACKS_BANK: QuizPack[] = [
         correctIndex: 1,
         explanation: 'Karena i = √(-1), maka i² = -1.',
       },
+      {
+        id: 'mt-16',
+        question: '[HOTS] Nilai maksimum dari fungsi f(x) = -x² + 6x - 5 adalah...',
+        options: ['3', '4', '5', '9'],
+        correctIndex: 1,
+        explanation: "f'(x) = -2x + 6 = 0 → x = 3; f(3) = -9 + 18 - 5 = 4.",
+      },
+      {
+        id: 'mt-17',
+        question: '[HOTS] Jika matriks A = [[2, 1], [5, 3]], maka determinan dari matriks invers A⁻¹ adalah...',
+        options: ['1', '2', '3', '1/6'],
+        correctIndex: 0,
+        explanation: 'det(A) = (2×3) - (1×5) = 1, maka det(A⁻¹) = 1 / det(A) = 1.',
+      },
+      {
+        id: 'mt-18',
+        question: '[HOTS] Nilai dari lim (x → ∞) (4x² + 3x - 1) / (2x² - 5x + 7) adalah...',
+        options: ['0', '1', '2', '4'],
+        correctIndex: 2,
+        explanation: 'Untuk pangkat tertinggi sama, limit tak hingga adalah rasio koefisien pangkat tertinggi: 4 / 2 = 2.',
+      },
+      {
+        id: 'mt-19',
+        question: '[HOTS] Jika f(x) = (2x + 1)³, maka nilai turunan f\'(1) dengan aturan rantai adalah...',
+        options: ['18', '27', '54', '81'],
+        correctIndex: 2,
+        explanation: "f'(x) = 3(2x + 1)² · 2 = 6(2x + 1)² → f'(1) = 6 × 3² = 54.",
+      },
+      {
+        id: 'mt-20',
+        question: '[HOTS] Dua vektor u = (2, k) dan v = (6, -3) saling tegak lurus. Nilai k adalah...',
+        options: ['2', '3', '4', '-4'],
+        correctIndex: 2,
+        explanation: 'Tegak lurus berarti u · v = 0 → 12 - 3k = 0 → k = 4.',
+      },
     ],
   },
   {
@@ -528,6 +652,41 @@ export const QUIZ_PACKS_BANK: QuizPack[] = [
         options: ['Parasitisme', 'Komensalisme', 'Mutualisme', 'Kompetisi'],
         correctIndex: 2,
         explanation: 'Keduanya saling diuntungkan: bakteri mengikat nitrogen bagi tanaman dan mendapat nutrisi dari akar.',
+      },
+      {
+        id: 'bio-16',
+        question: '[HOTS] Jika rantai template DNA memiliki urutan 3′-ATG CCA-5′, maka urutan kodon mRNA hasil transkripsi adalah...',
+        options: ['5′-UAC GGU-3′', '5′-TAC GGT-3′', '5′-AUG CCA-3′', '5′-UAG CCU-3′'],
+        correctIndex: 0,
+        explanation: 'Transkripsi pasangan basa DNA→mRNA: A→U, T→A, G→C, C→G sehingga menjadi 5′-UAC GGU-3′.',
+      },
+      {
+        id: 'bio-17',
+        question: '[HOTS] Persilangan monohibrid dominan penuh antara dua individu heterozigot (Bb × Bb) menghasilkan rasio fenotipe...',
+        options: ['1 : 1', '3 : 1', '1 : 2 : 1', '9 : 3 : 3 : 1'],
+        correctIndex: 1,
+        explanation: 'Genotipe BB, Bb, Bb (dominan = 3) dan bb (resesif = 1) sehingga rasio fenotipe 3 : 1.',
+      },
+      {
+        id: 'bio-18',
+        question: '[HOTS] Tahap respirasi aerob yang menghasilkan jumlah ATP terbanyak adalah...',
+        options: ['Glikolisis', 'Dekarboksilasi oksidatif', 'Siklus Krebs', 'Rantai transpor elektron'],
+        correctIndex: 3,
+        explanation: 'Rantai transpor elektron di krista mitokondria menghasilkan sekitar 32–34 ATP dari NADH dan FADH₂.',
+      },
+      {
+        id: 'bio-19',
+        question: '[HOTS] Apabila sel tumbuhan direndam dalam larutan gula yang sangat pekat (hipertonik), peristiwa yang terjadi adalah...',
+        options: ['Turgid', 'Plasmolisis', 'Hemolisis', 'Lisis'],
+        correctIndex: 1,
+        explanation: 'Air keluar dari vakuola secara osmosis sehingga membran plasma terlepas dari dinding sel (plasmolisis).',
+      },
+      {
+        id: 'bio-20',
+        question: '[HOTS] Kelainan genetik buta warna terpaut kromosom X resesif (Xᶜ). Anak laki-laki dari ibu karier (XᶜX) dan ayah normal (XY) memiliki peluang buta warna sebesar...',
+        options: ['0%', '25%', '50%', '100%'],
+        correctIndex: 2,
+        explanation: 'Anak laki-laki menerima Y dari ayah dan X atau Xᶜ dari ibu (50% XᶜY buta warna, 50% XY normal).',
       },
     ],
   },
@@ -647,6 +806,41 @@ export const QUIZ_PACKS_BANK: QuizPack[] = [
         options: ['is going to', 'was going to', 'has been', 'were'],
         correctIndex: 0,
         explanation: 'Use "be going to" for predictions based on visible present evidence ("dark clouds").',
+      },
+      {
+        id: 'en-16',
+        question: '[HOTS] Had she studied harder for the midterm, she _____ a much higher score.',
+        options: ['will achieve', 'would achieve', 'would have achieved', 'achieved'],
+        correctIndex: 2,
+        explanation: 'Inverted Third Conditional ("Had she + V3, ... would have + V3") expresses an unreal past result.',
+      },
+      {
+        id: 'en-17',
+        question: '[HOTS] Not only _____ the physics contest, but she also broke the school record.',
+        options: ['she won', 'did she win', 'won she', 'has she win'],
+        correctIndex: 1,
+        explanation: 'Negative adverbials ("Not only") at the start of a clause require subject-auxiliary inversion: "did she win".',
+      },
+      {
+        id: 'en-18',
+        question: '[HOTS] The committee recommended that every student _____ the lab safety briefing.',
+        options: ['attends', 'attend', 'attended', 'attending'],
+        correctIndex: 1,
+        explanation: 'Subjunctive mood after "recommend that" uses the bare infinitive ("attend") regardless of subject.',
+      },
+      {
+        id: 'en-19',
+        question: '[HOTS] Despite _____ exhausted after the tournament, the team stayed to clean the field.',
+        options: ['they were', 'being', 'were', 'to be'],
+        correctIndex: 1,
+        explanation: '"Despite" is a preposition and must be followed by a noun phrase or gerund ("being exhausted").',
+      },
+      {
+        id: 'en-20',
+        question: '[HOTS] Which word best replaces "mitigate" in: "Planting trees helps mitigate urban heat"?',
+        options: ['Worsen', 'Alleviate', 'Ignore', 'Duplicate'],
+        correctIndex: 1,
+        explanation: '"Mitigate" and "alleviate" both mean to make something less severe or intense.',
       },
     ],
   },

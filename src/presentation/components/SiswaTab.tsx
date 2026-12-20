@@ -2,6 +2,9 @@
 
 import { FormEvent, useMemo, useState } from 'react';
 import {
+  Award,
+  Crown,
+  Flame,
   GraduationCap,
   Hash,
   Lock,
@@ -13,17 +16,22 @@ import {
   Users,
   Venus,
   X,
+  Zap,
 } from 'lucide-react';
 import {
   Gender,
   Locale,
   StudentInput,
   StudentItem,
+  StudentProgressProfile,
 } from '@/domain/entities/classHub';
+import { normalizeStudentKey } from '@/domain/services/formatters';
+import { buildStudentTitleMap } from '@/domain/services/leagueRanking';
 import { TRANSLATIONS } from '@/domain/services/i18n';
 
 interface SiswaTabProps {
   students: StudentItem[];
+  studentProfiles: Record<string, StudentProgressProfile>;
   canEdit: boolean;
   locale: Locale;
   onAddStudent: (input: StudentInput) => boolean;
@@ -35,6 +43,7 @@ type GenderFilter = 'all' | Gender;
 
 export function SiswaTab({
   students,
+  studentProfiles,
   canEdit,
   locale,
   onAddStudent,
@@ -42,6 +51,11 @@ export function SiswaTab({
   onDeleteStudent,
 }: SiswaTabProps) {
   const t = TRANSLATIONS[locale].siswa;
+
+  const titleMap = useMemo(
+    () => buildStudentTitleMap(students, studentProfiles),
+    [students, studentProfiles]
+  );
 
   const [search, setSearch] = useState('');
   const [genderFilter, setGenderFilter] = useState<GenderFilter>('all');
@@ -308,43 +322,87 @@ export function SiswaTab({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {filteredStudents.map((student, idx) => {
               const isMale = student.gender === 'L';
+              const rankInfo = titleMap[normalizeStudentKey(student.name)];
+              const titleRank = rankInfo?.titleRank ?? null;
+              const studentXp = rankInfo?.xp ?? 0;
+
               return (
                 <div
                   key={student.id}
-                  className="min-w-0 overflow-hidden p-3.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] bg-[#fffdf9] dark:bg-[#24211d] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] flex flex-col justify-between gap-2.5"
+                  className={`min-w-0 overflow-hidden p-3.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] flex flex-col justify-between gap-2.5 ${
+                    titleRank === 1
+                      ? 'bg-[#fef9c3] dark:bg-[#362c11]'
+                      : titleRank === 2
+                        ? 'bg-[#e0f2fe] dark:bg-[#132938]'
+                        : titleRank === 3
+                          ? 'bg-[#dcfce7] dark:bg-[#132e20]'
+                          : 'bg-[#fffdf9] dark:bg-[#24211d]'
+                  }`}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-start gap-2.5 min-w-0">
-                      <span className="w-6 h-6 rounded-lg bg-[#fde047] text-[#2d2a26] border border-[#2d2a26] text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
-                        {idx + 1}
-                      </span>
-                      <div className="min-w-0">
-                        <h3 className="text-sm font-bold text-[#2d2a26] dark:text-[#f5f0e6] truncate">
-                          {student.name}
-                        </h3>
-                        <p className="inline-flex items-center gap-1 font-note text-xs font-bold text-stone-600 dark:text-stone-400 mt-0.5">
-                          <Hash className="w-3 h-3 shrink-0" />
-                          <span>
-                            {t.nisLabel} {student.nis}
-                          </span>
-                        </p>
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <span className="w-6 h-6 rounded-lg bg-[#fde047] text-[#2d2a26] border border-[#2d2a26] text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                          {idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-bold text-[#2d2a26] dark:text-[#f5f0e6] truncate">
+                            {student.name}
+                          </h3>
+                          <p className="inline-flex items-center gap-1 font-note text-xs font-bold text-stone-600 dark:text-stone-400 mt-0.5">
+                            <Hash className="w-3 h-3 shrink-0" />
+                            <span>
+                              {t.nisLabel} {student.nis}
+                            </span>
+                          </p>
+                        </div>
                       </div>
+
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border border-[#2d2a26] dark:border-[#e7decb] shrink-0 ${
+                          isMale
+                            ? 'bg-[#bae6fd] dark:bg-sky-900 text-[#2d2a26] dark:text-sky-100'
+                            : 'bg-[#fbcfe8] dark:bg-pink-900 text-[#2d2a26] dark:text-pink-100'
+                        }`}
+                      >
+                        {isMale ? (
+                          <Mars className="w-3 h-3 shrink-0" />
+                        ) : (
+                          <Venus className="w-3 h-3 shrink-0" />
+                        )}
+                        <span>{isMale ? t.genderShortMale : t.genderShortFemale}</span>
+                      </span>
                     </div>
 
-                    <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border border-[#2d2a26] dark:border-[#e7decb] shrink-0 ${
-                        isMale
-                          ? 'bg-[#bae6fd] dark:bg-sky-900 text-[#2d2a26] dark:text-sky-100'
-                          : 'bg-[#fbcfe8] dark:bg-pink-900 text-[#2d2a26] dark:text-pink-100'
-                      }`}
-                    >
-                      {isMale ? (
-                        <Mars className="w-3 h-3 shrink-0" />
-                      ) : (
-                        <Venus className="w-3 h-3 shrink-0" />
-                      )}
-                      <span>{isMale ? t.genderShortMale : t.genderShortFemale}</span>
-                    </span>
+                    {/* Dynamic League Badges & XP */}
+                    {(titleRank !== null || studentXp > 0) && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {titleRank === 1 && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#fde047] text-[#2d2a26] border border-[#2d2a26] shadow-[1px_1px_0px_#2d2a26]">
+                            <Crown className="w-3 h-3 text-amber-700 shrink-0" />
+                            <span>#1 {t.titles.rank1}</span>
+                          </span>
+                        )}
+                        {titleRank === 2 && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#bae6fd] text-[#2d2a26] border border-[#2d2a26] shadow-[1px_1px_0px_#2d2a26]">
+                            <Flame className="w-3 h-3 text-orange-600 shrink-0" />
+                            <span>#2 {t.titles.rank2}</span>
+                          </span>
+                        )}
+                        {titleRank === 3 && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#bbf7d0] text-[#2d2a26] border border-[#2d2a26] shadow-[1px_1px_0px_#2d2a26]">
+                            <Award className="w-3 h-3 text-emerald-700 shrink-0" />
+                            <span>#3 {t.titles.rank3}</span>
+                          </span>
+                        )}
+                        {studentXp > 0 && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white dark:bg-[#1e1c19] text-[#2d2a26] dark:text-[#f5f0e6] border border-[#2d2a26] dark:border-[#e7decb]">
+                            <Zap className="w-3 h-3 text-amber-500 shrink-0" />
+                            <span>{studentXp} XP</span>
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {canEdit && (
