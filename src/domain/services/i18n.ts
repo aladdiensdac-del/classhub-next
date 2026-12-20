@@ -130,8 +130,8 @@ export const TRANSLATIONS = {
     auth: {
       title: 'Masuk ClassHub XI IPA',
       schoolName: 'SMA Muhammadiyah 1 Sleman',
-      emailLabel: 'Nama Siswa (+ Peran opsional)',
-      emailPlaceholder: 'Contoh: Budi - Ketua Kelas, Siti (Bendahara), atau Andi',
+      emailLabel: 'Nama',
+      emailPlaceholder: 'Silahkan masukan nama',
       roleHint:
         'Tambahkan "Ketua", "Bendahara", atau "Sekretaris" di belakang nama untuk akses pengurus. Tanpa peran otomatis menjadi Murid.',
       detectedNamePrefix: 'Masuk sebagai:',
@@ -652,8 +652,8 @@ export const TRANSLATIONS = {
     auth: {
       title: 'Sign In to ClassHub XI IPA',
       schoolName: 'SMA Muhammadiyah 1 Sleman',
-      emailLabel: 'Student Name (+ optional Role)',
-      emailPlaceholder: 'e.g. Budi - Ketua Kelas, Siti (Bendahara), or Andi',
+      emailLabel: 'Name',
+      emailPlaceholder: 'Please enter your name',
       roleHint:
         'Add "Ketua", "Bendahara", or "Sekretaris" after your name for officer access. Without a role keyword, you sign in as a Student.',
       detectedNamePrefix: 'Signing in as:',
