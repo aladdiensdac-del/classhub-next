@@ -310,6 +310,7 @@ export function ClassHubApp() {
               onUpdateStudent={updateStudent}
               onUpdateStudentProfileMeta={updateStudentProfileMeta}
               onDeleteStudent={deleteStudent}
+              onNotify={showToast}
             />
           )}
 

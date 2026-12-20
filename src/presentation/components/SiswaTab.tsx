@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useMemo, useState } from 'react';
+import Image from 'next/image';
 import {
   Award,
   Crown,
@@ -31,6 +32,28 @@ import { normalizeStudentKey } from '@/domain/services/formatters';
 import { buildStudentTitleMap } from '@/domain/services/leagueRanking';
 import { TRANSLATIONS } from '@/domain/services/i18n';
 import { StudentProfileModal } from '@/presentation/components/StudentProfileModal';
+import { useProfilePhoto } from '@/presentation/hooks/useProfilePhoto';
+
+function StudentCardBadge({ name, index }: { name: string; index: number }) {
+  const { photoUrl } = useProfilePhoto(normalizeStudentKey(name));
+  if (photoUrl) {
+    return (
+      <Image
+        src={photoUrl}
+        alt={name}
+        width={28}
+        height={28}
+        unoptimized
+        className="w-7 h-7 rounded-lg object-cover border border-[#142688] dark:border-[#FACC15] shrink-0 mt-0.5"
+      />
+    );
+  }
+  return (
+    <span className="w-6 h-6 rounded-lg bg-[#FACC15] text-[#0A1128] border border-[#142688] text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+      {index + 1}
+    </span>
+  );
+}
 
 interface SiswaTabProps {
   students: StudentItem[];
@@ -42,6 +65,7 @@ interface SiswaTabProps {
   onUpdateStudent: (id: number, input: StudentInput) => boolean;
   onUpdateStudentProfileMeta: (id: number, input: StudentProfileMetaInput) => boolean;
   onDeleteStudent: (id: number) => void;
+  onNotify: (message: string, variant?: 'success' | 'error') => void;
 }
 
 type GenderFilter = 'all' | Gender;
@@ -56,6 +80,7 @@ export function SiswaTab({
   onUpdateStudent,
   onUpdateStudentProfileMeta,
   onDeleteStudent,
+  onNotify,
 }: SiswaTabProps) {
   const t = TRANSLATIONS[locale].siswa;
 
@@ -373,9 +398,7 @@ export function SiswaTab({
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-start gap-2.5 min-w-0">
-                        <span className="w-6 h-6 rounded-lg bg-[#fde047] text-[#2d2a26] border border-[#2d2a26] text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
-                          {idx + 1}
-                        </span>
+                        <StudentCardBadge name={student.name} index={idx} />
                         <div className="min-w-0">
                           <h3 className="text-sm font-bold text-[#2d2a26] dark:text-[#f5f0e6] truncate">
                             {student.name}
@@ -483,6 +506,7 @@ export function SiswaTab({
         locale={locale}
         onClose={() => setSelectedStudentId(null)}
         onSaveMeta={onUpdateStudentProfileMeta}
+        onNotify={onNotify}
       />
     </section>
   );

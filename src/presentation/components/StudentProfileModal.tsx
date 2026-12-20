@@ -1,20 +1,24 @@
 'use client';
 
-import { FormEvent, useEffect, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Award,
+  Camera,
   Check,
   Crown,
   Disc3,
   Flame,
   GraduationCap,
   Hash,
+  LoaderCircle,
   Lock,
   Mars,
   Music2,
   Pencil,
   Quote,
+  Trash2,
   Trophy,
   Venus,
   X,
@@ -25,8 +29,10 @@ import {
   StudentItem,
   StudentProfileMetaInput,
 } from '@/domain/entities/classHub';
+import { normalizeStudentKey } from '@/domain/services/formatters';
 import { StudentTitleInfo } from '@/domain/services/leagueRanking';
 import { TRANSLATIONS } from '@/domain/services/i18n';
+import { useProfilePhoto } from '@/presentation/hooks/useProfilePhoto';
 
 interface StudentProfileModalProps {
   student: StudentItem | null;
@@ -35,6 +41,7 @@ interface StudentProfileModalProps {
   locale: Locale;
   onClose: () => void;
   onSaveMeta: (id: number, input: StudentProfileMetaInput) => boolean;
+  onNotify: (message: string, variant?: 'success' | 'error') => void;
 }
 
 function getInitials(name: string): string {
@@ -51,13 +58,38 @@ export function StudentProfileModal({
   locale,
   onClose,
   onSaveMeta,
+  onNotify,
 }: StudentProfileModalProps) {
   const t = TRANSLATIONS[locale].siswa;
+  const akunT = TRANSLATIONS[locale].akun;
   const pm = t.profileModal;
+
+  const studentKey = student ? normalizeStudentKey(student.name) : null;
+  const { photoUrl, uploadPhoto, removePhoto } = useProfilePhoto(studentKey);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
 
   const [isEditing, setIsEditing] = useState(false);
   const [bioDraft, setBioDraft] = useState('');
   const [songDraft, setSongDraft] = useState('');
+
+  const handlePhotoFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || isUploadingPhoto) return;
+    setIsUploadingPhoto(true);
+    try {
+      const res = await uploadPhoto(file, locale);
+      onNotify(res.message, res.ok ? 'success' : 'error');
+    } finally {
+      setIsUploadingPhoto(false);
+    }
+  };
+
+  const handleRemoveStudentPhoto = () => {
+    const res = removePhoto(locale);
+    onNotify(res.message, res.ok ? 'success' : 'error');
+  };
 
   useEffect(() => {
     if (!student) return;
@@ -180,14 +212,67 @@ export function StudentProfileModal({
 
             {/* Profile Header (Polaroid / ID Card Style) */}
             <div className="flex items-start gap-3.5">
-              <div
-                className={`w-16 h-16 sm:w-18 sm:h-18 rounded-2xl border-2 border-[#142688] dark:border-[#FACC15] shadow-[3px_3px_0px_#142688] dark:shadow-[3px_3px_0px_#040814] flex items-center justify-center shrink-0 -rotate-2 font-handwriting text-2xl sm:text-3xl font-bold ${
-                  isMale
-                    ? 'bg-[#DBEAFE] dark:bg-[#0F2747] text-[#142688] dark:text-[#BAE6FD]'
-                    : 'bg-[#FFE4E6] dark:bg-[#2A1424] text-rose-800 dark:text-[#FECDD3]'
-                }`}
-              >
-                {getInitials(student.name)}
+              <div className="relative shrink-0">
+                <div
+                  className={`w-18 h-18 sm:w-20 sm:h-20 rounded-2xl border-2 border-[#142688] dark:border-[#FACC15] shadow-[3px_3px_0px_#142688] dark:shadow-[3px_3px_0px_#040814] flex items-center justify-center overflow-hidden -rotate-2 font-handwriting text-2xl sm:text-3xl font-bold ${
+                    photoUrl
+                      ? 'bg-white dark:bg-[#0A1128]'
+                      : isMale
+                        ? 'bg-[#DBEAFE] dark:bg-[#0F2747] text-[#142688] dark:text-[#BAE6FD]'
+                        : 'bg-[#FFE4E6] dark:bg-[#2A1424] text-rose-800 dark:text-[#FECDD3]'
+                  }`}
+                >
+                  {photoUrl ? (
+                    <Image
+                      src={photoUrl}
+                      alt={student.name}
+                      width={80}
+                      height={80}
+                      unoptimized
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    getInitials(student.name)
+                  )}
+                </div>
+
+                {canEditMeta && (
+                  <>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handlePhotoFileChange}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={isUploadingPhoto}
+                      onClick={() => fileInputRef.current?.click()}
+                      aria-label={photoUrl ? akunT.changePhotoBtn : akunT.uploadPhotoBtn}
+                      title={photoUrl ? akunT.changePhotoBtn : akunT.uploadPhotoBtn}
+                      className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-lg bg-[#FACC15] hover:bg-[#EAB308] text-[#0A1128] border-2 border-[#142688] shadow-[2px_2px_0px_#142688] flex items-center justify-center cursor-pointer transition disabled:opacity-60"
+                    >
+                      {isUploadingPhoto ? (
+                        <LoaderCircle className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Camera className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                    {photoUrl && (
+                      <button
+                        type="button"
+                        disabled={isUploadingPhoto}
+                        onClick={handleRemoveStudentPhoto}
+                        aria-label={akunT.removePhotoBtn}
+                        title={akunT.removePhotoBtn}
+                        className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-lg bg-white dark:bg-[#111D3B] hover:bg-rose-100 dark:hover:bg-rose-950 text-rose-600 dark:text-rose-300 border border-[#142688] dark:border-[#2E5BFF] flex items-center justify-center cursor-pointer transition disabled:opacity-60"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    )}
+                  </>
+                )}
               </div>
 
               <div className="min-w-0 flex-1 space-y-1.5">
