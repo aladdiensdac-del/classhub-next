@@ -302,10 +302,10 @@ export function Sidebar({
             ) : (
               <RoleIcon role={user?.role ?? 'siswa'} className="w-5 h-5 shrink-0" />
             )}
-            <span>{permissions.roleLabel}</span>
+            <span className="truncate">{user?.name ?? permissions.roleLabel}</span>
           </p>
           <p className="font-note text-xs opacity-85 truncate">
-            {user?.email ?? t.notSignedIn}
+            {user ? permissions.roleLabel : t.notSignedIn}
           </p>
           <p className="text-[11px] font-semibold pt-1 border-t border-[#2d2a26]/20 dark:border-sky-300/20">
             {getRoleAccessSummary(permissions, locale)}

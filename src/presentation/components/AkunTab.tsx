@@ -159,8 +159,11 @@ export function AkunTab({
                   {t.roleLabel}
                 </p>
                 <h3 className="font-handwriting text-2xl sm:text-3xl font-bold text-[#2d2a26] dark:text-[#f5f0e6] leading-tight truncate">
-                  {permissions.roleLabel}
+                  {user?.name ?? permissions.roleLabel}
                 </h3>
+                <p className="text-xs font-bold text-stone-600 dark:text-stone-300">
+                  {permissions.roleLabel}
+                </p>
                 <div className="flex flex-wrap items-center gap-2 mt-2">
                   <input
                     ref={fileInputRef}

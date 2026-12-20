@@ -47,6 +47,7 @@ export function ClassHubApp() {
   const {
     state,
     user,
+    activeProfile,
     permissions,
     activeTab,
     setActiveTab,
@@ -93,7 +94,7 @@ export function ClassHubApp() {
   } = useClassHub(locale);
 
   const { theme, toggleTheme, mounted } = useTheme();
-  const { photoUrl, uploadPhoto, removePhoto } = useProfilePhoto(user?.email ?? null);
+  const { photoUrl, uploadPhoto, removePhoto } = useProfilePhoto(user?.id ?? null);
   const {
     muted: soundMuted,
     soundStyle,
@@ -162,6 +163,7 @@ export function ClassHubApp() {
       <AuthModal
         isOpen={user === null}
         locale={locale}
+        students={state.students}
         onChangeLocale={handleChangeLocale}
         onLogin={login}
       />
@@ -215,10 +217,10 @@ export function ClassHubApp() {
               tasks={state.tasks}
               students={state.students}
               countdownEvents={state.countdownEvents}
-              xp={state.xp}
+              xp={activeProfile.xp}
               moodCheckIns={state.moodCheckIns}
               shoutouts={state.shoutouts}
-              userEmail={user?.email ?? ''}
+              userEmail={user?.id ?? ''}
               canEdit={permissions.canEditScheduleAndTasks}
               canEditPiketSchedule={permissions.canEditAll}
               locale={locale}
@@ -244,9 +246,11 @@ export function ClassHubApp() {
 
           {activeTab === 'latihan' && (
             <LatihanTab
-              xp={state.xp}
-              quizProgress={state.quizProgress}
-              playerName={permissions.roleLabel}
+              xp={activeProfile.xp}
+              quizProgress={activeProfile.quizProgress}
+              studentProfiles={state.studentProfiles}
+              playerId={user?.id ?? ''}
+              playerName={user?.name ?? permissions.roleLabel}
               locale={locale}
               mounted={mounted}
               nowMs={nowMs}
@@ -334,7 +338,7 @@ export function ClassHubApp() {
             activeTab={activeTab}
             locale={locale}
             countdownBadge={nextCountdownBadge}
-            latihanBadge={`${state.xp} XP`}
+            latihanBadge={`${activeProfile.xp} XP`}
             onSelectTab={handleSelectTab}
             onOpenCountdown={() => setIsCountdownOpen(true)}
             onNavSound={playNavSound}

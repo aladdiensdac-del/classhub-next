@@ -24,13 +24,13 @@ const ROLE_LABELS: Record<Locale, Record<UserRole, string>> = {
     ketua: 'Ketua Kelas',
     bendahara: 'Bendahara',
     sekretaris: 'Sekretaris',
-    siswa: 'Siswa (Lihat)',
+    siswa: 'Murid',
   },
   en: {
     ketua: 'Class President',
     bendahara: 'Treasurer',
     sekretaris: 'Secretary',
-    siswa: 'Student (View)',
+    siswa: 'Student',
   },
 };
 
@@ -130,11 +130,15 @@ export const TRANSLATIONS = {
     auth: {
       title: 'Masuk ClassHub XI IPA',
       schoolName: 'SMA Muhammadiyah 1 Sleman',
-      emailLabel: 'Email / Akun Kelas',
-      emailPlaceholder: 'ketua@ / bendahara@ / sekretaris@ / siswa@',
+      emailLabel: 'Nama Siswa (+ Peran opsional)',
+      emailPlaceholder: 'Contoh: Budi - Ketua Kelas, Siti (Bendahara), atau Andi',
+      roleHint:
+        'Tambahkan "Ketua", "Bendahara", atau "Sekretaris" di belakang nama untuk akses pengurus. Tanpa peran otomatis menjadi Murid.',
+      detectedNamePrefix: 'Masuk sebagai:',
+      appendRoleTitle: 'Tambah peran di belakang nama (opsional):',
       passwordLabel: 'Password',
       submitButton: 'Masuk ke Ruang Kelas',
-      quickSelectTitle: 'Pilih cepat akun uji coba:',
+      quickSelectTitle: 'Atau pilih cepat nama dari daftar siswa:',
       quickAccounts: {
         ketua: { label: 'Ketua Kelas', desc: 'Akses penuh semua fitur' },
         bendahara: { label: 'Bendahara', desc: 'Edit Buku Kas' },
@@ -409,7 +413,7 @@ export const TRANSLATIONS = {
       languageChanged: 'Bahasa diubah ke Bahasa Indonesia',
       loggedOut: 'Anda telah keluar dari akun',
       openingDay: (dayLabel: string) => `Membuka jadwal hari ${dayLabel}`,
-      emptyEmail: 'Email tidak boleh kosong',
+      emptyEmail: 'Nama siswa tidak boleh kosong',
       loginSuccess: (roleLabel: string) => `Berhasil masuk sebagai ${roleLabel}!`,
       denyPiket:
         'Akses ditolak: Hanya Sekretaris atau Ketua Kelas yang dapat mengubah piket',
@@ -648,11 +652,15 @@ export const TRANSLATIONS = {
     auth: {
       title: 'Sign In to ClassHub XI IPA',
       schoolName: 'SMA Muhammadiyah 1 Sleman',
-      emailLabel: 'Class Email / Account',
-      emailPlaceholder: 'ketua@ / bendahara@ / sekretaris@ / siswa@',
+      emailLabel: 'Student Name (+ optional Role)',
+      emailPlaceholder: 'e.g. Budi - Ketua Kelas, Siti (Bendahara), or Andi',
+      roleHint:
+        'Add "Ketua", "Bendahara", or "Sekretaris" after your name for officer access. Without a role keyword, you sign in as a Student.',
+      detectedNamePrefix: 'Signing in as:',
+      appendRoleTitle: 'Append role after name (optional):',
       passwordLabel: 'Password',
       submitButton: 'Enter Classroom',
-      quickSelectTitle: 'Quick select a demo account:',
+      quickSelectTitle: 'Or quick-pick a name from the student roster:',
       quickAccounts: {
         ketua: { label: 'Class President', desc: 'Full access to all features' },
         bendahara: { label: 'Treasurer', desc: 'Manage Cash Book' },
@@ -926,7 +934,7 @@ export const TRANSLATIONS = {
       languageChanged: 'Language switched to English',
       loggedOut: 'You have been signed out',
       openingDay: (dayLabel: string) => `Viewing ${dayLabel}'s schedule`,
-      emptyEmail: 'Email cannot be empty',
+      emptyEmail: 'Student name cannot be empty',
       loginSuccess: (roleLabel: string) => `Signed in as ${roleLabel}!`,
       denyPiket:
         'Access denied: Only Secretary or Class President can update cleaning duty',

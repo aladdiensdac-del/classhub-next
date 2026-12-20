@@ -34,6 +34,8 @@ export interface CountdownInput {
 }
 
 export interface AuthUser {
+  id: string;
+  name: string;
   email: string;
   role: UserRole;
 }
@@ -192,6 +194,13 @@ export interface QuizProgressState {
   completedPacksCount: number;
 }
 
+export interface StudentProgressProfile {
+  studentId: string;
+  name: string;
+  xp: number;
+  quizProgress: QuizProgressState;
+}
+
 export interface ClassHubState {
   schedule: WeeklySchedule;
   tasks: TaskItem[];
@@ -207,4 +216,5 @@ export interface ClassHubState {
   moodCheckIns: MoodCheckIn[];
   shoutouts: ShoutoutItem[];
   quizProgress: QuizProgressState;
+  studentProfiles: Record<string, StudentProgressProfile>;
 }

@@ -59,6 +59,102 @@ export function calculateKasSummary(transactions: TransactionItem[]): KasSummary
   };
 }
 
+export function normalizeStudentKey(name: string): string {
+  const cleaned = name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+  return cleaned || 'murid';
+}
+
+export function parseLoginIdentity(rawInput: string): {
+  id: string;
+  name: string;
+  role: UserRole;
+} | null {
+  const trimmed = rawInput.trim().replace(/\s+/g, ' ');
+  if (!trimmed) return null;
+
+  // Support legacy email-style login gracefully (e.g. ketua@kelas.sch.id)
+  if (trimmed.includes('@')) {
+    const localPart = trimmed.split('@')[0] || 'Murid';
+    const role = resolveUserRole(trimmed);
+    const cleanName = localPart
+      .replace(/[._-]+/g, ' ')
+      .replace(/\b\w/g, (c) => c.toUpperCase())
+      .trim();
+    return {
+      id: normalizeStudentKey(cleanName),
+      name: cleanName || 'Murid',
+      role,
+    };
+  }
+
+  // Detect role keyword at the end:
+  // Examples: "Budi - Ketua Kelas", "Siti (Bendahara)", "Andi Sekretaris", "Rafi - Murid"
+  const roleSuffixRegex =
+    /(?:(?:\s*[-–—|:/,]\s*|\s*\(\s*|\s+))(ketua(?:\s+kelas)?|bendahara(?:\s+kelas)?|sekretaris(?:\s+kelas)?|sekertaris(?:\s+kelas)?|murid|siswa)\s*\)?$/i;
+
+  let role: UserRole = 'siswa';
+  let cleanName = trimmed;
+
+  const match = trimmed.match(roleSuffixRegex);
+  if (match && match.index !== undefined) {
+    const keyword = match[1].toLowerCase();
+    if (keyword.startsWith('ketua')) {
+      role = 'ketua';
+    } else if (keyword.startsWith('bendahara')) {
+      role = 'bendahara';
+    } else if (keyword.startsWith('sekretaris') || keyword.startsWith('sekertaris')) {
+      role = 'sekretaris';
+    } else {
+      role = 'siswa';
+    }
+    cleanName = trimmed
+      .slice(0, match.index)
+      .replace(/[\s\-–—|:/,(]+$/g, '')
+      .trim();
+  } else {
+    // Also handle standalone role text (e.g. just "Ketua Kelas")
+    const lower = trimmed.toLowerCase();
+    if (lower === 'ketua' || lower === 'ketua kelas') {
+      role = 'ketua';
+      cleanName = 'Ketua Kelas';
+    } else if (lower === 'bendahara' || lower === 'bendahara kelas') {
+      role = 'bendahara';
+      cleanName = 'Bendahara';
+    } else if (
+      lower === 'sekretaris' ||
+      lower === 'sekertaris' ||
+      lower === 'sekretaris kelas' ||
+      lower === 'sekertaris kelas'
+    ) {
+      role = 'sekretaris';
+      cleanName = 'Sekretaris';
+    }
+  }
+
+  if (!cleanName) {
+    cleanName =
+      role === 'ketua'
+        ? 'Ketua Kelas'
+        : role === 'bendahara'
+          ? 'Bendahara'
+          : role === 'sekretaris'
+            ? 'Sekretaris'
+            : 'Murid';
+  }
+
+  return {
+    id: normalizeStudentKey(cleanName),
+    name: cleanName,
+    role,
+  };
+}
+
 export function resolveUserRole(email: string): UserRole {
   const normalized = email.trim().toLowerCase();
   if (normalized.includes('ketua') || normalized.includes('admin')) {

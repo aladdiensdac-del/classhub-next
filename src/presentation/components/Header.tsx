@@ -89,7 +89,9 @@ export function Header({
             ) : (
               <RoleIcon role={role} className="w-3.5 h-3.5 shrink-0" />
             )}
-            <span>{permissions.roleLabel}</span>
+            <span className="max-w-[140px] truncate">
+              {user?.name ? `${user.name} • ${permissions.roleLabel}` : permissions.roleLabel}
+            </span>
           </span>
 
           <div className="relative">

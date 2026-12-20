@@ -19,7 +19,10 @@ import {
   UserRole,
   WeeklySchedule,
 } from '@/domain/entities/classHub';
-import { getRolePermissions, resolveUserRole } from '@/domain/services/formatters';
+import {
+  getRolePermissions,
+  parseLoginIdentity,
+} from '@/domain/services/formatters';
 import { getDayLabel, getRoleLabel, TRANSLATIONS } from '@/domain/services/i18n';
 
 export interface UseCaseResult<T> {
@@ -30,18 +33,22 @@ export interface UseCaseResult<T> {
 
 const GROUP_COLORS: StickyColorVariant[] = ['yellow', 'blue', 'pink', 'green'];
 
-export function loginUseCase(email: string, locale: Locale = 'id'): UseCaseResult<AuthUser> {
+export function loginUseCase(rawInput: string, locale: Locale = 'id'): UseCaseResult<AuthUser> {
   const t = TRANSLATIONS[locale].toast;
-  const trimmed = email.trim();
-  if (!trimmed) {
+  const parsed = parseLoginIdentity(rawInput);
+  if (!parsed) {
     return { ok: false, message: t.emptyEmail };
   }
-  const role = resolveUserRole(trimmed);
-  const roleLabel = getRoleLabel(role, locale);
+  const roleLabel = getRoleLabel(parsed.role, locale);
   return {
     ok: true,
-    data: { email: trimmed, role },
-    message: t.loginSuccess(roleLabel),
+    data: {
+      id: parsed.id,
+      name: parsed.name,
+      email: `${parsed.id}@xi-ipa.classhub`,
+      role: parsed.role,
+    },
+    message: t.loginSuccess(`${parsed.name} (${roleLabel})`),
   };
 }
 

@@ -12,6 +12,7 @@ import {
   ScheduleItem,
   ShoutoutInput,
   StudentInput,
+  StudentProgressProfile,
   TabId,
   TransactionType,
 } from '@/domain/entities/classHub';
@@ -64,6 +65,41 @@ import { LocalStorageClassHubRepository } from '@/infrastructure/repositories/lo
 
 const repository = new LocalStorageClassHubRepository();
 
+function createDefaultProfile(studentId: string, name: string): StudentProgressProfile {
+  return {
+    studentId,
+    name,
+    xp: 0,
+    quizProgress: {
+      ...INITIAL_QUIZ_PROGRESS,
+      readStudyCardDates: {},
+    },
+  };
+}
+
+function getProfileForUser(
+  profiles: Record<string, StudentProgressProfile>,
+  user: AuthUser | null
+): StudentProgressProfile {
+  if (!user) return createDefaultProfile('', '');
+  const existing = profiles[user.id];
+  if (!existing) return createDefaultProfile(user.id, user.name);
+  return {
+    ...existing,
+    name: user.name,
+    xp: typeof existing.xp === 'number' && Number.isFinite(existing.xp) ? existing.xp : 0,
+    quizProgress: {
+      ...INITIAL_QUIZ_PROGRESS,
+      ...existing.quizProgress,
+      readStudyCardDates:
+        existing.quizProgress?.readStudyCardDates &&
+        typeof existing.quizProgress.readStudyCardDates === 'object'
+          ? existing.quizProgress.readStudyCardDates
+          : {},
+    },
+  };
+}
+
 export interface ToastState {
   message: string;
   variant: 'success' | 'error';
@@ -98,6 +134,10 @@ export function useClassHub(locale: Locale) {
                 : {},
           }
         : INITIAL_QUIZ_PROGRESS,
+      studentProfiles:
+        saved.studentProfiles && typeof saved.studentProfiles === 'object'
+          ? saved.studentProfiles
+          : {},
     };
   });
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -107,6 +147,10 @@ export function useClassHub(locale: Locale) {
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const role = user?.role ?? 'siswa';
+  const activeProfile = useMemo(
+    () => getProfileForUser(state.studentProfiles, user),
+    [state.studentProfiles, user]
+  );
   const permissions: RolePermissions = useMemo(
     () => ({
       ...getRolePermissions(role),
@@ -130,13 +174,33 @@ export function useClassHub(locale: Locale) {
   }, [state]);
 
   const login = useCallback(
-    (email: string): boolean => {
-      const result = loginUseCase(email, locale);
+    (rawInput: string): boolean => {
+      const result = loginUseCase(rawInput, locale);
       if (!result.ok || !result.data) {
         showToast(result.message, 'error');
         return false;
       }
-      setUser(result.data);
+      const nextUser = result.data;
+      setUser(nextUser);
+      setState((prev) => {
+        const existing = prev.studentProfiles[nextUser.id];
+        if (existing) {
+          return {
+            ...prev,
+            studentProfiles: {
+              ...prev.studentProfiles,
+              [nextUser.id]: { ...existing, name: nextUser.name },
+            },
+          };
+        }
+        return {
+          ...prev,
+          studentProfiles: {
+            ...prev.studentProfiles,
+            [nextUser.id]: createDefaultProfile(nextUser.id, nextUser.name),
+          },
+        };
+      });
       showToast(result.message, 'success');
       return true;
     },
@@ -550,57 +614,74 @@ export function useClassHub(locale: Locale) {
 
   const submitMoodCheckIn = useCallback(
     (date: string, mood: MoodType): boolean => {
-      const email = user?.email ?? '';
-      const result = submitMoodCheckInUseCase(state.moodCheckIns, date, mood, email, locale);
+      if (!user) return false;
+      const result = submitMoodCheckInUseCase(state.moodCheckIns, date, mood, user.id, locale);
       if (!result.ok || !result.data) {
         showToast(result.message, 'error');
         return false;
       }
       const { checkIns, xpAwarded } = result.data;
-      setState((prev) => ({
-        ...prev,
-        moodCheckIns: checkIns,
-        xp: prev.xp + xpAwarded,
-        quizProgress: {
-          ...prev.quizProgress,
-          weeklyXp: prev.quizProgress.weeklyXp + xpAwarded,
-        },
-      }));
+      setState((prev) => {
+        const prof = getProfileForUser(prev.studentProfiles, user);
+        return {
+          ...prev,
+          moodCheckIns: checkIns,
+          studentProfiles: {
+            ...prev.studentProfiles,
+            [user.id]: {
+              ...prof,
+              xp: prof.xp + xpAwarded,
+              quizProgress: {
+                ...prof.quizProgress,
+                weeklyXp: prof.quizProgress.weeklyXp + xpAwarded,
+              },
+            },
+          },
+        };
+      });
       showToast(result.message);
       return true;
     },
-    [state.moodCheckIns, user?.email, locale, showToast]
+    [state.moodCheckIns, user, locale, showToast]
   );
 
   const addShoutout = useCallback(
     (input: ShoutoutInput): boolean => {
-      const email = user?.email ?? '';
-      const fromName = permissions.roleLabel;
-      const result = addShoutoutUseCase(state.shoutouts, input, fromName, email, locale);
+      if (!user) return false;
+      const result = addShoutoutUseCase(state.shoutouts, input, user.name, user.id, locale);
       if (!result.ok || !result.data) {
         showToast(result.message, 'error');
         return false;
       }
       const { shoutouts, xpAwarded } = result.data;
-      setState((prev) => ({
-        ...prev,
-        shoutouts,
-        xp: prev.xp + xpAwarded,
-        quizProgress: {
-          ...prev.quizProgress,
-          weeklyXp: prev.quizProgress.weeklyXp + xpAwarded,
-        },
-      }));
+      setState((prev) => {
+        const prof = getProfileForUser(prev.studentProfiles, user);
+        return {
+          ...prev,
+          shoutouts,
+          studentProfiles: {
+            ...prev.studentProfiles,
+            [user.id]: {
+              ...prof,
+              xp: prof.xp + xpAwarded,
+              quizProgress: {
+                ...prof.quizProgress,
+                weeklyXp: prof.quizProgress.weeklyXp + xpAwarded,
+              },
+            },
+          },
+        };
+      });
       showToast(result.message);
       return true;
     },
-    [state.shoutouts, user?.email, permissions.roleLabel, locale, showToast]
+    [state.shoutouts, user, locale, showToast]
   );
 
   const deleteShoutout = useCallback(
     (id: number) => {
-      const email = user?.email ?? '';
-      const result = deleteShoutoutUseCase(state.shoutouts, id, email, role, locale);
+      const userId = user?.id ?? '';
+      const result = deleteShoutoutUseCase(state.shoutouts, id, userId, role, locale);
       if (!result.ok || !result.data) {
         showToast(result.message, 'error');
         return;
@@ -609,20 +690,34 @@ export function useClassHub(locale: Locale) {
       setState((prev) => ({ ...prev, shoutouts: nextShoutouts }));
       showToast(result.message);
     },
-    [state.shoutouts, user?.email, role, locale, showToast]
+    [state.shoutouts, user?.id, role, locale, showToast]
   );
 
-  const loseQuizHeart = useCallback((todayYmd: string, nowMs: number) => {
-    setState((prev) => ({
-      ...prev,
-      quizProgress: loseHeartUseCase(prev.quizProgress, todayYmd, nowMs),
-    }));
-  }, []);
+  const loseQuizHeart = useCallback(
+    (todayYmd: string, nowMs: number) => {
+      if (!user) return;
+      setState((prev) => {
+        const prof = getProfileForUser(prev.studentProfiles, user);
+        return {
+          ...prev,
+          studentProfiles: {
+            ...prev.studentProfiles,
+            [user.id]: {
+              ...prof,
+              quizProgress: loseHeartUseCase(prof.quizProgress, todayYmd, nowMs),
+            },
+          },
+        };
+      });
+    },
+    [user]
+  );
 
   const completeStudyCard = useCallback(
     (cardId: string, todayYmd: string, nowMs: number) => {
+      if (!user) return;
       const result = completeStudyCardUseCase(
-        state.quizProgress,
+        activeProfile.quizProgress,
         cardId,
         todayYmd,
         nowMs,
@@ -633,72 +728,117 @@ export function useClassHub(locale: Locale) {
         return;
       }
       const { progress, xpAwarded } = result.data;
-      setState((prev) => ({
-        ...prev,
-        xp: prev.xp + xpAwarded,
-        quizProgress: progress,
-      }));
+      setState((prev) => {
+        const prof = getProfileForUser(prev.studentProfiles, user);
+        return {
+          ...prev,
+          studentProfiles: {
+            ...prev.studentProfiles,
+            [user.id]: {
+              ...prof,
+              xp: prof.xp + xpAwarded,
+              quizProgress: progress,
+            },
+          },
+        };
+      });
       showToast(result.message);
     },
-    [state.quizProgress, locale, showToast]
+    [activeProfile.quizProgress, user, locale, showToast]
   );
 
   const completeQuizPack = useCallback(
     (sessionXp: number, todayYmd: string) => {
-      const result = completeQuizPackUseCase(state.quizProgress, sessionXp, todayYmd, locale);
+      if (!user) return { dailyGoalAchieved: false, totalXpAwarded: sessionXp };
+      const result = completeQuizPackUseCase(
+        activeProfile.quizProgress,
+        sessionXp,
+        todayYmd,
+        locale
+      );
       if (!result.ok || !result.data) {
         showToast(result.message, 'error');
         return { dailyGoalAchieved: false, totalXpAwarded: sessionXp };
       }
       const { progress, totalXpAwarded, dailyGoalAchieved } = result.data;
-      setState((prev) => ({
-        ...prev,
-        xp: prev.xp + totalXpAwarded,
-        quizProgress: progress,
-      }));
+      setState((prev) => {
+        const prof = getProfileForUser(prev.studentProfiles, user);
+        return {
+          ...prev,
+          studentProfiles: {
+            ...prev.studentProfiles,
+            [user.id]: {
+              ...prof,
+              xp: prof.xp + totalXpAwarded,
+              quizProgress: progress,
+            },
+          },
+        };
+      });
       showToast(result.message);
       return { dailyGoalAchieved, totalXpAwarded };
     },
-    [state.quizProgress, locale, showToast]
+    [activeProfile.quizProgress, user, locale, showToast]
   );
 
   const buyStreakFreeze = useCallback(() => {
-    const result = buyStreakFreezeUseCase(state.quizProgress, state.xp, locale);
+    if (!user) return false;
+    const result = buyStreakFreezeUseCase(activeProfile.quizProgress, activeProfile.xp, locale);
     if (!result.ok || !result.data) {
       showToast(result.message, 'error');
       return false;
     }
     const { progress, xpSpent } = result.data;
-    setState((prev) => ({
-      ...prev,
-      xp: Math.max(0, prev.xp - xpSpent),
-      quizProgress: progress,
-    }));
+    setState((prev) => {
+      const prof = getProfileForUser(prev.studentProfiles, user);
+      return {
+        ...prev,
+        studentProfiles: {
+          ...prev.studentProfiles,
+          [user.id]: {
+            ...prof,
+            xp: Math.max(0, prof.xp - xpSpent),
+            quizProgress: progress,
+          },
+        },
+      };
+    });
     showToast(result.message);
     return true;
-  }, [state.quizProgress, state.xp, locale, showToast]);
+  }, [activeProfile.quizProgress, activeProfile.xp, user, locale, showToast]);
 
   const promoteLeague = useCallback(
     (currentRank: number) => {
-      const result = promoteLeagueUseCase(state.quizProgress, currentRank, locale);
+      if (!user) return false;
+      const result = promoteLeagueUseCase(activeProfile.quizProgress, currentRank, locale);
       if (!result.ok || !result.data) {
         showToast(result.message, 'error');
         return false;
       }
       const nextProgress = result.data;
-      setState((prev) => ({
-        ...prev,
-        quizProgress: nextProgress,
-      }));
+      setState((prev) => {
+        const prof = getProfileForUser(prev.studentProfiles, user);
+        return {
+          ...prev,
+          studentProfiles: {
+            ...prev.studentProfiles,
+            [user.id]: {
+              ...prof,
+              quizProgress: nextProgress,
+            },
+          },
+        };
+      });
       showToast(result.message);
       return true;
     },
-    [state.quizProgress, locale, showToast]
+    [activeProfile.quizProgress, user, locale, showToast]
   );
 
   return {
     state,
     user,
+    activeProfile,
     permissions,
     activeTab,
     setActiveTab,

@@ -33,7 +33,9 @@ import {
   QuizPack,
   QuizProgressState,
   StickyColorVariant,
+  StudentProgressProfile,
 } from '@/domain/entities/classHub';
+import { normalizeStudentKey } from '@/domain/services/formatters';
 import { TRANSLATIONS } from '@/domain/services/i18n';
 import {
   COMBO_BONUS_XP,
@@ -59,6 +61,8 @@ import {
 interface LatihanTabProps {
   xp: number;
   quizProgress: QuizProgressState;
+  studentProfiles: Record<string, StudentProgressProfile>;
+  playerId: string;
   playerName: string;
   locale: Locale;
   mounted: boolean;
@@ -120,6 +124,8 @@ interface QuizSessionResult {
 export function LatihanTab({
   xp,
   quizProgress,
+  studentProfiles,
+  playerId,
   playerName,
   locale,
   mounted,
@@ -211,23 +217,62 @@ export function LatihanTab({
     }
   }, [isAnswered]);
 
-  // Weekly League table (16 students: 15 classmates + current user)
+  // Weekly League table: merges real per-student XP profiles with classmates,
+  // deduplicated by normalized student ID and dynamically sorted by highest XP.
   const leagueRanking = useMemo(() => {
     const offset = TIER_OFFSET[quizProgress.leagueTier];
-    const peers = INITIAL_LEAGUE_PEERS.map((p) => ({
-      ...p,
-      weeklyXp: p.weeklyXp + offset,
-      isUser: false,
-    }));
-    const userRow = {
-      id: 'current-user',
-      name: playerName || t.youTag,
-      weeklyXp: quizProgress.weeklyXp,
-      streak: quizProgress.streak,
-      isUser: true,
-    };
-    return [...peers, userRow].sort((a, b) => b.weeklyXp - a.weeklyXp);
-  }, [quizProgress.leagueTier, quizProgress.weeklyXp, quizProgress.streak, playerName, t.youTag]);
+    const entriesMap = new Map<
+      string,
+      { id: string; name: string; weeklyXp: number; streak: number; isUser: boolean }
+    >();
+
+    // 1. Seed baseline classmates in this league group
+    for (const peer of INITIAL_LEAGUE_PEERS) {
+      const key = normalizeStudentKey(peer.name);
+      entriesMap.set(key, {
+        id: key,
+        name: peer.name,
+        weeklyXp: peer.weeklyXp + offset,
+        streak: peer.streak,
+        isUser: key === playerId,
+      });
+    }
+
+    // 2. Overlay every real student profile (their actual separate XP & streak!)
+    for (const prof of Object.values(studentProfiles)) {
+      if (!prof.studentId) continue;
+      entriesMap.set(prof.studentId, {
+        id: prof.studentId,
+        name: prof.name,
+        weeklyXp: prof.xp,
+        streak: prof.quizProgress?.streak ?? 0,
+        isUser: prof.studentId === playerId,
+      });
+    }
+
+    // 3. Ensure current signed-in student is always present with their live XP
+    if (playerId) {
+      entriesMap.set(playerId, {
+        id: playerId,
+        name: playerName || t.youTag,
+        weeklyXp: xp,
+        streak: quizProgress.streak,
+        isUser: true,
+      });
+    }
+
+    return Array.from(entriesMap.values()).sort(
+      (a, b) => b.weeklyXp - a.weeklyXp || b.streak - a.streak
+    );
+  }, [
+    quizProgress.leagueTier,
+    quizProgress.streak,
+    studentProfiles,
+    playerId,
+    playerName,
+    xp,
+    t.youTag,
+  ]);
 
   const userRank = leagueRanking.findIndex((m) => m.isUser) + 1;
 
