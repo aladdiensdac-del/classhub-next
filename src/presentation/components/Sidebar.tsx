@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import {
-  Brain,
   ChevronRight,
   Dices,
   GraduationCap,
@@ -105,13 +104,6 @@ export function Sidebar({
       desc: t.berandaDesc,
       icon: Home,
       iconColor: 'text-amber-700 dark:text-amber-300',
-    },
-    {
-      id: 'latihan',
-      label: t.latihan,
-      desc: t.latihanDesc,
-      icon: Brain,
-      iconColor: 'text-rose-600 dark:text-rose-400',
     },
     {
       id: 'kas',

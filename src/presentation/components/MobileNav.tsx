@@ -1,6 +1,6 @@
 'use client';
 
-import { Brain, Dices, GraduationCap, Home, PiggyBank, UserRound } from 'lucide-react';
+import { Dices, GraduationCap, Home, PiggyBank, UserRound } from 'lucide-react';
 import { Locale, TabId } from '@/domain/entities/classHub';
 import { TRANSLATIONS } from '@/domain/services/i18n';
 
@@ -15,7 +15,6 @@ export function MobileNav({ activeTab, locale, onSelectTab }: MobileNavProps) {
 
   const mobileItems: { id: TabId; label: string; icon: typeof Home }[] = [
     { id: 'beranda', label: t.berandaShort, icon: Home },
-    { id: 'latihan', label: t.latihanShort, icon: Brain },
     { id: 'kas', label: t.kasShort, icon: PiggyBank },
     { id: 'kelompok', label: t.kelompokShort, icon: Dices },
     { id: 'siswa', label: t.siswaShort, icon: GraduationCap },

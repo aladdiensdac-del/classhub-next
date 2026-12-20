@@ -309,6 +309,7 @@ export function ClassHubApp() {
             activeTab={activeTab}
             locale={locale}
             countdownBadge={nextCountdownBadge}
+            latihanBadge={`${state.xp} XP`}
             onSelectTab={setActiveTab}
             onOpenCountdown={() => setIsCountdownOpen(true)}
           />

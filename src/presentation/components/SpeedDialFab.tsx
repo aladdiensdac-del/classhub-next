@@ -17,6 +17,7 @@ interface SpeedDialFabProps {
   activeTab: TabId;
   locale: Locale;
   countdownBadge?: string | null;
+  latihanBadge?: string | null;
   onSelectTab: (tab: TabId) => void;
   onOpenCountdown: () => void;
 }
@@ -35,6 +36,7 @@ export function SpeedDialFab({
   activeTab,
   locale,
   countdownBadge,
+  latihanBadge,
   onSelectTab,
   onOpenCountdown,
 }: SpeedDialFabProps) {
@@ -52,6 +54,18 @@ export function SpeedDialFab({
 
   const actions: SpeedDialAction[] = [
     {
+      id: 'latihan',
+      label: t.goLatihan,
+      badge: latihanBadge,
+      icon: Brain,
+      bgClass: 'bg-[#fbcfe8] hover:bg-[#f9a8d4] text-[#2d2a26]',
+      isCurrent: activeTab === 'latihan',
+      onClick: () => {
+        onSelectTab('latihan');
+        setIsOpen(false);
+      },
+    },
+    {
       id: 'countdown',
       label: t.openCountdown,
       badge: countdownBadge,
@@ -59,17 +73,6 @@ export function SpeedDialFab({
       bgClass: 'bg-[#fde68a] hover:bg-[#fcd34d] text-[#2d2a26]',
       onClick: () => {
         onOpenCountdown();
-        setIsOpen(false);
-      },
-    },
-    {
-      id: 'latihan',
-      label: t.goLatihan,
-      icon: Brain,
-      bgClass: 'bg-[#fbcfe8] hover:bg-[#f9a8d4] text-[#2d2a26]',
-      isCurrent: activeTab === 'latihan',
-      onClick: () => {
-        onSelectTab('latihan');
         setIsOpen(false);
       },
     },
