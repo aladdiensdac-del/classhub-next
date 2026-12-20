@@ -146,6 +146,11 @@ body {
   transform: translateX(-50%) rotate(-1.5deg);
 }
 
+.washi-tape-green {
+  background-color: rgba(34, 197, 94, 0.65);
+  transform: translateX(-50%) rotate(1.5deg);
+}
+
 .polaroid-frame {
   background: #FFFFFF;
   padding: 12px 12px 24px 12px;

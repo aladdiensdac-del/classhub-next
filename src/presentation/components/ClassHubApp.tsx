@@ -340,15 +340,17 @@ export function ClassHubApp() {
 
       {user !== null && (
         <>
-          <SpeedDialFab
-            activeTab={activeTab}
-            locale={locale}
-            countdownBadge={nextCountdownBadge}
-            latihanBadge={`${activeProfile.xp} XP`}
-            onSelectTab={handleSelectTab}
-            onOpenCountdown={() => setIsCountdownOpen(true)}
-            onNavSound={playNavSound}
-          />
+          {activeTab !== 'akun' && (
+            <SpeedDialFab
+              activeTab={activeTab}
+              locale={locale}
+              countdownBadge={nextCountdownBadge}
+              latihanBadge={`${activeProfile.xp} XP`}
+              onSelectTab={handleSelectTab}
+              onOpenCountdown={() => setIsCountdownOpen(true)}
+              onNavSound={playNavSound}
+            />
+          )}
           <CountdownModal
             isOpen={isCountdownOpen}
             events={state.countdownEvents}

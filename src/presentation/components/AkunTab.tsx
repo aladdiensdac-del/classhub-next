@@ -4,7 +4,6 @@ import { ChangeEvent, useRef, useState } from 'react';
 import Image from 'next/image';
 import {
   Camera,
-  Check,
   CircleCheck,
   Globe,
   IdCard,
@@ -104,13 +103,13 @@ export function AkunTab({
     { label: t.permSpin, allowed: permissions.canEditAll },
   ];
 
-  const languageOptions: { value: Locale; code: string; label: string; desc: string }[] = [
-    { value: 'id', code: 'ID', label: t.langIdLabel, desc: t.langIdDesc },
-    { value: 'en', code: 'EN', label: t.langEnLabel, desc: t.langEnDesc },
+  const languageOptions: { value: Locale; code: string; label: string }[] = [
+    { value: 'id', code: 'ID', label: 'Indonesia' },
+    { value: 'en', code: 'EN', label: 'English' },
   ];
 
   return (
-    <section className="tab-content space-y-6">
+    <section className="tab-content space-y-6 pb-8">
       {/* Header & Profile Overview */}
       <div className="scrap-card rounded-2xl p-5 sm:p-6">
         <div className="washi-tape" />
@@ -272,22 +271,22 @@ export function AkunTab({
         </div>
       </div>
 
-      {/* Language & Theme Settings */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
-        {/* Language Switcher */}
-        <div className="min-w-0 sticky-blue rounded-2xl p-5 relative flex flex-col justify-between gap-4">
+      {/* Compact 3-Column Settings Grid: Bahasa | Tema | Suara */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+        {/* Column 1: Language (Blue Washi Tape) */}
+        <div className="min-w-0 sticky-blue rounded-2xl p-4 sm:p-5 relative flex flex-col justify-between gap-4">
           <div className="washi-tape washi-tape-teal" />
-          <div>
-            <h3 className="font-handwriting text-2xl sm:text-3xl font-bold flex items-center gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-handwriting text-2xl font-bold flex items-center gap-2 min-w-0">
               <Globe className="w-5 h-5 shrink-0" />
-              <span>{t.languageTitle}</span>
+              <span className="truncate">{t.languageTitle}</span>
             </h3>
-            <p className="font-note text-sm sm:text-base opacity-90 mt-0.5">
-              {t.languageDesc}
-            </p>
+            <span className="font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-white/85 dark:bg-[#0A1128] text-[#142688] dark:text-[#93C5FD] border border-[#142688] dark:border-[#38BDF8]/60 shrink-0">
+              {locale.toUpperCase()}
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2 p-1.5 rounded-xl bg-white/75 dark:bg-[#0A1128]/70 border-2 border-[#142688] dark:border-[#38BDF8]/50">
             {languageOptions.map((opt) => {
               const isSelected = locale === opt.value;
               return (
@@ -295,73 +294,46 @@ export function AkunTab({
                   key={opt.value}
                   type="button"
                   onClick={() => onChangeLocale(opt.value)}
-                  className={`min-w-0 text-left p-3.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] transition cursor-pointer flex items-start justify-between gap-2.5 ${
+                  className={`py-2.5 px-2 rounded-lg text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                     isSelected
-                      ? 'bg-[#fde047] text-[#2d2a26] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000]'
-                      : 'bg-white dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6] hover:bg-amber-50 dark:hover:bg-[#332c22]'
+                      ? 'bg-[#FACC15] text-[#0A1128] border-2 border-[#142688] shadow-[2px_2px_0px_#142688]'
+                      : 'text-[#0F172A] dark:text-[#E2E8F0] border-2 border-transparent hover:bg-white/70 dark:hover:bg-[#111D3B]'
                   }`}
                 >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`text-[11px] font-extrabold px-1.5 py-0.5 rounded border border-[#2d2a26] dark:border-[#e7decb] shrink-0 ${
-                          isSelected
-                            ? 'bg-white text-[#2d2a26]'
-                            : 'bg-[#f4efe6] dark:bg-[#1e1c19] text-[#2d2a26] dark:text-[#f5f0e6]'
-                        }`}
-                      >
-                        {opt.code}
-                      </span>
-                      <span className="text-sm font-bold truncate">{opt.label}</span>
-                    </div>
-                    <p
-                      className={`font-note text-xs mt-1.5 leading-snug ${
-                        isSelected ? 'text-stone-800' : 'text-stone-600 dark:text-stone-400'
-                      }`}
-                    >
-                      {opt.desc}
-                    </p>
-                  </div>
-                  <div
-                    className={`w-5 h-5 rounded-md border-2 border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-center shrink-0 mt-0.5 ${
-                      isSelected ? 'bg-[#2d2a26] text-white' : 'bg-white dark:bg-[#1e1c19]'
-                    }`}
-                  >
-                    {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                  </div>
+                  <span>{opt.code}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Theme Switcher */}
-        <div className="min-w-0 sticky-yellow rounded-2xl p-5 relative flex flex-col justify-between gap-4">
+        {/* Column 2: Theme (Yellow Washi Tape) */}
+        <div className="min-w-0 sticky-yellow rounded-2xl p-4 sm:p-5 relative flex flex-col justify-between gap-4">
           <div className="washi-tape" />
-          <div>
-            <h3 className="font-handwriting text-2xl sm:text-3xl font-bold flex items-center gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-handwriting text-2xl font-bold flex items-center gap-2 min-w-0">
               <Palette className="w-5 h-5 shrink-0" />
-              <span>{t.themeTitle}</span>
+              <span className="truncate">{t.themeTitle}</span>
             </h3>
-            <p className="font-note text-sm sm:text-base opacity-90 mt-0.5">
-              {t.themeDesc}
-            </p>
+            <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-white/85 dark:bg-[#0A1128] text-[#0F172A] dark:text-[#FEF08A] border border-[#142688] dark:border-[#FACC15]/60 shrink-0">
+              {isDark ? t.darkMode : t.lightMode}
+            </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2 p-1.5 rounded-xl bg-white/75 dark:bg-[#0A1128]/70 border-2 border-[#142688] dark:border-[#FACC15]/50">
             <button
               type="button"
               onClick={() => {
                 if (isDark) onToggleTheme();
               }}
-              className={`min-w-0 p-3.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] font-bold text-sm flex flex-col items-center justify-center gap-2 transition cursor-pointer ${
+              className={`py-2.5 px-2 rounded-lg text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                 !isDark
-                  ? 'bg-[#2d2a26] text-[#fde047] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000]'
-                  : 'bg-white dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6] hover:bg-amber-50 dark:hover:bg-[#332c22]'
+                  ? 'bg-[#FACC15] text-[#0A1128] border-2 border-[#142688] shadow-[2px_2px_0px_#142688]'
+                  : 'text-[#0F172A] dark:text-[#E2E8F0] border-2 border-transparent hover:bg-white/70 dark:hover:bg-[#111D3B]'
               }`}
             >
-              <Sun className="w-5 h-5 shrink-0" />
-              <span className="truncate max-w-full">{t.lightMode}</span>
+              <Sun className="w-4 h-4 shrink-0" />
+              <span className="truncate">{locale === 'en' ? 'Light' : 'Terang'}</span>
             </button>
 
             <button
@@ -369,54 +341,63 @@ export function AkunTab({
               onClick={() => {
                 if (!isDark) onToggleTheme();
               }}
-              className={`min-w-0 p-3.5 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] font-bold text-sm flex flex-col items-center justify-center gap-2 transition cursor-pointer ${
+              className={`py-2.5 px-2 rounded-lg text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                 isDark
-                  ? 'bg-[#fde047] text-[#2d2a26] shadow-[3px_3px_0px_#000000]'
-                  : 'bg-white dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6] hover:bg-amber-50 dark:hover:bg-[#332c22]'
+                  ? 'bg-[#FACC15] text-[#0A1128] border-2 border-[#142688] shadow-[2px_2px_0px_#040814]'
+                  : 'text-[#0F172A] dark:text-[#E2E8F0] border-2 border-transparent hover:bg-white/70 dark:hover:bg-[#111D3B]'
               }`}
             >
-              <Moon className="w-5 h-5 shrink-0" />
-              <span className="truncate max-w-full">{t.darkMode}</span>
+              <Moon className="w-4 h-4 shrink-0" />
+              <span className="truncate">{locale === 'en' ? 'Dark' : 'Gelap'}</span>
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Navigation Sound Settings */}
-      <div className="sticky-green rounded-2xl p-5 sm:p-6 relative">
-        <div className="washi-tape washi-tape-teal" />
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-handwriting text-2xl sm:text-3xl font-bold flex items-center gap-2">
-                {isMuted ? (
-                  <VolumeX className="w-5 h-5 shrink-0 text-rose-700 dark:text-rose-300" />
-                ) : (
-                  <Volume2 className="w-5 h-5 shrink-0" />
-                )}
-                <span>{t.soundTitle}</span>
-              </h3>
-              <span
-                className={`inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border border-[#2d2a26] dark:border-[#e7decb] ${
-                  isMuted
-                    ? 'bg-rose-200 dark:bg-rose-950 text-rose-900 dark:text-rose-200'
-                    : 'bg-white dark:bg-[#1e1c19] text-emerald-900 dark:text-emerald-200'
-                }`}
-              >
-                {isMuted ? t.soundMutedLabel : t.soundOnLabel}
-              </span>
-            </div>
-            <p className="font-note text-sm sm:text-base opacity-90 max-w-2xl">
-              {t.soundDesc}
-            </p>
+        {/* Column 3: Navigation Sound (Green Washi Tape) */}
+        <div className="min-w-0 sticky-green rounded-2xl p-4 sm:p-5 relative flex flex-col justify-between gap-3">
+          <div className="washi-tape washi-tape-green" />
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-handwriting text-2xl font-bold flex items-center gap-2 min-w-0">
+              {isMuted ? (
+                <VolumeX className="w-5 h-5 shrink-0 text-rose-700 dark:text-rose-300" />
+              ) : (
+                <Volume2 className="w-5 h-5 shrink-0" />
+              )}
+              <span className="truncate">{t.soundTitle}</span>
+            </h3>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            {/* Sound Style Picker: Pop vs Click */}
-            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-white/80 dark:bg-[#1e1c19]/85 border-2 border-[#2d2a26] dark:border-[#e7decb]">
-              <span className="text-[11px] font-bold px-2 text-stone-600 dark:text-stone-300">
-                {t.soundStyleLabel}
-              </span>
+          <div className="space-y-2">
+            {/* Primary Mute / Unmute Toggle */}
+            <button
+              type="button"
+              onClick={onToggleMute}
+              className={`w-full py-2 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-[#142688] dark:border-[#4ADE80]/60 shadow-[2px_2px_0px_#142688] dark:shadow-[2px_2px_0px_#040814] inline-flex items-center justify-center gap-2 transition cursor-pointer ${
+                isMuted
+                  ? 'bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-200'
+                  : 'bg-[#FACC15] hover:bg-[#EAB308] text-[#0A1128]'
+              }`}
+            >
+              {isMuted ? (
+                <>
+                  <VolumeX className="w-4 h-4 shrink-0" />
+                  <span>{t.soundMutedLabel}</span>
+                </>
+              ) : (
+                <>
+                  <Volume2 className="w-4 h-4 shrink-0" />
+                  <span>{t.soundOnLabel}</span>
+                </>
+              )}
+            </button>
+
+            {/* Compact Pop | Click Picker (dims & disables when muted) */}
+            <div
+              aria-disabled={isMuted}
+              className={`grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/75 dark:bg-[#0A1128]/70 border-2 border-[#142688] dark:border-[#4ADE80]/50 transition-opacity ${
+                isMuted ? 'opacity-50 pointer-events-none' : 'opacity-100'
+              }`}
+            >
               {(
                 [
                   { id: 'pop', label: t.soundPopLabel },
@@ -430,10 +411,10 @@ export function AkunTab({
                     type="button"
                     disabled={isMuted}
                     onClick={() => onChangeSoundStyle(opt.id)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-extrabold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                    className={`py-1.5 px-2 rounded-lg text-xs font-extrabold transition cursor-pointer ${
                       selected
-                        ? 'bg-[#fde047] text-[#2d2a26] border border-[#2d2a26] shadow-[1px_1px_0px_#2d2a26]'
-                        : 'text-[#2d2a26] dark:text-[#f5f0e6] hover:bg-stone-100 dark:hover:bg-[#2a2723]'
+                        ? 'bg-[#FACC15] text-[#0A1128] border border-[#142688] shadow-[1px_1px_0px_#142688]'
+                        : 'text-[#0F172A] dark:text-[#E2E8F0] hover:bg-white/70 dark:hover:bg-[#111D3B]'
                     }`}
                   >
                     {opt.label}
@@ -441,29 +422,6 @@ export function AkunTab({
                 );
               })}
             </div>
-
-            {/* Mute / Unmute Toggle Button */}
-            <button
-              type="button"
-              onClick={onToggleMute}
-              className={`px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] inline-flex items-center justify-center gap-2 transition cursor-pointer shrink-0 ${
-                isMuted
-                  ? 'bg-[#fde047] hover:bg-[#facc15] text-[#2d2a26]'
-                  : 'bg-white dark:bg-[#24211d] hover:bg-rose-100 dark:hover:bg-rose-950 text-[#2d2a26] dark:text-[#f5f0e6]'
-              }`}
-            >
-              {isMuted ? (
-                <>
-                  <Volume2 className="w-4 h-4 shrink-0" />
-                  <span>{t.soundUnmuteBtn}</span>
-                </>
-              ) : (
-                <>
-                  <VolumeX className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
-                  <span>{t.soundMuteBtn}</span>
-                </>
-              )}
-            </button>
           </div>
         </div>
       </div>
