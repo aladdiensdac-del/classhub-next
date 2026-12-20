@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowRight,
   ArrowUp,
   Award,
   BookOpenCheck,
@@ -155,6 +156,8 @@ export function LatihanTab({
   const [elapsedSec, setElapsedSec] = useState(0);
   const [result, setResult] = useState<QuizSessionResult | null>(null);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const timeLeftRef = useRef(QUIZ_TIMER_SECONDS);
+  const feedbackRef = useRef<HTMLDivElement | null>(null);
 
   const todayYmd = mounted ? formatLocalYmd(nowMs) : '';
   const { hearts, nextRechargeInSec } = getEffectiveHearts(quizProgress, todayYmd, nowMs);
@@ -162,34 +165,43 @@ export function LatihanTab({
   const isAnswered = selectedOption !== null || timedOut;
   const isOnFire = combo >= COMBO_TRIGGER_COUNT;
 
-  // Quiz per-question timer & total elapsed seconds tracker
+  // Quiz per-question timer & total elapsed seconds tracker (no nested setState)
   useEffect(() => {
     if (!activePack || isAnswered) return;
 
     const interval = setInterval(() => {
       setElapsedSec((prev) => prev + 1);
       if (speedMode) {
-        setTimeLeft((prev) => {
-          if (prev <= 1) {
-            setTimedOut(true);
-            setCombo(0);
-            setLastAnswerMeta({
-              correct: false,
-              xpGained: 0,
-              gotComboBonus: false,
-              gotSpeedBonus: false,
-              onFireMultiplier: false,
-            });
-            onLoseHeart(todayYmd, nowMs);
-            return 0;
-          }
-          return prev - 1;
-        });
+        const nextVal = timeLeftRef.current - 1;
+        if (nextVal <= 0) {
+          timeLeftRef.current = 0;
+          setTimeLeft(0);
+          setTimedOut(true);
+          setCombo(0);
+          setLastAnswerMeta({
+            correct: false,
+            xpGained: 0,
+            gotComboBonus: false,
+            gotSpeedBonus: false,
+            onFireMultiplier: false,
+          });
+          onLoseHeart(todayYmd, nowMs);
+        } else {
+          timeLeftRef.current = nextVal;
+          setTimeLeft(nextVal);
+        }
       }
     }, 1000);
 
     return () => clearInterval(interval);
   }, [activePack, isAnswered, speedMode, todayYmd, nowMs, onLoseHeart]);
+
+  // Smoothly scroll feedback & Next button into view when an answer is submitted
+  useEffect(() => {
+    if (isAnswered && feedbackRef.current) {
+      feedbackRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [isAnswered]);
 
   // Weekly League table (16 students: 15 classmates + current user)
   const leagueRanking = useMemo(() => {
@@ -229,6 +241,7 @@ export function LatihanTab({
     setCorrectCount(0);
     setSessionXp(0);
     setLastAnswerMeta(null);
+    timeLeftRef.current = QUIZ_TIMER_SECONDS;
     setTimeLeft(QUIZ_TIMER_SECONDS);
     setElapsedSec(0);
   };
@@ -297,6 +310,7 @@ export function LatihanTab({
       setSelectedOption(null);
       setTimedOut(false);
       setLastAnswerMeta(null);
+      timeLeftRef.current = QUIZ_TIMER_SECONDS;
       setTimeLeft(QUIZ_TIMER_SECONDS);
       return;
     }
@@ -642,23 +656,24 @@ export function LatihanTab({
                 </div>
 
                 {/* Feedback Panel */}
-                {isAnswered && lastAnswerMeta && (
+                {isAnswered && (
                   <div
-                    className={`rounded-xl p-4 border-2 space-y-2 ${
-                      lastAnswerMeta.correct
+                    ref={feedbackRef}
+                    className={`rounded-xl p-4 border-2 space-y-3 ${
+                      lastAnswerMeta?.correct
                         ? 'bg-[#bbf7d0]/80 dark:bg-emerald-950/70 border-emerald-700 text-emerald-950 dark:text-emerald-100'
                         : 'bg-rose-100 dark:bg-rose-950/70 border-rose-700 text-rose-950 dark:text-rose-100'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2 font-extrabold text-sm">
-                        {lastAnswerMeta.correct ? (
+                        {lastAnswerMeta?.correct ? (
                           <CheckCircle2 className="w-5 h-5 text-emerald-700 dark:text-emerald-300 shrink-0" />
                         ) : (
                           <XCircle className="w-5 h-5 text-rose-700 dark:text-rose-300 shrink-0" />
                         )}
                         <span>
-                          {lastAnswerMeta.correct
+                          {lastAnswerMeta?.correct
                             ? `${t.correctFeedback} +${lastAnswerMeta.xpGained} XP`
                             : timedOut
                               ? t.timeoutFeedback
@@ -667,18 +682,18 @@ export function LatihanTab({
                       </div>
 
                       <div className="flex flex-wrap items-center gap-1.5">
-                        {lastAnswerMeta.onFireMultiplier && (
+                        {lastAnswerMeta?.onFireMultiplier && (
                           <span className="animate-fire-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-[#2d2a26] text-[11px] font-extrabold border border-[#2d2a26]">
                             <Flame className="w-3 h-3 fill-current animate-fire-flicker shrink-0" />
                             <span>{t.onFireBadge}</span>
                           </span>
                         )}
-                        {lastAnswerMeta.gotComboBonus && (
+                        {lastAnswerMeta?.gotComboBonus && (
                           <span className="px-2 py-0.5 rounded-full bg-orange-400 text-[#2d2a26] text-[11px] font-extrabold border border-[#2d2a26]">
                             {t.comboBonusTag}
                           </span>
                         )}
-                        {lastAnswerMeta.gotSpeedBonus && (
+                        {lastAnswerMeta?.gotSpeedBonus && (
                           <span className="px-2 py-0.5 rounded-full bg-[#bae6fd] text-[#2d2a26] text-[11px] font-extrabold border border-[#2d2a26]">
                             {t.speedBonusTag}
                           </span>
@@ -690,15 +705,18 @@ export function LatihanTab({
                       {currentQ.explanation}
                     </p>
 
-                    <div className="pt-1 flex justify-end">
+                    <div className="pt-1 flex justify-start sm:justify-end">
                       <button
                         type="button"
                         onClick={handleNextOrFinish}
-                        className="px-4 py-2 rounded-xl bg-[#fde047] hover:bg-[#facc15] text-[#2d2a26] font-extrabold text-xs sm:text-sm border-2 border-[#2d2a26] shadow-[2px_2px_0px_#2d2a26] cursor-pointer"
+                        className="w-full sm:w-auto min-w-[180px] px-5 py-2.5 rounded-xl bg-[#fde047] hover:bg-[#facc15] text-[#2d2a26] font-extrabold text-sm border-2 border-[#2d2a26] shadow-[3px_3px_0px_#2d2a26] cursor-pointer inline-flex items-center justify-center gap-2 transition hover:-translate-y-0.5 active:translate-y-0"
                       >
-                        {qIndex >= activePack.questions.length - 1
-                          ? t.finishQuizBtn
-                          : t.nextQuestionBtn}
+                        <span>
+                          {qIndex >= activePack.questions.length - 1 || hearts <= 0
+                            ? t.finishQuizBtn
+                            : t.nextQuestionBtn}
+                        </span>
+                        <ArrowRight className="w-4 h-4 shrink-0" />
                       </button>
                     </div>
                   </div>

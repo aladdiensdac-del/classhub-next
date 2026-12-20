@@ -185,7 +185,7 @@ export function ClassHubApp() {
         onSelectTab={handleSelectTab}
       />
 
-      <div className="max-w-6xl mx-auto px-4 pt-6 sm:pt-8 pb-12">
+      <div className="max-w-6xl mx-auto px-4 pt-6 sm:pt-8 pb-32 md:pb-24">
         {mounted && incomingDuel && activeTab !== 'latihan' && (
           <div className="mb-5 rounded-2xl p-3.5 bg-[#fde047] dark:bg-[#3f3312] text-[#2d2a26] dark:text-[#fef08a] border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 font-bold text-xs sm:text-sm min-w-0">
