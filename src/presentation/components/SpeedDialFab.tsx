@@ -171,21 +171,21 @@ export function SpeedDialFab({
                   className="group flex items-center gap-2.5 cursor-pointer focus:outline-none"
                 >
                   <span
-                    className={`inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-xl font-note text-sm font-bold border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] transition-transform duration-200 group-hover:-translate-x-1 ${
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-xl font-note text-sm font-bold border-2 border-[#142688] dark:border-[#2E5BFF]/60 shadow-[3px_3px_0px_#142688] dark:shadow-[3px_3px_0px_#040814] transition-transform duration-200 group-hover:-translate-x-1 ${
                       action.isCurrent
-                        ? 'bg-[#fde047] text-[#2d2a26]'
-                        : 'bg-[#fffdf9] dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6]'
+                        ? 'bg-[#FACC15] text-[#0A1128] dark:border-[#FACC15]'
+                        : 'bg-white dark:bg-[#111D3B] text-[#0F172A] dark:text-[#F8FAFC]'
                     }`}
                   >
                     <span>{action.label}</span>
                     {action.badge && (
-                      <span className="px-1.5 py-0.5 rounded-md bg-[#fde047] text-[#2d2a26] border border-[#2d2a26] text-[10px] font-extrabold leading-none">
+                      <span className="px-1.5 py-0.5 rounded-md bg-[#FACC15] text-[#0A1128] border border-[#142688] text-[10px] font-extrabold leading-none">
                         {action.badge}
                       </span>
                     )}
                   </span>
                   <span
-                    className={`w-11 h-11 rounded-2xl border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] flex items-center justify-center shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:-rotate-6 group-active:scale-95 ${action.bgClass}`}
+                    className={`w-11 h-11 rounded-2xl border-2 border-[#142688] dark:border-[#2E5BFF]/60 shadow-[3px_3px_0px_#142688] dark:shadow-[3px_3px_0px_#040814] flex items-center justify-center shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:-rotate-6 group-active:scale-95 ${action.bgClass}`}
                   >
                     <Icon
                       key={action.id === 'kelompok' ? `fab-spin-${spinClickTick}` : action.id}
@@ -205,7 +205,7 @@ export function SpeedDialFab({
           {!isOpen && (
             <span
               aria-hidden="true"
-              className="fab-ring-pulse absolute inset-0 rounded-2xl bg-[#fde047] dark:bg-amber-400 pointer-events-none"
+              className="fab-ring-pulse absolute inset-0 rounded-2xl bg-[#FACC15] pointer-events-none"
             />
           )}
           <button
@@ -217,10 +217,10 @@ export function SpeedDialFab({
               onNavSound?.();
               setIsOpen((prev) => !prev);
             }}
-            className={`relative w-14 h-14 rounded-2xl border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[4px_4px_0px_#2d2a26] dark:shadow-[4px_4px_0px_#000000] flex items-center justify-center cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1 hover:shadow-[6px_6px_0px_#2d2a26] dark:hover:shadow-[6px_6px_0px_#000000] active:translate-y-0.5 active:scale-95 ${
+            className={`relative w-14 h-14 rounded-2xl border-2 border-[#142688] dark:border-[#FACC15] shadow-[4px_4px_0px_#142688] dark:shadow-[4px_4px_0px_#040814] flex items-center justify-center cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1 hover:shadow-[6px_6px_0px_#142688] dark:hover:shadow-[6px_6px_0px_#040814] active:translate-y-0.5 active:scale-95 ${
               isOpen
-                ? 'bg-[#fbcfe8] text-[#2d2a26] rotate-0'
-                : 'bg-[#fde047] hover:bg-[#facc15] text-[#2d2a26]'
+                ? 'bg-[#FFE4E6] text-[#0A1128] rotate-0'
+                : 'bg-[#FACC15] hover:bg-[#EAB308] text-[#0A1128]'
             }`}
           >
             <Plus

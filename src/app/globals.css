@@ -8,25 +8,45 @@
   --font-note: var(--font-patrick-hand), cursive;
 }
 
+:root {
+  --brand-primary: #142688;
+  --brand-light: #2E5BFF;
+  --accent-gold: #FACC15;
+  --border-subtle: rgba(20, 38, 136, 0.22);
+  --surface-bg: #F8FAFC;
+  --surface-card: #FFFFFF;
+  --ink-primary: #0F172A;
+}
+
+.dark {
+  --brand-primary: #142688;
+  --brand-light: #2E5BFF;
+  --accent-gold: #FACC15;
+  --border-subtle: rgba(46, 91, 255, 0.25);
+  --surface-bg: #0A1128;
+  --surface-card: #111D3B;
+  --ink-primary: #F8FAFC;
+}
+
 body {
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  background-color: #f4efe6;
+  background-color: #F8FAFC;
   background-image:
-    radial-gradient(#d6cbb8 1.2px, transparent 1.2px),
-    linear-gradient(to right, rgba(214, 203, 184, 0.25) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(214, 203, 184, 0.25) 1px, transparent 1px);
+    radial-gradient(rgba(20, 38, 136, 0.14) 1.2px, transparent 1.2px),
+    linear-gradient(to right, rgba(20, 38, 136, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 38, 136, 0.05) 1px, transparent 1px);
   background-size: 24px 24px, 24px 24px, 24px 24px;
-  color: #2d2a26;
+  color: #0F172A;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .dark body {
-  background-color: #141311;
+  background-color: #0A1128;
   background-image:
-    radial-gradient(#38332c 1.2px, transparent 1.2px),
-    linear-gradient(to right, rgba(64, 58, 50, 0.25) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(64, 58, 50, 0.25) 1px, transparent 1px);
-  color: #f5f0e6;
+    radial-gradient(rgba(46, 91, 255, 0.22) 1.2px, transparent 1.2px),
+    linear-gradient(to right, rgba(46, 91, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(46, 91, 255, 0.08) 1px, transparent 1px);
+  color: #F8FAFC;
 }
 
 .font-handwriting {
@@ -38,68 +58,68 @@ body {
 }
 
 .scrap-card {
-  background-color: #fffdf9;
-  border: 2px solid #2d2a26;
-  box-shadow: 5px 5px 0px #2d2a26;
+  background-color: #FFFFFF;
+  border: 2px solid #142688;
+  box-shadow: 5px 5px 0px #142688;
   position: relative;
 }
 
 .dark .scrap-card {
-  background-color: #1e1c19;
-  border-color: #e7decb;
-  box-shadow: 5px 5px 0px #000000;
+  background-color: #111D3B;
+  border-color: rgba(46, 91, 255, 0.45);
+  box-shadow: 5px 5px 0px #040814;
 }
 
 .sticky-yellow {
-  background-color: #fef08a;
-  border: 2px solid #2d2a26;
-  box-shadow: 4px 4px 0px rgba(45, 42, 38, 0.85);
-  color: #2d2a26;
+  background-color: #FEF9C3;
+  border: 2px solid #142688;
+  box-shadow: 4px 4px 0px rgba(20, 38, 136, 0.85);
+  color: #0F172A;
 }
 .dark .sticky-yellow {
-  background-color: #3f3312;
-  border-color: #facc15;
-  box-shadow: 4px 4px 0px #000000;
-  color: #fef08a;
+  background-color: #29200E;
+  border-color: #FACC15;
+  box-shadow: 4px 4px 0px #040814;
+  color: #FEF08A;
 }
 
 .sticky-pink {
-  background-color: #fbcfe8;
-  border: 2px solid #2d2a26;
-  box-shadow: 4px 4px 0px rgba(45, 42, 38, 0.85);
-  color: #2d2a26;
+  background-color: #FFE4E6;
+  border: 2px solid #142688;
+  box-shadow: 4px 4px 0px rgba(20, 38, 136, 0.85);
+  color: #0F172A;
 }
 .dark .sticky-pink {
-  background-color: #421c30;
-  border-color: #f472b6;
-  box-shadow: 4px 4px 0px #000000;
-  color: #fbcfe8;
+  background-color: #2A1424;
+  border-color: #F43F5E;
+  box-shadow: 4px 4px 0px #040814;
+  color: #FECDD3;
 }
 
 .sticky-blue {
-  background-color: #bae6fd;
-  border: 2px solid #2d2a26;
-  box-shadow: 4px 4px 0px rgba(45, 42, 38, 0.85);
-  color: #2d2a26;
+  background-color: #DBEAFE;
+  border: 2px solid #142688;
+  box-shadow: 4px 4px 0px rgba(20, 38, 136, 0.85);
+  color: #0F172A;
 }
 .dark .sticky-blue {
-  background-color: #163244;
-  border-color: #38bdf8;
-  box-shadow: 4px 4px 0px #000000;
-  color: #bae6fd;
+  background-color: #0F2747;
+  border-color: #38BDF8;
+  box-shadow: 4px 4px 0px #040814;
+  color: #BAE6FD;
 }
 
 .sticky-green {
-  background-color: #bbf7d0;
-  border: 2px solid #2d2a26;
-  box-shadow: 4px 4px 0px rgba(45, 42, 38, 0.85);
-  color: #2d2a26;
+  background-color: #DCFCE7;
+  border: 2px solid #142688;
+  box-shadow: 4px 4px 0px rgba(20, 38, 136, 0.85);
+  color: #0F172A;
 }
 .dark .sticky-green {
-  background-color: #153624;
-  border-color: #4ade80;
-  box-shadow: 4px 4px 0px #000000;
-  color: #bbf7d0;
+  background-color: #0F2B24;
+  border-color: #4ADE80;
+  box-shadow: 4px 4px 0px #040814;
+  color: #BBF7D0;
 }
 
 .washi-tape {
@@ -109,36 +129,36 @@ body {
   transform: translateX(-50%) rotate(-2deg);
   width: 95px;
   height: 24px;
-  background-color: rgba(251, 191, 36, 0.75);
-  border-left: 2px dashed rgba(45, 42, 38, 0.25);
-  border-right: 2px dashed rgba(45, 42, 38, 0.25);
+  background-color: rgba(250, 204, 21, 0.82);
+  border-left: 2px dashed rgba(20, 38, 136, 0.28);
+  border-right: 2px dashed rgba(20, 38, 136, 0.28);
   z-index: 10;
   pointer-events: none;
 }
 
 .washi-tape-pink {
-  background-color: rgba(244, 114, 182, 0.7);
+  background-color: rgba(244, 63, 94, 0.65);
   transform: translateX(-50%) rotate(2.5deg);
 }
 
 .washi-tape-teal {
-  background-color: rgba(45, 212, 191, 0.7);
+  background-color: rgba(46, 91, 255, 0.58);
   transform: translateX(-50%) rotate(-1.5deg);
 }
 
 .polaroid-frame {
-  background: #ffffff;
+  background: #FFFFFF;
   padding: 12px 12px 24px 12px;
-  border: 2px solid #2d2a26;
-  box-shadow: 4px 4px 0px #2d2a26;
-  color: #2d2a26;
+  border: 2px solid #142688;
+  box-shadow: 4px 4px 0px #142688;
+  color: #0F172A;
 }
 
 .dark .polaroid-frame {
-  background: #24211d;
-  border-color: #e7decb;
-  box-shadow: 4px 4px 0px #000000;
-  color: #f5f0e6;
+  background: #111D3B;
+  border-color: rgba(46, 91, 255, 0.5);
+  box-shadow: 4px 4px 0px #040814;
+  color: #F8FAFC;
 }
 
 .tab-content {

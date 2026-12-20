@@ -152,14 +152,14 @@ export function Sidebar({
         title={t.edgeHint}
         onMouseEnter={openDrawer}
         onClick={openDrawer}
-        className={`fixed left-0 top-1/2 -translate-y-1/2 z-40 flex flex-col items-center gap-1 py-3 px-1.5 rounded-r-2xl bg-[#fde047] hover:bg-[#facc15] text-[#2d2a26] border-2 border-l-0 border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:pl-2.5 ${
+        className={`fixed left-0 top-1/2 -translate-y-1/2 z-40 flex flex-col items-center gap-1 py-3 px-1.5 rounded-r-2xl bg-[#FACC15] hover:bg-[#EAB308] text-[#0A1128] border-2 border-l-0 border-[#142688] dark:border-[#FACC15] shadow-[3px_3px_0px_#142688] dark:shadow-[3px_3px_0px_#040814] cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:pl-2.5 ${
           visible
             ? '-translate-x-full opacity-0 pointer-events-none'
             : 'translate-x-0 opacity-100 pointer-events-auto'
         }`}
       >
         <PanelLeftOpen className="w-4 h-4 shrink-0" />
-        <span className="w-1 h-4 rounded-full bg-[#2d2a26]/40" />
+        <span className="w-1 h-4 rounded-full bg-[#0A1128]/40" />
       </button>
 
       {/* Subtle Click-Outside Backdrop (when open & not pinned) */}
@@ -188,11 +188,16 @@ export function Sidebar({
       >
         <div className="scrap-card rounded-2xl p-4">
           <div className="washi-tape" />
-          <div className="flex items-center justify-between gap-2 mb-3 px-1">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-stone-600 dark:text-stone-400 flex items-center gap-1.5">
-              <Pin className="w-3.5 h-3.5 shrink-0" />
-              <span>{t.menuTitle}</span>
-            </p>
+          {/* Mini coding terminal window header */}
+          <div className="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-dashed border-[#142688]/25 dark:border-[#2E5BFF]/30">
+            <div className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#F43F5E]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#FACC15]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#22C55E]" />
+              <span className="ml-1 font-mono text-[10px] font-bold text-[#142688] dark:text-[#60A5FA]">
+                ~/xi-ipa
+              </span>
+            </div>
             <button
               type="button"
               onClick={() => {
@@ -204,15 +209,20 @@ export function Sidebar({
               }}
               aria-label={isPinned ? t.unpinSidebarTitle : t.pinSidebarTitle}
               title={isPinned ? t.unpinSidebarTitle : t.pinSidebarTitle}
-              className={`p-1.5 rounded-lg border border-[#2d2a26] dark:border-[#e7decb] transition cursor-pointer ${
+              className={`p-1.5 rounded-lg border border-[#142688] dark:border-[#2E5BFF]/60 transition cursor-pointer ${
                 isPinned
-                  ? 'bg-[#fde047] text-[#2d2a26] shadow-[2px_2px_0px_#2d2a26]'
-                  : 'bg-[#f4efe6] dark:bg-[#24211d] text-stone-600 dark:text-stone-300 hover:bg-[#fef08a] dark:hover:text-[#2d2a26]'
+                  ? 'bg-[#FACC15] text-[#0A1128] shadow-[2px_2px_0px_#142688]'
+                  : 'bg-[#EFF6FF] dark:bg-[#0A1128] text-[#142688] dark:text-[#93C5FD] hover:bg-[#FEF9C3] dark:hover:text-[#0A1128]'
               }`}
             >
               {isPinned ? <PinOff className="w-3.5 h-3.5" /> : <Pin className="w-3.5 h-3.5" />}
             </button>
           </div>
+
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-blue-200/80 flex items-center gap-1.5 mb-2.5 px-1">
+            <Pin className="w-3.5 h-3.5 shrink-0" />
+            <span>{t.menuTitle}</span>
+          </p>
 
           <nav className="space-y-2" aria-label={t.ariaLabel}>
             {featureItems.map(({ id, label, desc, icon: Icon, iconColor }) => {
@@ -235,15 +245,15 @@ export function Sidebar({
                   }}
                   className={`group w-full text-left px-3.5 py-2.5 rounded-xl border-2 cursor-pointer flex items-center gap-3 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-[0.97] active:translate-y-0.5 active:shadow-none ${
                     isActive
-                      ? 'bg-[#fde047] text-[#2d2a26] border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] translate-x-1 font-bold'
-                      : 'bg-[#fffdf9] dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6] border-transparent hover:border-[#2d2a26] dark:hover:border-[#e7decb] hover:translate-x-1 hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#2d2a26] dark:hover:shadow-[3px_3px_0px_#000000]'
+                      ? 'bg-[#FACC15] text-[#0A1128] border-[#142688] dark:border-[#FACC15] shadow-[3px_3px_0px_#142688] dark:shadow-[3px_3px_0px_#040814] translate-x-1 font-bold'
+                      : 'bg-white dark:bg-[#0F1A36] text-[#0F172A] dark:text-[#F8FAFC] border-transparent hover:border-[#142688] dark:hover:border-[#2E5BFF] hover:translate-x-1 hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#142688] dark:hover:shadow-[3px_3px_0px_#040814]'
                   }`}
                 >
                   <div
-                    className={`w-8 h-8 rounded-lg border-2 border-[#2d2a26] dark:border-[#e7decb] flex items-center justify-center shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+                    className={`w-8 h-8 rounded-lg border-2 border-[#142688] dark:border-[#2E5BFF]/60 flex items-center justify-center shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
                       isActive
-                        ? 'bg-white text-[#2d2a26] -rotate-3 scale-105'
-                        : 'bg-[#f4efe6] dark:bg-[#1e1c19] group-hover:-rotate-6 group-hover:scale-110'
+                        ? 'bg-white text-[#0A1128] -rotate-3 scale-105'
+                        : 'bg-[#EFF6FF] dark:bg-[#0A1128] group-hover:-rotate-6 group-hover:scale-110'
                     }`}
                   >
                     <Icon

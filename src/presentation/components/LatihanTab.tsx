@@ -20,6 +20,7 @@ import {
   Shield,
   Sparkles,
   Swords,
+  Terminal,
   Timer,
   Trophy,
   X,
@@ -373,25 +374,49 @@ export function LatihanTab({
 
   return (
     <section className="tab-content space-y-6">
-      {/* Header Banner */}
-      <div className="scrap-card rounded-2xl p-4 sm:p-6">
+      {/* Header Banner (SMA Muh 1 Sleman Navy & Gold + Sunburst Watermark) */}
+      <div className="relative overflow-hidden rounded-2xl p-4 sm:p-6 bg-[#EFF6FF] dark:bg-gradient-to-br dark:from-[#142688] dark:to-[#0F172A] border-2 border-[#142688] dark:border-[1.5px] dark:border-[#2E5BFF] shadow-[5px_5px_0px_#142688] dark:shadow-[5px_5px_0px_#040814]">
         <div className="washi-tape" />
-        <div className="flex flex-wrap items-center justify-between gap-3">
+
+        {/* Subtle Muhammadiyah Sunburst SVG Watermark (top-right, opacity 0.1) */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 200 200"
+          className="pointer-events-none select-none absolute -top-10 -right-10 w-44 h-44 sm:w-52 sm:h-52 opacity-10 text-[#142688] dark:text-[#93C5FD]"
+          fill="currentColor"
+        >
+          <circle cx="100" cy="100" r="30" />
+          {Array.from({ length: 12 }).map((_, idx) => (
+            <polygon
+              key={idx}
+              points="100,8 108,58 92,58"
+              transform={`rotate(${idx * 30} 100 100)`}
+            />
+          ))}
+        </svg>
+
+        <div className="relative flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#fbcfe8] dark:bg-pink-950 text-pink-950 dark:text-pink-200 border border-[#2d2a26] dark:border-pink-400 mb-2">
-              <Brain className="w-3.5 h-3.5 shrink-0" />
-              <span>{t.badge}</span>
-            </span>
-            <h2 className="font-handwriting text-3xl sm:text-4xl font-bold text-[#2d2a26] dark:text-[#f5f0e6]">
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-white dark:bg-[#0A1128]/70 text-[#142688] dark:text-[#93C5FD] border border-[#142688] dark:border-[#2E5BFF]">
+                <Brain className="w-3.5 h-3.5 shrink-0" />
+                <span>{t.badge}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-bold bg-[#142688]/10 dark:bg-[#0A1128]/60 text-[#142688] dark:text-[#60A5FA] border border-[#142688]/30 dark:border-[#2E5BFF]/50">
+                <Terminal className="w-3 h-3 shrink-0" />
+                <span>{'// quiz.exec()'}</span>
+              </span>
+            </div>
+            <h2 className="font-handwriting text-3xl sm:text-4xl font-bold text-[#0F172A] dark:text-[#F8FAFC]">
               {t.title}
             </h2>
-            <p className="font-note text-sm sm:text-base text-stone-700 dark:text-stone-300 mt-1">
+            <p className="font-note text-sm sm:text-base text-slate-700 dark:text-blue-100/90 mt-1">
               {t.subtitle}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#fde047] text-[#2d2a26] border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] font-extrabold text-sm">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FACC15] text-[#0A1128] border-2 border-[#142688] dark:border-[#FACC15] shadow-[2px_2px_0px_#142688] dark:shadow-[2px_2px_0px_#040814] font-extrabold text-sm">
               <Zap className="w-4 h-4 shrink-0" />
               <span>{xp} XP</span>
             </span>
@@ -874,10 +899,10 @@ export function LatihanTab({
                   key={id}
                   type="button"
                   onClick={() => setSubTab(id)}
-                  className={`px-4 py-2 rounded-xl border-2 border-[#2d2a26] dark:border-[#e7decb] text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer transition ${
+                  className={`px-4 py-2 rounded-xl border-2 text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer transition ${
                     active
-                      ? 'bg-[#fde047] text-[#2d2a26] shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] -translate-y-0.5'
-                      : 'bg-[#fffdf9] dark:bg-[#24211d] text-[#2d2a26] dark:text-[#f5f0e6] hover:bg-[#f4efe6] dark:hover:bg-[#2a2723]'
+                      ? 'bg-[#FACC15] text-[#0A1128] border-[#142688] dark:border-[#FACC15] shadow-[3px_3px_0px_#142688] dark:shadow-[3px_3px_0px_#040814] -translate-y-0.5'
+                      : 'bg-white dark:bg-[#111D3B] text-[#0F172A] dark:text-[#E2E8F0] border-[#142688]/50 dark:border-[#2E5BFF]/45 hover:bg-[#EFF6FF] dark:hover:bg-[#182952]'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
