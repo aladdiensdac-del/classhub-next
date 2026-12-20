@@ -1,7 +1,8 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { Globe, LockKeyhole, Sparkles } from 'lucide-react';
+import Image from 'next/image';
+import { Globe, Sparkles } from 'lucide-react';
 import { Locale, StudentItem } from '@/domain/entities/classHub';
 import { TRANSLATIONS } from '@/domain/services/i18n';
 
@@ -67,10 +68,17 @@ export function AuthModal({
         </div>
 
         <div className="text-center mb-5">
-          <div className="w-12 h-12 bg-[#fde047] border-2 border-[#2d2a26] dark:border-[#e7decb] rounded-xl mx-auto flex items-center justify-center shadow-[2px_2px_0px_#2d2a26] dark:shadow-[2px_2px_0px_#000000] mb-2 -rotate-3">
-            <LockKeyhole className="w-6 h-6 text-[#2d2a26]" />
+          <div className="w-20 h-20 bg-white border-2 border-[#2d2a26] dark:border-[#e7decb] rounded-2xl mx-auto flex items-center justify-center shadow-[3px_3px_0px_#2d2a26] dark:shadow-[3px_3px_0px_#000000] mb-3 p-1.5 overflow-hidden">
+            <Image
+              src="/logo-smam1-sleman.jpg"
+              alt="Logo SMA Muhammadiyah 1 Sleman"
+              width={72}
+              height={72}
+              priority
+              className="w-full h-full object-contain"
+            />
           </div>
-          <h2 className="font-handwriting text-3xl font-bold text-[#2d2a26] dark:text-[#f5f0e6]">
+          <h2 className="font-handwriting text-3xl sm:text-4xl font-bold tracking-wide text-[#2d2a26] dark:text-[#f5f0e6]">
             {t.title}
           </h2>
           <p className="text-xs font-semibold text-stone-700 dark:text-stone-300">

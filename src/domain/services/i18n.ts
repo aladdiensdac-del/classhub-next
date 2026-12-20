@@ -128,7 +128,7 @@ export const TRANSLATIONS = {
       edgeHint: 'Arahkan kursor ke tepi kiri',
     },
     auth: {
-      title: 'Masuk ClassHub XI IPA',
+      title: 'JOIN TO CLASS',
       schoolName: 'SMA Muhammadiyah 1 Sleman',
       emailLabel: 'Nama',
       emailPlaceholder: 'Silahkan masukan nama',
@@ -650,7 +650,7 @@ export const TRANSLATIONS = {
       edgeHint: 'Hover left edge',
     },
     auth: {
-      title: 'Sign In to ClassHub XI IPA',
+      title: 'JOIN TO CLASS',
       schoolName: 'SMA Muhammadiyah 1 Sleman',
       emailLabel: 'Name',
       emailPlaceholder: 'Please enter your name',
