@@ -1,8 +1,12 @@
 import {
   ClassHubState,
   CountdownEvent,
+  LeagueBotMember,
+  QuizPack,
+  QuizProgressState,
   ShoutoutItem,
   StudentItem,
+  StudyCard,
   TaskItem,
   TransactionItem,
   WeeklySchedule,
@@ -326,6 +330,217 @@ export const INITIAL_SHOUTOUTS: ShoutoutItem[] = [
   },
 ];
 
+export const INITIAL_QUIZ_PACKS: QuizPack[] = [
+  {
+    id: 'fisika-parabola',
+    subject: 'Fisika',
+    title: 'Gerak Parabola & Kinematika',
+    description: '5 soal kilat tentang lintasan peluru, titik tertinggi, dan jangkauan maksimum.',
+    colorVariant: 'pink',
+    questions: [
+      {
+        id: 'fp-1',
+        question: 'Pada titik tertinggi lintasan gerak parabola, komponen kecepatan vertikal (vy) bernilai...',
+        options: ['Sama dengan v0', 'Nol (0 m/s)', 'Maksimum', 'Sama dengan vx'],
+        correctIndex: 1,
+        explanation: 'Di titik tertinggi benda berhenti sesaat secara vertikal sehingga vy = 0 m/s, sementara vx tetap konstan.',
+      },
+      {
+        id: 'fp-2',
+        question: 'Sudut elevasi yang menghasilkan jarak tembak horizontal terjauh (tanpa hambatan udara) adalah...',
+        options: ['30°', '45°', '60°', '90°'],
+        correctIndex: 1,
+        explanation: 'Karena R = (v0² sin 2θ) / g, nilai maksimum sin 2θ = 1 tercapai saat 2θ = 90°, yaitu θ = 45°.',
+      },
+      {
+        id: 'fp-3',
+        question: 'Gerak parabola merupakan perpaduan dari dua jenis gerak, yaitu...',
+        options: [
+          'GLB horizontal & GLBB vertikal',
+          'GLBB horizontal & GLB vertikal',
+          'GLB horizontal & GLB vertikal',
+          'GLBB horizontal & GLBB vertikal',
+        ],
+        correctIndex: 0,
+        explanation: 'Pada sumbu X tidak ada percepatan (GLB), sedangkan pada sumbu Y dipengaruhi gravitasi g (GLBB).',
+      },
+      {
+        id: 'fp-4',
+        question: 'Sebuah bola dilempar dengan v0 = 20 m/s dan sudut 30° (g = 10 m/s²). Kecepatan vertikal awalnya (v0y) adalah...',
+        options: ['5 m/s', '10 m/s', '15 m/s', '20 m/s'],
+        correctIndex: 1,
+        explanation: 'v0y = v0 · sin 30° = 20 · 0,5 = 10 m/s.',
+      },
+      {
+        id: 'fp-5',
+        question: 'Jika waktu untuk mencapai titik tertinggi adalah 2 detik, maka total waktu bola di udara hingga kembali ke tanah adalah...',
+        options: ['2 detik', '3 detik', '4 detik', '6 detik'],
+        correctIndex: 2,
+        explanation: 'Lintasan parabola simetris, sehingga waktu total t_total = 2 × t_puncak = 2 × 2 = 4 detik.',
+      },
+    ],
+  },
+  {
+    id: 'kimia-stoikiometri',
+    subject: 'Kimia',
+    title: 'Konsep Mol & Stoikiometri',
+    description: '5 soal inti tentang bilangan Avogadro, massa molar, dan volume gas STP.',
+    colorVariant: 'green',
+    questions: [
+      {
+        id: 'ks-1',
+        question: 'Volume 1 mol gas ideal pada keadaan standar (STP: 0°C, 1 atm) adalah...',
+        options: ['11,2 liter', '22,4 liter', '24,0 liter', '44,8 liter'],
+        correctIndex: 1,
+        explanation: 'Pada kondisi STP, 1 mol gas apa pun memiliki volume molar sebesar 22,4 liter.',
+      },
+      {
+        id: 'ks-2',
+        question: 'Massa molar (Mr) dari molekul air (H₂O) dengan Ar H = 1 dan Ar O = 16 adalah...',
+        options: ['17 g/mol', '18 g/mol', '20 g/mol', '34 g/mol'],
+        correctIndex: 1,
+        explanation: 'Mr H₂O = (2 × 1) + 16 = 18 g/mol.',
+      },
+      {
+        id: 'ks-3',
+        question: 'Jumlah partikel dalam 1 mol zat dinyatakan oleh bilangan Avogadro sebesar...',
+        options: ['6,02 × 10²²', '6,02 × 10²³', '3,01 × 10²³', '1,20 × 10²⁴'],
+        correctIndex: 1,
+        explanation: '1 mol zat mengandung tepat 6,02 × 10²³ partikel (atom, molekul, atau ion).',
+      },
+      {
+        id: 'ks-4',
+        question: 'Berapa mol yang terdapat dalam 36 gram air (Mr H₂O = 18)?',
+        options: ['0,5 mol', '1 mol', '2 mol', '4 mol'],
+        correctIndex: 2,
+        explanation: 'n = massa / Mr = 36 / 18 = 2 mol.',
+      },
+      {
+        id: 'ks-5',
+        question: 'Pereaksi yang habis terlebih dahulu dalam suatu reaksi kimia disebut...',
+        options: ['Pereaksi sisa', 'Pereaksi pembatas', 'Katalisator', 'Produk utama'],
+        correctIndex: 1,
+        explanation: 'Pereaksi pembatas menentukan jumlah maksimum produk yang dapat terbentuk karena habis lebih dulu.',
+      },
+    ],
+  },
+  {
+    id: 'matematika-turunan',
+    subject: 'Matematika Lanjut',
+    title: 'Turunan Fungsi Aljabar',
+    description: '5 soal latihan cepat aturan pangkat, gradien garis singgung, dan nilai stasioner.',
+    colorVariant: 'blue',
+    questions: [
+      {
+        id: 'mt-1',
+        question: 'Turunan pertama dari f(x) = 3x² + 4x - 7 adalah...',
+        options: ['6x + 4', '3x + 4', '6x - 7', '6x² + 4'],
+        correctIndex: 0,
+        explanation: "Dengan aturan pangkat: f'(x) = 2·3x¹ + 4 - 0 = 6x + 4.",
+      },
+      {
+        id: 'mt-2',
+        question: 'Turunan pertama dari konstanta f(x) = 12 adalah...',
+        options: ['12', '1', '0', '12x'],
+        correctIndex: 2,
+        explanation: 'Laju perubahan suatu konstanta selalu 0, sehingga turunan konstanta adalah 0.',
+      },
+      {
+        id: 'mt-3',
+        question: 'Jika f(x) = x³, maka nilai f\'(2) adalah...',
+        options: ['6', '8', '12', '16'],
+        correctIndex: 2,
+        explanation: "f'(x) = 3x², maka f'(2) = 3(2²) = 3 × 4 = 12.",
+      },
+      {
+        id: 'mt-4',
+        question: 'Syarat agar suatu fungsi f(x) mencapai titik stasioner adalah...',
+        options: ["f(x) = 0", "f'(x) = 0", "f'(x) > 0", "f'(x) < 0"],
+        correctIndex: 1,
+        explanation: "Titik stasioner terjadi ketika gradien garis singgung mendatar, yaitu f'(x) = 0.",
+      },
+      {
+        id: 'mt-5',
+        question: 'Gradien garis singgung kurva y = x² + 2x di titik dengan absis x = 1 adalah...',
+        options: ['2', '3', '4', '5'],
+        correctIndex: 2,
+        explanation: "m = y'(1) = 2(1) + 2 = 4.",
+      },
+    ],
+  },
+];
+
+export const INITIAL_STUDY_CARDS: StudyCard[] = [
+  {
+    id: 'card-fisika-1',
+    subject: 'Fisika',
+    title: 'Ringkasan Cepat Gerak Parabola',
+    summary: 'Gerak parabola adalah kombinasi gerak lurus beraturan (GLB) di sumbu X dan gerak lurus berubah beraturan (GLBB) di sumbu Y akibat gravitasi.',
+    keyPoints: [
+      'Kecepatan horizontal selalu konstan: vx = v0 · cos θ',
+      'Di titik tertinggi: vy = 0 m/s dan t_puncak = (v0 · sin θ) / g',
+      'Jangkauan terjauh terjadi pada sudut elevasi 45°',
+    ],
+    colorVariant: 'pink',
+  },
+  {
+    id: 'card-kimia-1',
+    subject: 'Kimia',
+    title: 'Jembatan Mol Stoikiometri',
+    summary: 'Mol adalah satuan pusat untuk menghubungkan massa zat, jumlah partikel, dan volume gas pada kondisi standar (STP).',
+    keyPoints: [
+      'n = massa (gram) / Mr',
+      'Jumlah partikel = n × 6,02 × 10²³',
+      'Volume gas STP = n × 22,4 liter',
+    ],
+    colorVariant: 'green',
+  },
+  {
+    id: 'card-mtk-1',
+    subject: 'Matematika Lanjut',
+    title: 'Aturan Dasar Turunan Aljabar',
+    summary: 'Turunan f\'(x) menyatakan laju perubahan sesaat sekaligus gradien garis singgung kurva di titik x.',
+    keyPoints: [
+      'Jika f(x) = a·xⁿ, maka f\'(x) = a·n·xⁿ⁻¹',
+      'Turunan konstanta c selalu sama dengan 0',
+      'Titik stasioner (puncak/lembah) terjadi saat f\'(x) = 0',
+    ],
+    colorVariant: 'blue',
+  },
+];
+
+export const INITIAL_LEAGUE_PEERS: LeagueBotMember[] = [
+  { id: 'peer-1', name: 'Nadia Putri', weeklyXp: 410, streak: 6 },
+  { id: 'peer-2', name: 'Rafi Pratama', weeklyXp: 365, streak: 5 },
+  { id: 'peer-3', name: 'Siti Aisyah', weeklyXp: 330, streak: 4 },
+  { id: 'peer-4', name: 'Dimas Saputra', weeklyXp: 295, streak: 4 },
+  { id: 'peer-5', name: 'Fajar Nugroho', weeklyXp: 260, streak: 3 },
+  { id: 'peer-6', name: 'Zahra Amalia', weeklyXp: 230, streak: 3 },
+  { id: 'peer-7', name: 'Alif Rahman', weeklyXp: 195, streak: 2 },
+  { id: 'peer-8', name: 'Keisha Azzahra', weeklyXp: 170, streak: 2 },
+  { id: 'peer-9', name: 'Bagas Adi', weeklyXp: 145, streak: 2 },
+  { id: 'peer-10', name: 'Hana Pertiwi', weeklyXp: 120, streak: 1 },
+  { id: 'peer-11', name: 'Ilham Maulana', weeklyXp: 95, streak: 1 },
+  { id: 'peer-12', name: 'Nabila Syifa', weeklyXp: 80, streak: 1 },
+  { id: 'peer-13', name: 'Rizky Ramadhan', weeklyXp: 60, streak: 1 },
+  { id: 'peer-14', name: 'Tiara Kusuma', weeklyXp: 45, streak: 0 },
+  { id: 'peer-15', name: 'Yoga Pratama', weeklyXp: 25, streak: 0 },
+];
+
+export const INITIAL_QUIZ_PROGRESS: QuizProgressState = {
+  hearts: 5,
+  lastHeartLostAt: null,
+  lastHeartResetDate: '',
+  streak: 1,
+  lastGoalDate: null,
+  streakFreezes: 1,
+  dailyGoalCompletedDate: null,
+  weeklyXp: 85,
+  leagueTier: 'bronze',
+  readStudyCardDates: {},
+  completedPacksCount: 0,
+};
+
 export const INITIAL_CLASSHUB_STATE: ClassHubState = {
   schedule: INITIAL_SCHEDULE,
   tasks: INITIAL_TASKS,
@@ -339,4 +554,5 @@ export const INITIAL_CLASSHUB_STATE: ClassHubState = {
   xp: 0,
   moodCheckIns: [],
   shoutouts: INITIAL_SHOUTOUTS,
+  quizProgress: INITIAL_QUIZ_PROGRESS,
 };

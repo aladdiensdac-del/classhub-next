@@ -2,7 +2,7 @@ export type UserRole = 'ketua' | 'bendahara' | 'sekretaris' | 'siswa';
 
 export type DayName = 'Senin' | 'Selasa' | 'Rabu' | 'Kamis' | 'Jumat' | 'Sabtu';
 
-export type TabId = 'beranda' | 'kas' | 'kelompok' | 'siswa' | 'akun';
+export type TabId = 'beranda' | 'latihan' | 'kas' | 'kelompok' | 'siswa' | 'akun';
 
 export type Gender = 'L' | 'P';
 
@@ -134,6 +134,63 @@ export interface ShoutoutInput {
   colorVariant: StickyColorVariant;
 }
 
+export type LeagueTier = 'bronze' | 'silver' | 'gold';
+
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface QuizPack {
+  id: string;
+  subject: string;
+  title: string;
+  description: string;
+  colorVariant: StickyColorVariant;
+  questions: QuizQuestion[];
+}
+
+export interface StudyCard {
+  id: string;
+  subject: string;
+  title: string;
+  summary: string;
+  keyPoints: string[];
+  colorVariant: StickyColorVariant;
+}
+
+export interface LeagueBotMember {
+  id: string;
+  name: string;
+  weeklyXp: number;
+  streak: number;
+}
+
+export interface DuelChallenge {
+  packId: string;
+  challengerName: string;
+  targetScore: number;
+  totalQuestions: number;
+  targetTimeSec: number;
+}
+
+export interface QuizProgressState {
+  hearts: number;
+  lastHeartLostAt: number | null;
+  lastHeartResetDate: string;
+  streak: number;
+  lastGoalDate: string | null;
+  streakFreezes: number;
+  dailyGoalCompletedDate: string | null;
+  weeklyXp: number;
+  leagueTier: LeagueTier;
+  readStudyCardDates: Record<string, string>;
+  completedPacksCount: number;
+}
+
 export interface ClassHubState {
   schedule: WeeklySchedule;
   tasks: TaskItem[];
@@ -147,4 +204,5 @@ export interface ClassHubState {
   xp: number;
   moodCheckIns: MoodCheckIn[];
   shoutouts: ShoutoutItem[];
+  quizProgress: QuizProgressState;
 }

@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Locale } from '@/domain/entities/classHub';
+import { Swords } from 'lucide-react';
+import { DuelChallenge, Locale } from '@/domain/entities/classHub';
 import { TRANSLATIONS } from '@/domain/services/i18n';
 import { AkunTab } from '@/presentation/components/AkunTab';
 import { AuthModal } from '@/presentation/components/AuthModal';
@@ -10,6 +11,7 @@ import { CountdownModal, getDaysRemaining } from '@/presentation/components/Coun
 import { Header } from '@/presentation/components/Header';
 import { KasTab } from '@/presentation/components/KasTab';
 import { KelompokTab } from '@/presentation/components/KelompokTab';
+import { LatihanTab } from '@/presentation/components/LatihanTab';
 import { MobileNav } from '@/presentation/components/MobileNav';
 import { Sidebar } from '@/presentation/components/Sidebar';
 import { SiswaTab } from '@/presentation/components/SiswaTab';
@@ -19,6 +21,24 @@ import { useClassHub } from '@/presentation/hooks/useClassHub';
 import { useLanguage } from '@/presentation/hooks/useLanguage';
 import { useProfilePhoto } from '@/presentation/hooks/useProfilePhoto';
 import { useTheme } from '@/presentation/hooks/useTheme';
+
+function parseDuelFromWindow(): DuelChallenge | null {
+  if (typeof window === 'undefined') return null;
+  const params = new URLSearchParams(window.location.search);
+  const packId = params.get('duelPack');
+  const challengerName = params.get('duelFrom');
+  const targetScore = Number(params.get('duelScore'));
+  const totalQuestions = Number(params.get('duelTotal')) || 5;
+  const targetTimeSec = Number(params.get('duelTime')) || 60;
+  if (!packId || !challengerName || Number.isNaN(targetScore)) return null;
+  return {
+    packId,
+    challengerName,
+    targetScore,
+    totalQuestions,
+    targetTimeSec,
+  };
+}
 
 export function ClassHubApp() {
   const { locale, setLocale } = useLanguage();
@@ -63,12 +83,20 @@ export function ClassHubApp() {
     submitMoodCheckIn,
     addShoutout,
     deleteShoutout,
+    loseQuizHeart,
+    completeStudyCard,
+    completeQuizPack,
+    buyStreakFreeze,
+    promoteLeague,
   } = useClassHub(locale);
 
   const { theme, toggleTheme, mounted } = useTheme();
   const { photoUrl, uploadPhoto, removePhoto } = useProfilePhoto(user?.email ?? null);
   const [isCountdownOpen, setIsCountdownOpen] = useState(false);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [incomingDuel, setIncomingDuel] = useState<DuelChallenge | null>(() =>
+    parseDuelFromWindow()
+  );
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -142,6 +170,25 @@ export function ClassHubApp() {
       />
 
       <div className="max-w-6xl mx-auto px-4 pt-6 sm:pt-8 pb-12">
+        {mounted && incomingDuel && activeTab !== 'latihan' && (
+          <div className="mb-5 rounded-2xl p-3.5 bg-[#fde047] dark:bg-[#3f3312] text-[#2d2a26] dark:text-[#fef08a] border-2 border-[#2d2a26] dark:border-[#e7decb] shadow-[3px_3px_0px_#2d2a26] flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-bold text-xs sm:text-sm min-w-0">
+              <Swords className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
+              <span className="truncate">
+                {TRANSLATIONS[locale].latihan.duelBannerTitle} ({incomingDuel.challengerName}:{' '}
+                {incomingDuel.targetScore}/{incomingDuel.totalQuestions})
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('latihan')}
+              className="px-3 py-1 rounded-xl bg-[#bbf7d0] hover:bg-[#86efac] text-[#2d2a26] font-extrabold text-xs border border-[#2d2a26] cursor-pointer shrink-0"
+            >
+              {TRANSLATIONS[locale].latihan.duelAcceptBtn}
+            </button>
+          </div>
+        )}
+
         <main className="w-full min-w-0">
           {activeTab === 'beranda' && (
             <BerandaTab
@@ -174,6 +221,25 @@ export function ClassHubApp() {
               onSubmitMood={submitMoodCheckIn}
               onAddShoutout={addShoutout}
               onDeleteShoutout={deleteShoutout}
+            />
+          )}
+
+          {activeTab === 'latihan' && (
+            <LatihanTab
+              xp={state.xp}
+              quizProgress={state.quizProgress}
+              playerName={permissions.roleLabel}
+              locale={locale}
+              mounted={mounted}
+              nowMs={nowMs}
+              incomingDuel={mounted ? incomingDuel : null}
+              onDismissDuel={() => setIncomingDuel(null)}
+              onLoseHeart={loseQuizHeart}
+              onCompleteStudyCard={completeStudyCard}
+              onCompleteQuizPack={completeQuizPack}
+              onBuyStreakFreeze={buyStreakFreeze}
+              onPromoteLeague={promoteLeague}
+              onNotify={showToast}
             />
           )}
 

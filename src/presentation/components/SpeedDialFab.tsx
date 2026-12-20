@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import {
+  Brain,
   Dices,
   GraduationCap,
   Home,
@@ -58,6 +59,17 @@ export function SpeedDialFab({
       bgClass: 'bg-[#fde68a] hover:bg-[#fcd34d] text-[#2d2a26]',
       onClick: () => {
         onOpenCountdown();
+        setIsOpen(false);
+      },
+    },
+    {
+      id: 'latihan',
+      label: t.goLatihan,
+      icon: Brain,
+      bgClass: 'bg-[#fbcfe8] hover:bg-[#f9a8d4] text-[#2d2a26]',
+      isCurrent: activeTab === 'latihan',
+      onClick: () => {
+        onSelectTab('latihan');
         setIsOpen(false);
       },
     },
